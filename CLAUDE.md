@@ -30,6 +30,11 @@ change fits the codebase:
   archived items are read-only.
 - After resolving a rebase conflict, reshape our code so that spot is less likely to conflict
   again.
+- After every rebase onto an upstream release, write down what it taught for the next one: the steps
+  taken, each conflict and how it was resolved, anything that surprised or had to be redone, in
+  `patches-tools/rebase/README.md` (the rebase routine; start it with the first lesson). A rebase that
+  taught nothing new gets no entry. Also drop fork changes upstream has taken in, with their PATCHES.md
+  entries.
 
 Fork-only tooling goes in `patches-tools/`.
 
