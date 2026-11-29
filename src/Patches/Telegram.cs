@@ -24,14 +24,14 @@ namespace MuninMap.Patches
         public static string BotToken = "";
         public static string ChatId = "";
         public static string TopicId = "";
-        public static string Post = "online, offline, join, leave, raid";   // the kinds posted (TASK-34)
+        public static string Post = "online, offline, join, leave, raid, server_update, munin_update";   // the kinds posted (TASK-34, TASK-40)
         public static string ChatScope = "shouts"; // shouts, all
         public static string PostAddress = "";     // empty: detected
         public static bool PostPassword = false;
         public static bool PostUserKey = false;
         public static string PostSilent = "";
 
-        private static readonly string[] kinds = { "online", "offline", "join", "leave", "raid", "chat" };
+        private static readonly string[] kinds = { "online", "offline", "join", "leave", "raid", "chat", "server_update", "munin_update" };
         private static HashSet<string> posted = new HashSet<string>();
         private static HashSet<string> silent = new HashSet<string>();
         private static long cardId;                // the online card's message id, set by the sender thread
@@ -52,7 +52,8 @@ namespace MuninMap.Patches
                 "Optional, for a group with topics: the topic to post in (its message_thread_id). Empty: the group's main chat.").Value ?? "").Trim();
             Post = (config.Bind("Server", "telegram_post", Post,
                 "Kinds of Telegram post sent, comma separated: online, offline, join, leave, raid (raids and invasions, with a button to the spot on the map "
-                + "when map_url is set), chat (the game's chat, see telegram_chat_scope). Empty: nothing is posted.").Value ?? "").Trim();
+                + "when map_url is set), chat (the game's chat, see telegram_chat_scope), server_update (on startup after a Valheim update, with links to Steam's patch notes), "
+                + "munin_update (on startup after a Munin update, with a link to the release). Empty: nothing is posted.").Value ?? "").Trim();
             ChatScope = (config.Bind("Server", "telegram_chat_scope", ChatScope,
                 new ConfigDescription("Which chat is posted when telegram_post has chat: shouts, or all (normal chat and shouts). "
                     + "Normal chat only reaches players nearby in the game, so all publishes it to the whole group. Whispers are never posted.",
@@ -66,7 +67,7 @@ namespace MuninMap.Patches
                 "Put a button to copy the user key (user.token beside announce.token, for claiming players) on the online post in Telegram. Only when the file is there and not empty.").Value;
             PostSilent = (config.Bind("Server", "telegram_post_silent", PostSilent,
                 "Kinds of Telegram post sent silently (shown in the group as usual, no sound on phones), comma separated: "
-                + "online, offline, join, leave, raid (raids and invasions), chat. Empty: none.").Value ?? "").Trim();
+                + "online, offline, join, leave, raid (raids and invasions), chat, server_update, munin_update. Empty: none.").Value ?? "").Trim();
 
             posted = Kinds("telegram_post", Post);
             silent = Kinds("telegram_post_silent", PostSilent);
@@ -94,6 +95,8 @@ namespace MuninMap.Patches
             }
             return set;
         }
+
+        public static string ServerName() => Server();
 
         private static string Server()
         {
@@ -124,10 +127,20 @@ namespace MuninMap.Patches
             });
         }
 
+        // a server_update or munin_update post (TASK-40), from UpdateNotice's thread
+        public static void QueueUpdate(string kind, string html)
+        {
+            try { if (On && posted.Contains(kind)) Queue(kind, html); }
+            catch (Exception e) { ZLog.LogWarning("MuninMap: Telegram: " + kind + " post: " + e.Message); }
+        }
+
         // ---- hooks (the game's thread)
 
         public static void Online()
         {
+            // whether or not the online post is sent: versions are checked once a start (TASK-40)
+            try { UpdateNotice.Check(On && posted.Contains("server_update"), On && posted.Contains("munin_update")); }
+            catch (Exception e) { ZLog.LogWarning("MuninMap: Telegram: update notice: " + e.Message); }
             try
             {
                 if (!On || !posted.Contains("online")) return;
