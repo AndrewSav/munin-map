@@ -35,12 +35,12 @@ File: `BepInEx/config/com.cocopuff2u.muninmap.cfg`. Read at server start only.
 | Server | `telegram_bot_token` | | Telegram bot token, to post the same notices to a Telegram group; see [Telegram](#telegram) |
 | Server | `telegram_chat_id` | | the Telegram group to post to |
 | Server | `telegram_topic_id` | | optional: the topic to post in, for a group with topics |
-| Server | `telegram_post` | online, offline, join, leave, raid | kinds of Telegram post sent: `online`, `offline`, `join`, `leave`, `raid`, `chat`; empty: none |
+| Server | `telegram_post` | online, offline, join, leave, raid, server_update, munin_update | kinds of Telegram post sent: `online`, `offline`, `join`, `leave`, `raid`, `chat`, `server_update`, `munin_update`; empty: none |
 | Server | `telegram_chat_scope` | shouts | the chat posted when `telegram_post` has `chat`: `shouts`, or `all` for normal chat too |
 | Server | `telegram_post_address` | | the address on the online post; empty: detected |
 | Server | `telegram_post_password` | false | a button to copy the server password on the online post |
 | Server | `telegram_post_user_key` | false | a button to copy the user key on the online post |
-| Server | `telegram_post_silent` | | kinds of Telegram post sent without sound: `online`, `offline`, `join`, `leave`, `raid`, `chat` |
+| Server | `telegram_post_silent` | | kinds of Telegram post sent without sound: `online`, `offline`, `join`, `leave`, `raid`, `chat`, `server_update`, `munin_update` |
 | Server | `event_log` | true | write events to `events.jsonl` |
 | Server | `max_messages` | 100 | how many events to keep in memory for the page |
 | Server | `show_vehicles` | true | report boats and carts |
@@ -425,12 +425,21 @@ which number to use.
   nearby in the game, so `all` shows it to the whole group. Whispers are never posted. A player's game sends chat to the
   server only when other players are online to receive it, so a player alone on
   the server sends Munin no chat, and none is posted.
+* **Updates,** on the first start after one: `server_update` when Valheim was
+  updated ("updated Valheim 1.0.30 → 1.0.31"), with links to Steam's patch notes
+  for every version since the one the server ran before (when Steam has them;
+  the post goes without links if Steam can't be reached), and `munin_update`
+  when Munin was updated, with a link to its release. Munin keeps the versions
+  it last ran with in `versions.txt` in its data folder; on the very first start
+  it only records them.
 
 Players in `hidden_players` are left out: no joins, leaves or chat of theirs,
 and they're not named near a raid.
 
 `telegram_post` lists the kinds that are posted: `online`, `offline`, `join`,
-`leave`, `raid` and `chat` (all but `chat` by default). `telegram_post_silent`
+`leave`, `raid`, `chat`, `server_update` and `munin_update` (all but `chat` by
+default; a config file made before the update kinds existed keeps its list, so
+add them to it to get them). `telegram_post_silent`
 takes the same names and lists the kinds that arrive without a notification
 sound, for a busy group. Without `offline` the online post stays as it is at
 shutdown; without `online` the offline post is sent on its own.
