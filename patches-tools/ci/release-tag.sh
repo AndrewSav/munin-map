@@ -76,7 +76,10 @@ print(f"Munin Map {v} with this fork'"'"'s changes (see [PATCHES.md]({pm})).\n")
 for line in sys.stdin.read().splitlines():
     m = re.match(r"- (TASK-[0-9.]+): (.*)", line)
     if not m:
-        if line.startswith("- "): print(line)   # a line without a task, e.g. Updated to Munin Map 3.5.0
+        # a line without a task; "Updated to Munin Map X.Y.Z" also links upstream'"'"'s release notes (TASK-41)
+        u = re.match(r"- Updated to Munin Map ([0-9]+\.[0-9]+\.[0-9]+)\s*$", line)
+        if u: print(f"{line} ([upstream release notes](https://github.com/cocopuff2u-gaming/munin-map/releases/tag/v{u.group(1)}))")
+        elif line.startswith("- "): print(line)
         continue
     tid, text = m.groups()
     f = next((p for p in files if re.search(r"(^|/)" + re.escape(tid.lower()) + r" - ", p.lower())), None)
