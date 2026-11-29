@@ -165,6 +165,30 @@ namespace MuninMap.Patches
             return string.Join(", ", names.GetRange(0, names.Count - 1)) + " and " + names[names.Count - 1];
         }
 
+        // ---- updates (TASK-40)
+
+        // "⬆️ <b>Server</b> updated Valheim 1.0.30 → 1.0.31", then a link per patch-notes entry (newest first)
+        public static string ServerUpdate(string server, string oldVersion, string newVersion, List<KeyValuePair<string, string>> notes)
+        {
+            var sb = new StringBuilder();
+            sb.Append("⬆️ <b>").Append(Escape(server)).Append("</b> updated Valheim ")
+              .Append(Escape(oldVersion)).Append(" → ").Append(Escape(newVersion));
+            if (notes != null)
+                foreach (var n in notes)
+                    if (IsWebUrl(n.Value)) sb.Append("\n📝 <a href=\"").Append(Escape(n.Value).Replace("\"", "&quot;")).Append("\">").Append(Escape(n.Key)).Append("</a>");
+            return sb.ToString();
+        }
+
+        // "🗺 <b>Server</b> updated Munin Map 3.4.0-13 → 3.4.1-1", with the release's link when there is one
+        public static string MuninUpdate(string server, string oldVersion, string newVersion, string releaseUrl)
+        {
+            var sb = new StringBuilder();
+            sb.Append("🗺 <b>").Append(Escape(server)).Append("</b> updated Munin Map ")
+              .Append(Escape(oldVersion)).Append(" → ").Append(Escape(newVersion));
+            if (IsWebUrl(releaseUrl)) sb.Append("\n📝 <a href=\"").Append(Escape(releaseUrl).Replace("\"", "&quot;")).Append("\">Release notes</a>");
+            return sb.ToString();
+        }
+
         // ---- chat
 
         public static string Chat(bool shout, string name, string text) =>
