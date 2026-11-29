@@ -176,10 +176,15 @@ group reaches the game. Setup and settings: docs/ADVANCED.md, "Telegram".
 - **Chat:** shouts, or all chat (`telegram_chat_scope`); whispers never. A player's game sends
   chat to the server only when other players are online to receive it, so a player alone sends
   no chat to post.
+- **Updates:** on the first start after a Valheim update a `server_update` post names the old
+  and new version and links Steam's patch notes for every version in between; after a Munin
+  update a `munin_update` post links its release. The versions last run are kept in
+  `versions.txt` in Munin's data folder.
 - **Players in `hidden_players`** are left out of every Telegram post, including the names near
   a raid.
-- **Which kinds are posted** (`telegram_post`: online, offline, join, leave, raid, chat) and which
-  arrive without a notification sound (`telegram_post_silent`, the same names) are set per kind.
+- **Which kinds are posted** (`telegram_post`: online, offline, join, leave, raid, chat,
+  server_update, munin_update) and which arrive without a notification sound
+  (`telegram_post_silent`, the same names) are set per kind.
   Without offline the online post stays as it is at shutdown; without online the offline post is
   sent on its own.
 - Posts go out in the background, so a slow or unreachable Telegram never holds up the game.
