@@ -114,6 +114,7 @@ ore), fix in-place, measure again.
 | 1.0.21 | new random seed (extract) | 99.9% | 99.3% | 98.0% | 100.0% | 98.0% | 99.2% |
 | 1.0.30 | new world made on 1.0.30, Windows server (extract) | 99.9% | 99.5% | 96.3% | 100.0% | 98.4% | 99.3% |
 | 1.0.31 | new world made on 1.0.31, Windows server (extract) | 99.9% | 98.9% | 97.9% | 99.9% | 98.6% | 99.3% |
+| 1.0.32 | not measured: asset-only hotfix, game code identical to 1.0.31 (only `Version` changed); in-place gave the same deposit count as on 1.0.31 | | | | | | |
 
 ## 6. Done
 
