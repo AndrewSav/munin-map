@@ -12,4 +12,4 @@ the ones in this file at the latest `patches-*` tag. Internal and tooling tasks 
 After a rebase onto a new upstream version, add `- Updated to Munin Map X.Y.Z` (trimming the released
 lines first, as above); a release on a new upstream version fails without it. Only lines starting with
 `- ` are read.
-- TASK-40: Telegram posts when the game server or Munin was updated (server_update, munin_update), with links to the patch notes
+- TASK-42: Verified for Valheim 1.0.32
