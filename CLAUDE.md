@@ -21,6 +21,7 @@ change fits the codebase:
   Tooling (local test server, CI, backlog) stays out of it.
   Headings describe the feature, without task IDs. An entry ends with a `Task:` or `Tasks:` line
   linking its task files; a later task that improves the feature updates the entry and is added there.
+  Tasks that only verify it for a new Valheim version are not.
 - When a task or subtask goes Done, decide whether it is user-facing (changes what a server admin or
   a map visitor sees or can do). If it is, add its line to `patches-tools/release-notes.md`: first
   remove the lines already released (those in the file at the latest `patches-*` tag, after

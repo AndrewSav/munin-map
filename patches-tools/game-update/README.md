@@ -102,8 +102,8 @@ Passes when the whole is about as accurate as last time (the table below; within
 point or so) and no ore falls clearly outside its spread there. Silver has only about 500 deposits a
 world, so one deposit is 0.2 points and it moves by a point between worlds on the same version. Then:
 - raise `CheckedAgainst` in `src/Patches/InPlaceOre.cs` to the new version (this clears the "Verified
-  on" note in Server details), and the version in PATCHES.md's "Predicted ore deposits" entry, with the
-  patch's task added to the links at its end;
+  on" note in Server details), and the version in PATCHES.md's "Predicted ore deposits" entry
+  (the patch's task is not linked there);
 - add the row to the table.
 
 If it falls short, don't raise it: find the difference (step 2's diff, then `compare.py`'s misses per
