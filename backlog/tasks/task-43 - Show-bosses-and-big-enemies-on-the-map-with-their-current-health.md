@@ -1,10 +1,10 @@
 ---
-id: DRAFT-9
+id: TASK-43
 title: Show bosses and big enemies on the map with their current health
-status: Draft
+status: To Do
 assignee: []
 created_date: '2026-12-04T19:50:44Z'
-updated_date: '2026-12-04T19:52:01Z'
+updated_date: '2026-12-04T20:18:51Z'
 labels:
   - plugin
   - web
@@ -21,6 +21,7 @@ Munin runs in the server, which has every creature's position and health, so pla
 
 **Decided:**
 - Two switches in the left bar's Settings group, **Bosses** and **Big enemies**, both off by default and remembered per browser. No server setting: any visitor can turn them on.
+- Each switch has a checklist under its arrow, like the Ore row's, to show or hide each type on its own. A type is a name players know, so all of its prefabs go together (Bear is `Bjorn` and `Bjorn_sleeping`, Kall Fimbulbringer is all three forms).
 - No Telegram or Discord posts.
 
 **Bosses** (prefab names from the 1.0.32 game data):
@@ -68,6 +69,7 @@ Munin runs in the server, which has every creature's position and health, so pla
 - [ ] #11 No Telegram or Discord message is sent about any of them
 - [ ] #12 The game code the healing calculation copies is in patches-tools/game-update/watch.txt
 - [ ] #13 PATCHES.md has an entry for this change: what changes for players and admins, and how it differs from upstream
+- [ ] #14 Bosses and Big enemies each have a checklist like the Ore row's, with one entry per type (display name), that shows or hides that type on its own; all types are ticked at first, and the choices are remembered in the browser
 <!-- AC:END -->
 
 ## Definition of Done
