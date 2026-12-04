@@ -5,10 +5,10 @@ Munin Map ([cocopuff2u-gaming/munin-map](https://github.com/cocopuff2u-gaming/mu
 the product changes below on top. Each is rebased onto every upstream release.
 
 Only changes to what the plugin and the map do are listed here. The fork's own tooling (the
-local test server, CI, the backlog) is not. Each entry names the backlog task with the full
-details, in `backlog/tasks/`.
+local test server, CI, the backlog) is not. Each entry ends with links to its
+backlog tasks, which have the full details: the one that added it, then those that improved it.
 
-## TASK-1: Spoiler toggle
+## Spoiler switch: the whole world and planned locations
 
 With `reveal_all = true`, the left bar gets a **Settings** group with a **Spoilers** switch,
 off by default for each viewer. Flipping it reloads the page, which comes back at the same view.
@@ -36,7 +36,9 @@ How it differs from upstream:
   Munin's data folder, and start it again. Munin rebuilds the record from the zones players have
   visited, cartography tables and traces, with 64 m-square edges instead of exact trails.
 
-## TASK-2: In-game day and time
+Task: [TASK-1](backlog/tasks/task-1%20-%20Show-planned-locations-on-the-map-when-reveal_all-is-on.md)
+
+## In-game day and time on the map
 
 A **Clock** switch in the left bar's **Settings** group, off by default and remembered in each
 browser. When on, a chip at the left end of the bottom-left row (beside coordinates, biome and
@@ -53,7 +55,9 @@ How it differs from upstream:
 - The players update gains a `clock` field (world time, day length, day, time of day, night).
   Nothing existing changes. No new server settings.
 
-## TASK-19: Steam IDs left out of the public stats
+Task: [TASK-2](backlog/tasks/task-2%20-%20Show-in-game-day-and-time-in-the-map-HUD.md)
+
+## Steam IDs left out of the public stats
 
 The public stats (`data/stats.json`) no longer give away players' Steam IDs. Nothing changes on
 the page: it finds players by name, as before.
@@ -64,7 +68,9 @@ How it differs from upstream:
 - The stats Munin saves to disk keep the full key, so characters stay apart and existing stats
   files load as before. No new settings.
 
-## TASK-20: Player access
+Task: [TASK-19](backlog/tasks/task-19%20-%20Privacy-stop-publishing-Steam-IDs-in-the-public-stats.md)
+
+## Player access: optionally, only claimed players can change things from the page
 
 Two new settings. At their defaults the server behaves as upstream:
 
@@ -108,7 +114,9 @@ How it differs from upstream:
   player.
 - The README and docs describe the admin token as a long random string rather than a word.
 
-## TASK-22: Per-player web ping limit
+Task: [TASK-20](backlog/tasks/task-20%20-%20Player-access-control-require_auth-with-claimed-players-enable_sweep_api-strong-token-docs.md)
+
+## Web ping limit per player
 
 Upstream limits web pings to one per visitor every 10 seconds (and 2 seconds between any two),
 telling visitors apart by the connection's network address.
@@ -120,7 +128,9 @@ telling visitors apart by the connection's network address.
 
 How it differs from upstream: upstream always keys the limit by network address. No new settings.
 
-## TASK-15: World seed in Server details
+Task: [TASK-22](backlog/tasks/task-22%20-%20Per-player-web-ping-limit-with-require_auth.md)
+
+## World seed in Server details
 
 A new server setting, **`show_seed`** (default false). With it on, the stats panel's **Server
 details** gets a last line, **Seed**, with the world's seed, so players can look the world up on
@@ -131,7 +141,9 @@ game's own `printseeds` console command prints it (F5, with the `-console` launc
 
 How it differs from upstream: upstream never shows or sends the seed.
 
-## TASK-3: Player trails kept across restarts
+Task: [TASK-15](backlog/tasks/task-15%20-%20Optional-world-seed-in-Server-details.md)
+
+## Player trails kept across restarts
 
 The activity layer's player trails (the last 3 or 24 hours of where each player went) now
 survive a server restart. They are saved to `trails.txt` in the world's folder, beside
@@ -149,7 +161,9 @@ stays on the server and is not sent to the page.
 How it differs from upstream: upstream keeps trails in memory only, so every restart empties
 them. No new settings.
 
-## TASK-17: Who built a portal or base
+Task: [TASK-3](backlog/tasks/task-3%20-%20Keep-player-trails-across-server-restarts.md)
+
+## Who built a portal or base, in its popup
 
 A portal's popup and a player base's popup (the editable one included) get a line **Built by
 <name>**. A base's builder is the player who placed most of its pieces. The name is the
@@ -160,7 +174,9 @@ otherwise the popup has no builder line.
 How it differs from upstream: upstream sends the builder too, but shows it only on the player
 card's list of what a player built, not in the popups. No server change, no new settings.
 
-## TASK-18: Telegram group posts
+Task: [TASK-17](backlog/tasks/task-17%20-%20Show-who-built-a-portal-or-base-in-its-popup.md)
+
+## Telegram group posts
 
 Munin can post to a Telegram group what upstream posts to a Discord webhook: the server going
 online and offline, players joining and leaving, and raids and invasions. Optionally it relays
@@ -199,7 +215,9 @@ How it differs from upstream:
   the port shown is read from the game's `-port` (the Discord post shows `:1`), hidden players
   are never named, and chat can be relayed (Discord gets no chat).
 
-## TASK-4: Predicted ore deposits
+Tasks: [TASK-18](backlog/tasks/task-18%20-%20Post-Munins-server-notices-and-optionally-chat-to-a-Telegram-group.md), [TASK-34](backlog/tasks/task-34%20-%20Telegram-choose-which-kinds-of-post-are-sent-as-finely-as-which-are-silent.md), [TASK-40](backlog/tasks/task-40%20-%20Telegram-post-when-the-game-server-or-Munin-was-updated-server_update-munin_update.md)
+
+## Predicted ore deposits
 
 With `reveal_all = true` and the new setting `predict_ore = true` (default false), the map shows
 where ore deposits will be in zones nobody has visited yet, to viewers who have turned Spoilers on.
@@ -237,7 +255,9 @@ How it differs from upstream:
 - A fork-owned `src/Directory.Build.targets` adds a reference to Unity's physics module; upstream's
   project files are unchanged.
 
-## TASK-32: The fork's name, version and releases on the page
+Tasks: [TASK-4](backlog/tasks/task-4%20-%20Predict-ore-deposits-in-unvisited-zones.md), [TASK-4.4](backlog/tasks/task-4.4%20-%20Show-predicted-ore-from-an-extract-file-predict_ore-file.md), [TASK-4.6](backlog/tasks/task-4.6%20-%20In-place-ore-prediction-predict_ore-in-place.md), [TASK-4.7](backlog/tasks/task-4.7%20-%20Keep-only-in-place-remove-file-and-server-modes-ore-extract-back-to-tooling.md), [TASK-35](backlog/tasks/task-35%20-%20Ore-stays-behind-when-the-map-glides-to-a-marker.md), [TASK-37](backlog/tasks/task-37%20-%20Game-update-routine-what-to-check-after-a-Valheim-patch.md), [TASK-39](backlog/tasks/task-39%20-%20Valheim-1.0.31-run-the-game-update-routine.md), [TASK-42](backlog/tasks/task-42%20-%20Valheim-1.0.32-hotfix-run-the-game-update-routine.md)
+
+## The fork's name, version and releases on the page
 
 The page names the fork: the GitHub button links to the fork's repository ("Munin Map Patches
 3.4.0-17 on GitHub"), and Server details show "Munin Map Patches" with the fork's release. The
@@ -246,3 +266,5 @@ notice and its link point at the fork's next release.
 
 How it differs from upstream: upstream links to, shows and checks its own repository and version.
 Upstream files get marked one-line edits; the rest is in `src/Patches/ForkVersion.cs`.
+
+Task: [TASK-32](backlog/tasks/task-32%20-%20Show-the-forks-version-and-link-to-the-fork-on-the-page.md)
