@@ -23,6 +23,7 @@ import { Sidebar, newerVersion } from './ui.js';
 import { BiomeHover } from './biomehover.js';
 import './patches/clock.js';   // patches: TASK-2 (the clock chip and its Settings switch)
 import { claimPing } from './patches/claims.js';   // patches: TASK-20
+import './patches/creatures.js';   // patches: TASK-43 (bosses and big enemies, and their Settings switches)
 
 const $ = (s) => document.querySelector(s);
 

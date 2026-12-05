@@ -43,3 +43,12 @@ TerrainComp.Load
 MapTable
 Minimap.GetSharedMapData
 Minimap.AddSharedMapData
+# creatures' health and healing (TASK-43): src/Patches/Creatures.cs reads the stored health and repeats
+# the healing sum. Its list of bosses and big enemies is by hand: look for new ones when content is added
+BaseAI.UpdateRegeneration
+BaseAI.GetWorldTimeDelta
+Character.GetHealth
+Character.SetHealth
+Character.GetMaxHealth
+Character.SetMaxHealth
+Character.Heal
