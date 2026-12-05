@@ -13,3 +13,4 @@ After a rebase onto a new upstream version, add `- Updated to Munin Map X.Y.Z` (
 lines first, as above); a release on a new upstream version fails without it. Only lines starting with
 `- ` are read.
 - TASK-43: Bosses and big enemies on the map, with their current health
+- TASK-46: Ore no longer covers map markers and their labels

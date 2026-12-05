@@ -255,7 +255,7 @@ How it differs from upstream:
 - A fork-owned `src/Directory.Build.targets` adds a reference to Unity's physics module; upstream's
   project files are unchanged.
 
-Tasks: [TASK-4](backlog/tasks/task-4%20-%20Predict-ore-deposits-in-unvisited-zones.md), [TASK-4.4](backlog/tasks/task-4.4%20-%20Show-predicted-ore-from-an-extract-file-predict_ore-file.md), [TASK-4.6](backlog/tasks/task-4.6%20-%20In-place-ore-prediction-predict_ore-in-place.md), [TASK-4.7](backlog/tasks/task-4.7%20-%20Keep-only-in-place-remove-file-and-server-modes-ore-extract-back-to-tooling.md), [TASK-35](backlog/tasks/task-35%20-%20Ore-stays-behind-when-the-map-glides-to-a-marker.md)
+Tasks: [TASK-4](backlog/tasks/task-4%20-%20Predict-ore-deposits-in-unvisited-zones.md), [TASK-4.4](backlog/tasks/task-4.4%20-%20Show-predicted-ore-from-an-extract-file-predict_ore-file.md), [TASK-4.6](backlog/tasks/task-4.6%20-%20In-place-ore-prediction-predict_ore-in-place.md), [TASK-4.7](backlog/tasks/task-4.7%20-%20Keep-only-in-place-remove-file-and-server-modes-ore-extract-back-to-tooling.md), [TASK-35](backlog/tasks/task-35%20-%20Ore-stays-behind-when-the-map-glides-to-a-marker.md), [TASK-46](backlog/tasks/task-46%20-%20Ore-is-drawn-over-map-markers-and-their-labels.md)
 
 ## Bosses and big enemies on the map, with their current health
 
