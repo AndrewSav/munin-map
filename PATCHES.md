@@ -257,6 +257,32 @@ How it differs from upstream:
 
 Tasks: [TASK-4](backlog/tasks/task-4%20-%20Predict-ore-deposits-in-unvisited-zones.md), [TASK-4.4](backlog/tasks/task-4.4%20-%20Show-predicted-ore-from-an-extract-file-predict_ore-file.md), [TASK-4.6](backlog/tasks/task-4.6%20-%20In-place-ore-prediction-predict_ore-in-place.md), [TASK-4.7](backlog/tasks/task-4.7%20-%20Keep-only-in-place-remove-file-and-server-modes-ore-extract-back-to-tooling.md), [TASK-35](backlog/tasks/task-35%20-%20Ore-stays-behind-when-the-map-glides-to-a-marker.md)
 
+## Bosses and big enemies on the map, with their current health
+
+Two switches in the left bar's **Settings** group, **Bosses** and **Big enemies**, show the living
+ones on the map. Both are off by default, and each viewer's choice is kept in their browser.
+
+- **On the map:** the creature's trophy as its icon, its name, its stars, and its health as
+  `2150/5000 (43%)`. Bosses also have a health bar.
+- **Health is what a player would find now.** The game stops updating a creature nobody is near, and
+  heals it in one go when someone comes back. The map adds that healing to the last known health.
+- **Click one** for its health, the time until it is fully healed and how long ago a player was last
+  near. Both times are in game time, which stands still (healing too) while nobody is on the server.
+- **Pick the types:** the arrow on each switch opens a checklist.
+  - Bosses: the bosses and mini-bosses (Brenna, Geirrhafa, Zil & Thungr, Lord Reto).
+  - Big enemies: Bear, Troll, Abomination, Writhan, Vile, Lox, Serpent, Gjall, Seeker Soldier, Fallen
+    Valkyrie, Morgen, Barka, Gammeltroll, Moose, Krigen and Hexen.
+- **Left out:** tamed animals, creatures of a raid, and everything on unexplored ground (except for a
+  viewer with **Spoilers** on).
+- The 3D view doesn't show them. Nothing is posted to Telegram or Discord.
+
+How it differs from upstream: upstream shows boss altars, not the bosses. No new settings. The data
+comes from a new endpoint, `data/creatures.json`, which the page asks every 2 seconds while a switch is
+on. The code is in `src/Patches/Creatures.cs` and `web/js/patches/creatures.js`, with one marked line
+each in three upstream files.
+
+Task: [TASK-43](backlog/tasks/task-43%20-%20Show-bosses-and-big-enemies-on-the-map-with-their-current-health.md)
+
 ## The fork's name, version and releases on the page
 
 The page names the fork: the GitHub button links to the fork's repository ("Munin Map Patches
