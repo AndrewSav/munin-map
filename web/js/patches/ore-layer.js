@@ -24,6 +24,7 @@ import { TILE, WORLD_HALF, metersPerPixel } from '../crs.js';
 import { VEG, VEG_GROUPS } from '../vegpack.js';
 import { layerState as S } from '../layerstate.js';
 import { escape } from '../layers/markers.js';
+import { ShapesCanvas } from '../layers/shapes.js';
 
 const KEY_STYLE = 'munin-fork-ore-style';                 // classic | shapes, kept per browser
 const KEY_PREDICTED = 'munin-fork-ore-predicted';         // include predicted ore (WebGL map)
@@ -132,20 +133,6 @@ function drawOne(ctx, k, px, py, ppm, isPredicted) {
 class OreLayer extends L.GridLayer {
   constructor(pane) { super({ tileSize: TILE, updateWhenIdle: false, keepBuffer: 2, className: 'fork-ore-tile', pane }); }
 
-  // The page's glide (smoothzoom.js glideTo, a marker clicked in a list) moves the view by moving the
-  // pixel origin, not the map pane. A GridLayer places its tiles again only on 'zoom', so a glide at
-  // one zoom left the ore where it was. Placed again on every 'move' too (TASK-35).
-  // (the same function every time: Leaflet unbinds what getEvents returns when the layer is removed)
-  getEvents() {
-    const events = super.getEvents(), onMove = events.move;
-    this._placeOnMove = this._placeOnMove || function (e) {
-      if (this._map) this._setZoomTransforms(this._map.getCenter(), this._map.getZoom());
-      if (onMove) onMove.call(this, e);
-    };
-    events.move = this._placeOnMove;
-    return events;
-  }
-
   // draw every tile again where it stands (Leaflet's redraw() rebuilds them, which blinks)
   refresh() {
     const dpr = Math.min(devicePixelRatio || 1, 3);
@@ -156,7 +143,9 @@ class OreLayer extends L.GridLayer {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       try { this.draw(canvas, t.coords, dpr); } catch (e) { console.warn('ore tile', e); }
+      canvas._oreVer = ++tileVer;
     }
+    if (oreGL) oreGL.redraw();
   }
 
   createTile(coords) {
@@ -165,6 +154,7 @@ class OreLayer extends L.GridLayer {
     canvas.width = TILE * dpr; canvas.height = TILE * dpr;
     canvas.style.width = canvas.style.height = TILE + 'px';
     try { this.draw(canvas, coords, dpr); } catch (e) { console.warn('ore tile', e); }
+    canvas._oreVer = ++tileVer;
     return canvas;
   }
 
@@ -200,6 +190,60 @@ class OreLayer extends L.GridLayer {
   }
 }
 
+// The tiles are drawn on the page's WebGL map canvas (layers/shapes.js ShapesCanvas), each as a
+// texture at its place in the world, between the ground and the fog: under the map's markers and
+// their labels, which upstream draws in that canvas too (TASK-46). The GridLayer still decides which
+// tiles there are and draws them; its own pane is hidden. Placed from world coordinates every frame,
+// the ore can't lag behind a glide (TASK-35).
+let tileVer = 0, oreGL = null;
+class OreGL extends L.Layer {
+  constructor(grid) { super(); this.grid = grid; this.order = 8.95; this.tex = new Map(); }   // over the ground, buildings and contour lines (8.9), under the fog (9)
+  onAdd(map) { this.sc = ShapesCanvas.for(map); this.sc.add(this); }
+  onRemove() { for (const t of this.tex.values()) this.sc.gl.deleteTexture(t.tex); this.tex.clear(); this.sc.remove(this); }
+  need() {}
+  redraw() { if (this.sc) this.sc.redraw(); }
+  forget(canvas) { const t = this.tex.get(canvas); if (t) { this.sc.gl.deleteTexture(t.tex); this.tex.delete(canvas); } }
+  texture(gl, canvas) {
+    let t = this.tex.get(canvas);
+    if (t && t.ver === canvas._oreVer) return t.tex;
+    if (!t) {
+      t = { tex: gl.createTexture(), ver: 0 };
+      this.tex.set(canvas, t);
+      gl.bindTexture(gl.TEXTURE_2D, t.tex);
+      for (const [k, val] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, val);
+    }
+    gl.bindTexture(gl.TEXTURE_2D, t.tex);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    t.ver = canvas._oreVer;
+    return t.tex;
+  }
+  draw(gl, v, sc) {
+    const tiles = this.grid._tiles, zoom = this.grid._tileZoom;
+    if (!tiles) return;
+    const list = Object.values(tiles).filter((t) => t.el && t.el._oreVer);
+    if (!list.length) return;
+    // tiles of another zoom (kept while the new ones come) first, the current ones over them
+    list.sort((a, b) => (a.coords.z === zoom) - (b.coords.z === zoom));
+    const p = sc.tex;
+    sc.setView(p);
+    gl.bindVertexArray(sc.quadVao);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.uniform1i(p.u.u_tex, 0);
+    gl.uniform4f(p.u.u_uv, 0, 0, 1, 1);
+    gl.uniform1f(p.u.u_alpha, 1);
+    for (const t of list) {
+      const span = TILE * metersPerPixel(t.coords.z), x = -WORLD_HALF + t.coords.x * span, z = WORLD_HALF - t.coords.y * span;
+      if (x > v.x1 || x + span < v.x || z < v.z0 || z - span > v.z) continue;   // off the canvas
+      gl.bindTexture(gl.TEXTURE_2D, this.texture(gl, t.el));
+      gl.uniform4f(p.u.u_rect, x, z, span, span);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    gl.bindVertexArray(null);
+  }
+}
+
 // ---- the layer panel
 
 function swatch(kind, hollow) {
@@ -217,12 +261,13 @@ const classicSwatch = (kind, hollow) => `<i class="fork-ore-swatch" style="backg
 
 function ensureLayer(app) {
   if (layer) return layer;
-  // its own pane over the map: the WebGL map draws the ground on a canvas in shapesPane (z 245),
-  // above Leaflet's tile pane; under the world edge (450) and the markers
+  // the GridLayer in a hidden pane of its own; what it draws is shown by OreGL in the WebGL canvas
   const pane = app.map.getPane('forkOrePane') || app.map.createPane('forkOrePane');
-  pane.style.zIndex = 250;
-  pane.style.pointerEvents = 'none';
+  pane.style.display = 'none';
   layer = new OreLayer('forkOrePane').addTo(app.map);
+  oreGL = new OreGL(layer).addTo(app.map);
+  layer.on('tileload load', () => oreGL.redraw());
+  layer.on('tileunload', (e) => { oreGL.forget(e.tile); oreGL.redraw(); });
   return layer;
 }
 
