@@ -12,6 +12,7 @@ import { layerState as S } from '../layerstate.js';
 import { escape } from '../layers/markers.js';
 import { RaidLayer } from '../layers/raid.js';
 import { addSetting, settingRow, settingIcon } from './patches-settings.js';
+import { followGlide } from './follow-glide.js';
 
 const POLL = 2000, WAIT = 1200, STALE = 20000;
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -148,6 +149,7 @@ document.addEventListener('visibilitychange', () => schedule(0));
 // ---- the Settings rows
 
 for (const g of groups) addSetting((app) => {
+  if (map !== app.map) followGlide(app.map, () => [...markers.values()].map((e) => e.mk));   // on their spots during a glide (TASK-47)
   map = app.map;
   const list = document.createElement('div');
   list.className = 'vkinds' + (g.on ? '' : ' off');
