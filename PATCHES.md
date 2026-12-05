@@ -281,7 +281,7 @@ comes from a new endpoint, `data/creatures.json`, which the page asks every 2 se
 on. The code is in `src/Patches/Creatures.cs` and `web/js/patches/creatures.js`, with one marked line
 each in three upstream files.
 
-Task: [TASK-43](backlog/tasks/task-43%20-%20Show-bosses-and-big-enemies-on-the-map-with-their-current-health.md)
+Tasks: [TASK-43](backlog/tasks/task-43%20-%20Show-bosses-and-big-enemies-on-the-map-with-their-current-health.md), [TASK-47](backlog/tasks/task-47%20-%20Boss-and-big-enemy-icons-stay-behind-while-the-map-glides.md)
 
 ## The fork's name, version and releases on the page
 

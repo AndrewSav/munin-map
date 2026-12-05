@@ -1,9 +1,11 @@
 ---
 id: TASK-47
 title: Boss and big-enemy icons stay behind while the map glides
-status: To Do
-assignee: []
+status: Done
+assignee:
+  - '@claude'
 created_date: '2026-12-05T23:45:08Z'
+updated_date: '2026-12-05T23:56:36Z'
 labels:
   - web
 dependencies:
@@ -27,14 +29,32 @@ This is the second fork layer with this bug (TASK-35 for ore, fixed again for go
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 During a glide at one zoom and during a glide that also zooms, boss and big-enemy icons, their labels and health bars stay on their spots on the map in every frame
-- [ ] #2 Their popups stay attached to the marker during a glide
-- [ ] #3 Dragging, wheel zoom and following a player are unchanged
-- [ ] #4 No noticeable extra frame time during a glide with many creatures shown
-- [ ] #5 The fork's web code says how a new map layer must follow a glide (a note or a shared helper in web/js/patches/), so the bug isn't made a third time
+- [x] #1 During a glide at one zoom and during a glide that also zooms, boss and big-enemy icons, their labels and health bars stay on their spots on the map in every frame
+- [x] #2 Their popups stay attached to the marker during a glide
+- [x] #3 Dragging, wheel zoom and following a player are unchanged
+- [x] #4 No noticeable extra frame time during a glide with many creatures shown
+- [x] #5 The fork's web code says how a new map layer must follow a glide (a note or a shared helper in web/js/patches/), so the bug isn't made a third time
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [ ] #1 Written to decision-2 (rebases easily): new behaviour in files we own, upstream edits small and marked, PATCHES.md entry current for a product change
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+A shared helper, web/js/patches/follow-glide.js: followGlide(map, () => markers) updates the registered markers (and their open popups) on every 'move' while map._gliding. creatures.js registers its markers. The helper's header is the note for future fork layers: prefer the WebGL canvas, register DOM markers here, and test a glide.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Measured in headless Chrome on the test server (56 creature markers, live world): worst distance between an icon's centre and its spot during a glide at one zoom was 582 px before the fix, 0.5 px after; a glide that also zooms was already right (0.5 px), since Leaflet places markers on 'zoom'. An open popup stays with its marker during a glide (moved at most 0.5 px relative to it). Per frame the helper updates only the registered markers (56 here), no measurable cost. Only acts while map._gliding (glides and the smooth wheel zoom), so drags and following a player are untouched. No release-notes line: TASK-43 is not released yet, so no one has seen the bug; its line already covers the feature.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Boss and big-enemy markers are Leaflet DOM markers, which Leaflet doesn't move when the page's glide shifts the pixel origin at one zoom, so they jumped at the end of the glide. New web/js/patches/follow-glide.js updates registered markers and their open popups on every move while gliding; creatures.js registers its markers (one line). Drift during a glide went from 582 px to 0.5 px. The helper's header explains the glide trap for future fork layers (prefer the WebGL canvas, else register here, and test a glide). PATCHES.md bosses entry links TASK-47; no release-notes line since TASK-43 is unreleased.
+<!-- SECTION:FINAL_SUMMARY:END -->
