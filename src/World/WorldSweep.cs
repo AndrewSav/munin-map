@@ -186,6 +186,7 @@ namespace MuninMap.World
                             if (pref == mapTableHash) mapTables.Add(zdo);   // read after the walk, a slice at a time
                             if (Runestones.IsProxy(pref)) { try { Markers.ObserveProxy(zdo, p); } catch { } }
                             if (SpawnerBosses.Is(pref)) SpawnerBosses.Observe(zdo);   // Lord Reto, who leaves no world key
+                            Patches.Creatures.Observe(zdo, pref);   // patches: TASK-43
                             if (pref == tombstoneHash) Fog.AddTrace(p);   // where a player died   // recorded maps: exact explored areas (and still a building piece below)
                             if (LocationTerrain.Is(pref)) LocationTerrain.Observe(zdo, p);   // a placed location: the ground it shapes
                             if (pref == terrainCompilerHash)

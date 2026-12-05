@@ -78,6 +78,7 @@ namespace MuninMap.Patches
             var req = e.Request;
             if (PredictedOre.Handle(e, path, post)) return true;   // TASK-4: data/predicted-ore.json
             if (OreLayer.Handle(e, path, post)) return true;   // TASK-4: data/ore.json
+            if (Creatures.Handle(e, path, post)) return true;   // TASK-43: data/creatures.json
             switch (path)
             {
                 case "/data/claim.json":

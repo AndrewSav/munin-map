@@ -219,6 +219,7 @@ with a heightmap. Fog applies: nothing unexplored leaves the server. See
 | `POST /api/sweep` | walk the world now (with `enable_sweep_api = false`, only with the token) |
 | `POST /api/pin`, `POST /api/unpin`, `POST /api/base` | add or remove a pin, rename or hide a base (with `require_auth`, a claimed key) |
 | `/data/ore.json` | ore deposits as points `[kind, x, z, ...]`, for the page's ore layer (explored ground only, unless the viewer has the spoiler view) |
+| `/data/creatures.json` | living bosses and big enemies: position, health now, healing per second (explored ground only, unless the viewer has the spoiler view); `{"wait":true}` when nobody asked lately: ask again in a second |
 | `/data/predicted-ore.json` | predicted ore deposits and their status ([Predicted ore](#predicted-ore)) |
 | `/data/claim.json?client=`, `/data/claimable.json`, `POST /api/claim` | this browser's claim, the players it may claim, claiming one ([Player access](#player-access)) |
 
