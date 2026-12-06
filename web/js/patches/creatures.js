@@ -103,26 +103,28 @@ function iconPic(c) {
   return null;
 }
 
-// The label: name and stars, the health under it, and for bosses a health bar over them, in one
-// picture drawn like upstream's labels. Made again only when what it shows changes; the old one's
+// The label: name and stars, and only when it is hurt the health under it and, for bosses, a health
+// bar over them (most are at full health, and a line each took label space from the markers around
+// them; TASK-48), in one picture drawn like upstream's labels. Made again only when what it shows changes; the old one's
 // texture is let go.
 const BAR = 40, labels = new Map();   // id -> {text, cv}
 let measure = null;
 function labelPic(c) {
   const name = title(c), hp = healthText(c), f = Math.max(0, Math.min(1, c.hp / c.max));
-  const text = `${name}\n${hp}${c.boss ? '|' + Math.round(f * BAR) : ''}`;
+  const hurt = !hp.endsWith('(100%)'), bar = hurt && c.boss;   // full as the text has it
+  const text = hurt ? `${name}\n${hp}${bar ? '|' + Math.round(f * BAR) : ''}` : name;
   const e = labels.get(c.id);
   if (e && e.text === text) return e.cv;
   if (e) dropPicture(e.cv);
   const font = fontOf();
   if (!measure) measure = document.createElement('canvas').getContext('2d');
   measure.font = font;
-  const top = c.boss ? 9 : 0, w = Math.ceil(Math.max(measure.measureText(name).width, measure.measureText(hp).width, c.boss ? BAR : 0)) + 6, h = top + 29;
+  const top = bar ? 9 : 0, w = Math.ceil(Math.max(measure.measureText(name).width, hurt ? measure.measureText(hp).width : 0, bar ? BAR : 0)) + 6, h = top + (hurt ? 29 : 15);
   const cv = document.createElement('canvas');
   cv.width = w * K; cv.height = h * K;
   const g = cv.getContext('2d');
   g.scale(K, K);
-  if (c.boss) {
+  if (bar) {
     const x = (w - BAR) / 2;
     g.fillStyle = 'rgba(0,0,0,.8)'; g.fillRect(x - 1, 1, BAR + 2, 7);
     g.fillStyle = '#2a2a2a'; g.fillRect(x, 2, BAR, 5);
@@ -130,9 +132,9 @@ function labelPic(c) {
   }
   g.font = font; g.textAlign = 'center'; g.textBaseline = 'top'; g.lineJoin = 'round';
   g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.fillStyle = '#fff';
-  for (const [t, y] of [[name, top + 1], [hp, top + 15]]) { g.strokeText(t, w / 2, y); g.fillText(t, w / 2, y); }
+  for (const [t, y] of hurt ? [[name, top + 1], [hp, top + 15]] : [[name, top + 1]]) { g.strokeText(t, w / 2, y); g.fillText(t, w / 2, y); }
   cv.w = w; cv.h = h;
-  cv.toString = () => `${name} ${hp}`;   // its text, where a label is used as text (the map export)
+  cv.toString = () => (hurt ? `${name} ${hp}` : name);   // its text, where a label is used as text (the map export)
   labels.set(c.id, { text, cv });
   return cv;
 }
