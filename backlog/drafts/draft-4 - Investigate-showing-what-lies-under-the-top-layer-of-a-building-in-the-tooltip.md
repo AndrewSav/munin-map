@@ -4,7 +4,7 @@ title: Investigate showing what lies under the top layer of a building in the to
 status: Draft
 assignee: []
 created_date: '2026-11-18T09:40:00Z'
-updated_date: '2026-11-22T21:50:18Z'
+updated_date: '2026-12-06T03:19:08Z'
 labels:
   - web
 dependencies: []
@@ -32,3 +32,9 @@ This is an investigation first; it may or may not end in a change. Find out how 
 - [ ] #4 If implemented: a specific piece of furniture inside a roofed base in the copied live world can be found from the map alone
 - [ ] #5 If implemented: `PATCHES.md` has an entry for this change: what changes for players and admins, and how it differs from upstream
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Folded into TASK-49 (2026-12-06): the user doesn't find the building tooltip useful and would start by removing it; what remains of this need is finding the things in a base that matter (workbench, chest, portal), not the pieces under a roof.
+<!-- SECTION:NOTES:END -->

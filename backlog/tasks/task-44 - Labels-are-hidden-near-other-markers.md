@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-18T08:27:00Z'
-updated_date: '2026-12-05T23:59:36Z'
+updated_date: '2026-12-06T03:19:08Z'
 labels:
   - web
 dependencies: []
@@ -63,4 +63,14 @@ User, zoom 10: still one bed label of three. Beds a few metres apart don't touch
 User saw labels flickering in and out while the map was still, in a busy area (copper, Sunken crypt and others near 2478,-121 at zoom 6.5). Likely cause: the prototype re-decided labels on every frame, and which labels kept their spot depended on which were showing, so fades fed back into the choice. Changed: decided once each time the map comes to rest, and held until it moves, the markers change, or Names or Marker size change. Not reproduced in headless Chrome (software or GPU, trails on, mouse moving), so not proven fixed; ?labels=nocache (testing only) brings back the old behaviour for the user to compare.
 
 TASK-45 adds labels taller than one line (bosses' and big enemies' name, health and bar: a label canvas with w and h, patches/extra-markers.js). The prototype's rectOf and stack pictures assume 14 px labels (LINE): use the label's own h when rebasing the prototype onto patches.
+
+User feedback (2026-12-06): a stack's first name could belong to an icon on the far side of the stack from its label ("Troll cave +8 more" ~90 px from its troll cave). The user wants no labels hidden (the +N accounting stays) and the name shown first to be the icon nearest the label. Changed: a stack's lines are listed nearest-first from the point where its label touches the stack's box, per spot. Checked near 2430,139 with every set on: the first name was the nearest icon in 52 of 55 stacks at zoom 5.5, 79/83 at 6, 59/65 at 6.5, the rest within a few px (box edges vs icon centres); the first-named icon was at most 41 px from its label.
+
+Pulsing label (user, a runestone between a bear and a troll, ~2 s on / 2 s off): every creature update (2 s) rebuilds the marker list, and the prototype re-decided on any new list; the re-decision depends on which labels show, so a contested label alternated. Now re-decided only when what is on screen changes (each marker's key, label text, pixel spot, group count; a hash). At the runestone (3074,-188, every set on): 6 label changes in 12 s at zoom 6 before, 0 after (0 at 6.5 and 7 too). A creature that really moves still triggers a re-decision. Base cluster (user: no base labels, no +8): with beds and table pins on, its 16 markers are one stack named nearest-first, 'iron / BarleyFlax / Cart / +10 more' at zoom 6 and 'BarleyFlax +9' at 6.5-7 (one line fits): counted, but named after an ore dot or a cart, and the one-line form is easy to miss.
+
+User (zoom 10, base): 2 of 3 beds unnamed ('Mono's bed +1'). Two causes: markers whose icons touched were stacked before trying their own labels, and each merge round placed everything again, so bigger stacks pushed more labels out (a cascade; at zoom 10 only Home and Caine's bed lacked room at first). Changed: every marker starts on its own; a label with no room joins the nearest label within 3 icons that can grow into a stack holding it, the others staying put; only what still has nowhere to go falls back to the old rounds. Base at zoom 10: Mono's and Mermax's beds own labels, Caine's bed named in 'База / Caine's bed / Hildir'; at zoom 8 the base reads as three stacks with every name shown. Runestone still steady (0 changes in 12 s at 6, 6.5, 7).
+
+Decided (user, 2026-12-06): a stack's first name stays the nearest icon, whatever its kind; ranking portals or bases first was declined ("Base +10" next to a copper deposit would be confusing).
+
+Names that can't get a label without overlap in pathological spots: the user doesn't want overlapping labels even at the highest zoom, and sees the answer in the tooltip redesign (TASK-49), not here.
 <!-- SECTION:NOTES:END -->
