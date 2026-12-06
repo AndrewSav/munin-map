@@ -11,6 +11,7 @@ import { layerState } from '../layerstate.js';
 import { spoilerPopup } from '../patches/spoilers.js';   // patches: TASK-1
 import { claimPinForm, claimBaseForm, renamedBy } from '../patches/claims.js';   // patches: TASK-20
 import { builtBy } from '../patches/builtby.js';   // patches: TASK-17
+import { extraMarkers } from '../patches/extra-markers.js';   // patches: TASK-45
 
 export const LOCATION_CATS = ['spawn', 'boss', 'trader', 'dungeon', 'camp', 'village', 'ruin', 'runestone', 'poi'];
 
@@ -134,6 +135,7 @@ export class MarkerLayers {
     }
     // a line for each pair the game linked (lx, lz: the other end), drawn once
     for (const m of portalsAt.values()) if (m.lx != null && (m.x < m.lx || (m.x === m.lx && m.z < m.lz))) lines.push([m.x, m.z, m.lx, m.lz]);
+    items.push(...extraMarkers());   // patches: TASK-45 (bosses and big enemies, patches/creatures.js)
     this.list = { items, lines, get labels() { return !document.body.classList.contains('no-labels'); } };
     return this.list;
   }
