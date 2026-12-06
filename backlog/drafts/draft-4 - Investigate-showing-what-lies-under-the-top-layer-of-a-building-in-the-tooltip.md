@@ -4,7 +4,7 @@ title: Investigate showing what lies under the top layer of a building in the to
 status: Draft
 assignee: []
 created_date: '2026-11-18T09:40:00Z'
-updated_date: '2026-12-06T03:19:08Z'
+updated_date: '2026-12-06T09:44:34Z'
 labels:
   - web
 dependencies: []
@@ -37,4 +37,6 @@ This is an investigation first; it may or may not end in a change. Find out how 
 
 <!-- SECTION:NOTES:BEGIN -->
 Folded into TASK-49 (2026-12-06): the user doesn't find the building tooltip useful and would start by removing it; what remains of this need is finding the things in a base that matter (workbench, chest, portal), not the pieces under a roof.
+
+To be closed once TASK-49's rework is done: its remaining need (things worth finding in a base) is covered by TASK-49's base summary; showing their positions was decided against (user, 2026-12-06).
 <!-- SECTION:NOTES:END -->
