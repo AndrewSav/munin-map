@@ -4,7 +4,7 @@ title: Redesign the map's tooltips and popups (hover and click)
 status: To Do
 assignee: []
 created_date: '2026-12-06T03:18:38Z'
-updated_date: '2026-12-06T04:55:39Z'
+updated_date: '2026-12-06T09:52:12Z'
 labels:
   - web
 dependencies: []
@@ -35,9 +35,9 @@ This is a design task first: the inventory below, then a proposal agreed with th
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 An inventory of every tooltip and popup on the map (hover and click, 2D and 3D, upstream and fork) is recorded in this task: what triggers it, what it shows, where the code is
-- [ ] #2 A proposal is recorded and agreed with the user: the job of hover and of click, how they avoid overlapping or disagreeing, how several things under the pointer are shown, and what happens to the building tooltip
-- [ ] #3 The proposal says how names left out of map labels in dense spots (TASK-44) are found, and covers DRAFT-3 and the remaining DRAFT-4 need
-- [ ] #4 The agreed work is split into subtasks before any implementation starts
+- [x] #2 A proposal is recorded and agreed with the user: the job of hover and of click, how they avoid overlapping or disagreeing, how several things under the pointer are shown, and what happens to the building tooltip
+- [x] #3 The proposal says how names left out of map labels in dense spots (TASK-44) are found, and covers DRAFT-3 and the remaining DRAFT-4 need
+- [x] #4 The agreed work is split into subtasks before any implementation starts
 <!-- AC:END -->
 
 ## Definition of Done
@@ -108,27 +108,79 @@ From the user's ideas and the discussion that followed; not agreed yet.
 - One switch in the fork's section, off by default. Off: exactly upstream's tooltips and popups, and none of this code runs. On: the whole new system, building piece names included (gone).
 - So there is one new system to maintain, plus the hooks that hand over from upstream's handlers when the switch is on. Upstream's behaviour stays upstream's code.
 
-### Hover
+Three kinds of thing, each with its own trigger:
+- **Tooltip:** everything read-only. Small, follows the pointer, nothing to click in it. Hover. Read-only things get no click window as well.
+- **Ctrl tooltip:** the same kind of tooltip for areas, shown only while Ctrl is held.
+- **Click window:** only where there is something to do; the short list of today's editable windows, which stay as they are.
 
-- Information only: a light card for what is under the pointer (markers, players, creatures, colour-coded dots: DRAFT-3).
-- Several things under the pointer: one card listing them, a row each. Kept short: rows grouped by kind with counts ("Burial chamber ×3"), at most a handful, then "+N more", which the pinned card (click) shows in full, scrolling if needed.
-- Hovering a stacked map label (TASK-44) lists its members: names that get no label in dense spots are found here, so labels never need to overlap.
-- Holding Ctrl adds the area layers that have no icon: the activity card (trails, time spent, deaths, building, lag), with a line under the Activity rows saying so.
+### Hover: tooltips
 
-### Click
+- What is under the pointer: markers (what their popups show today, e.g. a boss's health), players, creatures, the vegetation kinds (DRAFT-3: every kind under the vegetation switches, by name) and predicted ore.
+- Several things under the pointer: one tooltip listing them, a row each, grouped by kind with counts ("Burial chamber ×3"), at most a handful, then "+N more"; zooming in separates them.
+- Over a stacked map label (TASK-44): the same list, for the markers the label stands for, so names that get no label in dense spots can still be read, and labels never need to overlap. Labels themselves stay unclickable, as today (a click hits icons only, within 15 px).
+- A raid has a hover tooltip (not an area click), and while it lasts it takes priority over every other tooltip.
 
-- On an icon or its label: pins the card open and adds the actions (Go to the other end, rename, remove, claim). On a stacked label: pins its list, each row opening that marker.
-- On empty ground (icons still take priority): an explicit info window for the place: biome, the alt biome's differences (DRAFT-11), weather, coordinates.
-- Touch screens have neither hover nor Ctrl: tap does what hover and click do, long press what Ctrl does (to be checked on a phone).
+### Ctrl + hover: area tooltips
+
+- The activity of the 64 m square under the pointer (trails, time spent, deaths, new building, lag hotspots, for the Activity layers that are on), as a tooltip, instead of today's click popup. It is read-only text, so a tooltip fits.
+- Why Ctrl: the activity layers cover almost every spot in a busy area, so on plain hover they would bury the marker tooltips; and it frees the click on empty ground for the place window (below). A line under the Activity rows says "hold Ctrl over a square".
+- To work out: the square's time spent is fetched from the server (`data/activity/zone.json`), so the tooltip needs a short delay and a cache per square; the player list is capped like any other list.
+
+### Click: windows, only where there is something to do
+
+- Unchanged, on the icon as today: a portal (Go to the other end), a pin (remove, claim). A player base: the base window (under Buildings), which keeps today's rename, remove and claim. A player's icon keeps opening the player card in the side panel. Everything else that has a click popup today (location markers, beds, wards, tombstones, bosses and big enemies, raids...) moves to a hover tooltip and gets no click.
+- On empty ground (icons still take priority): the place window, new: biome, and for an alt biome what makes it different (DRAFT-11: which enemies spawn there, as icons and names), weather, coordinates. It is bigger than a tooltip and has icons, so it is a click window although it is read-only: one of two exceptions (the other is the base window, under Buildings), since it belongs to no icon to hover.
+- The same spot can have an activity tooltip (Ctrl) and a place window (click); they no longer compete for the click.
+
+### Touch screens
+
+- No hover and no Ctrl, and long press is taken: it is the right click, which opens the new-pin form (upstream, `app.js` contextmenu).
+- Tap on an icon: its tooltip, or its window where it has one (portal, pin, base). Tap on empty ground: the place window, which on touch screens also carries the square's activity (the Ctrl tooltip's content) when an Activity layer is on. To be checked on a phone.
 
 ### Buildings
 
 - The building piece tooltip goes (with the switch on).
-- In its place a base summary, opened from a base: the kinds of pieces with counts, in player-facing names (the game's own translations, looked up on the server), showing at a glance how advanced the base is.
+- In its place a base summary: the kinds of pieces with counts, in player-facing names (the game's own translations, looked up on the server), showing at a glance how advanced the base is. It is a window (a list, maybe icons), too big for a tooltip.
+- How it opens (user, 2026-12-06): the base marker is the second read-only exception. Hovering it gives a short tooltip (its name, who built it, "click for the base summary"); clicking it opens the base window: the summary, plus today's rename, remove and claim when the base is editable. With `web_edit_bases` off, the window has the summary only. No clash with the place window: a click on an icon always wins over the empty-ground click.
 - What counts as a base: upstream already decides for its base markers (`Structures.ComputeBases`: 32 m cells with at least `base_min_per_cell` pieces, 6 by default, joined into clusters of at least `base_min_pieces`, 30 by default). Use that. The game's own idea of a base (for raids) to be checked with valheim-data.
 - Later, maybe: what the base's chests hold (DRAFT-8 covers locations and dungeons, not bases). Who may see it to be decided first: chests behind a ward open only to its permitted players in game, and there may be a personal chest only its builder can open (to be checked).
 
-### Separate from this
+## From the game's data (Valheim 1.0.32 code and assets, 2026-12-06; not tested in a running game)
 
-- Rename the fork's "Settings" group to "Patches", with a link to PATCHES.md for the fork release the server runs; a note at the top of the README linking to PATCHES.md.
+### Who may open a chest
+
+- **Personal chest:** one prefab, `piece_chest_private` ("Personal Chest", 3x2), the only container that isn't public. Only its builder opens it: `Container.CheckAccess` compares the piece's ZDO `creator` with the player ID, a per-character ID, not a Steam ID. Wards don't apply to it.
+- **Wards:** `guard_stone`, radius 32 m (XZ), off when placed. A container that checks wards (`m_checkGuardStone`: wood, reinforced, black metal, barrel, grausten chests, the wardrobe, the incinerator) can be opened when no enabled ward within 32 m exists, or when the player is the creator of, or permitted on, at least one of them (ZDO `enabled`, `creator`, `permitted`, `pu_id<i>`). Not checked by carts, sleds, ship holds, gift boxes or pots.
+- The ward check is made on the client only (the server doesn't repeat it), so it is a courtesy lock, not enforced.
+- For the map: chest contents are the ZDO string `items`. What the game hides: personal chests from everyone but their builder; warded chests from everyone not allowed by an enabled ward within 32 m.
+
+### What the game counts as a base
+
+- No base object. Each player has a "base value": every 2 s, the number of `PlayerBase` effect areas within 20 m (`EffectArea.GetBaseValue`), sent to the server (player ZDO `baseValue`).
+- Pieces with that area (one each; shield generator 2): crafting stations and their kin (workbench, forge, stonecutter, artisan and galdr tables, black forge, smelter, kiln, blast furnace, eitr refinery and so on), beds, portals, wards, ballistas, and player-built fires, torches and braziers, lit or not.
+- Raids need `baseValue >= 3` at a player's position (every raid but wolves), and target a player standing at a base, never an unattended one. The same areas stop world spawns and make a player "safe in home" (`baseValue >= 1`).
+- Upstream's base markers use their own rule (`Structures.ComputeBases`: piece clusters), not this one. Which to use for a base summary is still open.
+
+### Player-facing piece names
+
+- `Piece.m_name` is a token (`wood_roof` has `$piece_woodroof26`, "Thatch Roof 26°"; `wood_wall_roof` has `$piece_woodwallroof`, "Wood Wall 26°"); the prefab name doesn't predict it. A few are plain text ("Chest", "Longship").
+- The dedicated server has the translations (the localization CSV is in its `resources.assets`), and `Localization.instance.Localize` resolves tokens there, English by default. Untested on a live server; reading the English column directly (`LocalizationSettings`) avoids depending on a language setting.
+- A prefab's token without placing it: `ZNetScene.instance.GetPrefab(hash).GetComponent<Piece>().m_name`.
+
+Raid areas (2026-12-06): the user wants to see what a raid looks like on the map before deciding whether its popup moves to hover on the raid icon or the raid area is treated like the activity areas (click). Needs a demo raid, e.g. started on the local test server.
+
+Raid areas, decided after seeing a demo raid (user, 2026-12-06): not treated like the activity areas, because a raid can sit in an area that is already coloured (time spent, biomes). It gets a hover tooltip instead, and while a raid lasts its tooltip takes priority over every other hover.
+
+Raid popup wording (upstream, layers/raid.js): 'A raid lasts a few minutes, or until its attackers are beaten.' is wrong. The game ends a raid only when its time runs out (RandomEvent.Update: m_time > m_duration; killing the attackers doesn't end it), and the clock stops while no player is in the raid's area (m_pauseIfNoPlayerInArea, true by default). The tooltip should say that instead.
+
+Decisions (user, 2026-12-06):
+- Base summary: its subtask starts by proving the server can turn piece names into English (Localization on a dedicated server, untested). If it can't, the whole base summary subtask is dropped.
+- DRAFT-4's remaining need (finding things inside a base): no positions; the base summary is enough. DRAFT-4 is to be closed after the rework.
+- Which bases: upstream's base markers (Structures.ComputeBases), final.
+- Chest contents: left out; DRAFT-12 (similar to DRAFT-8; to be re-evaluated once TASK-49 is implemented).
+- 3D view: stays as it is.
+- Hovering a marker whose label is hidden draws the label today: keep whatever is least change, if it looks fine next to the tooltip; decided when it is built.
+- Wood type in the tree tooltip: being explored (asked valheim-data which wood each tree kind gives).
+
+Proposal agreed with the user (2026-12-06), as it stands in these notes with the decisions above. Split into subtasks: TASK-49.1 the opt-in switch, marker tooltips and no building tooltip (the others depend on it); TASK-49.2 vegetation and predicted ore tooltips, tree kinds split by wood (covers DRAFT-3); TASK-49.3 the square's activity as a Ctrl tooltip; TASK-49.4 the place window (covers DRAFT-11); TASK-49.5 the base window (covers DRAFT-4's remaining need; dropped if piece names can't be translated on the server).
 <!-- SECTION:NOTES:END -->
