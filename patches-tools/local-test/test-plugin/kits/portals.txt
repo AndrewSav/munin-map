@@ -1,0 +1,8 @@
+# three wooden portals, a workbench, a hammer, and Megingjord to carry it all
+FineWood 60
+GreydwarfEye 30
+SurtlingCore 6
+Wood 20
+Stone 10
+Hammer 1
+BeltStrength 1

@@ -1,0 +1,13 @@
+# enough to survive a Swamp or Mountain test: carapace set, black metal sword, food, healing meads
+HelmetCarapace 1
+ArmorCarapaceChest 1
+ArmorCarapaceLegs 1
+CapeLox 1
+ShieldCarapace 1
+SwordBlackmetal 1
+Club 1
+LoxPie 5
+SerpentStew 5
+Bread 5
+MeadHealthMajor 5
+TrophyDeer 4
