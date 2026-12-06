@@ -1,5 +1,5 @@
 // patches: TASK-43. Living bosses and big enemies on the map with their current health (fork only,
-// see PATCHES.md). Two switches in the fork's Settings group, both off by default and kept in this
+// see PATCHES.md). Two switches in the fork's Patches group, both off by default and kept in this
 // browser, each with a checklist of its types under the arrow.
 //
 // The server works out where they are and their health now (Patches/Creatures.cs, data/creatures.json),
