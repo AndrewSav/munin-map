@@ -42,6 +42,7 @@ function countBadge(s) {
 const asDot = (it) => layerState.iconDots && !it.pin && !it.always;
 
 function iconImage(name, color, onReady, img, gamePin) {
+  if (name instanceof HTMLCanvasElement) return name;   // patches: TASK-45 (a picture of its own: patches/extra-markers.js)
   if (gamePin && img) return gamePinImage(img, gamePin, onReady);
   const key = img ? `${img}|${color}` : `${name}|${color}`;
   const c = iconCache.get(key);
@@ -136,6 +137,7 @@ const labelWidths = new Map();  // text -> width in CSS px (measured without mak
 let measure = null, labelBudget = Infinity;
 // A label's width, for working out where labels fit: a measureText, no canvas made
 function labelWidth(text, font) {
+  if (typeof text !== 'string') return text.w;   // patches: TASK-45 (a picture of its own: patches/extra-markers.js)
   const c = labelCache.get(text);
   if (c) return c.w;
   let w = labelWidths.get(text);
@@ -152,6 +154,7 @@ function labelWidth(text, font) {
 // set by the draw): crossing zoom 5 used to make every label's picture and texture in one frame,
 // a visible stall; now they come in over the next few frames with their fade.
 function labelImage(text, font, color = '#fff') {
+  if (typeof text !== 'string') return text;   // patches: TASK-45 (a picture of its own: patches/extra-markers.js)
   const ck = color === '#fff' ? text : `${color}|${text}`;
   let c = labelCache.get(ck);
   if (c) return c;
@@ -296,7 +299,7 @@ export class MarkerCanvas extends L.Layer {
     const label = (it, p, force) => {
       if (!it.label) return;
       const im = labelImage(it.label, this.font, it.labelColor), top = it.pin ? p.y + 1 : p.y + grow / 2;
-      const r = { x0: p.x - im.w / 2, x1: p.x + im.w / 2, y0: top, y1: top + 14 };
+      const r = { x0: p.x - im.w / 2, x1: p.x + im.w / 2, y0: top, y1: top + (it.label.h || 14) };   // patches: TASK-45 (was: top + 14)
       if (!force && taken.some((q) => r.x0 < q.x1 && r.x1 > q.x0 && r.y0 < q.y1 && r.y1 > q.y0)) return;
       taken.push(r);
       g.drawImage(im, p.x - im.w / 2, top, im.w, im.h);
@@ -555,7 +558,7 @@ class MarkerGL extends L.Layer {
     const fits = (q, pad = 0) => {
       if (!q.it.label) return false;
       const lw = labelWidth(q.it.label, font), top = q.it.pin ? q.y + 1 : q.y + grow / 2;
-      const r = { x0: q.x - lw / 2, x1: q.x + lw / 2, y0: top, y1: top + 14 };
+      const r = { x0: q.x - lw / 2, x1: q.x + lw / 2, y0: top, y1: top + (q.it.label.h || 14) };   // patches: TASK-45 (was: top + 14)
       const probe = { x0: r.x0 - pad - 8, x1: r.x1 + pad + 8, y0: r.y0 - pad - 8, y1: r.y1 + pad + 8 };
       const clear = cellsOf(probe, (k) => { const list = grid.get(k); return !list || !list.some((t) => r.x0 - pad < t.x1 && r.x1 + pad > t.x0 && r.y0 - pad < t.y1 && r.y1 + pad > t.y0); });
       if (!clear) return false;

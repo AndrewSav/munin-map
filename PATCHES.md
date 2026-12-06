@@ -264,6 +264,9 @@ ones on the map. Both are off by default, and each viewer's choice is kept in th
 
 - **On the map:** the creature's trophy as its icon, its name, its stars, and its health as
   `2150/5000 (43%)`. Bosses also have a health bar.
+- **Drawn like the map's other markers:** bosses are named at every zoom, as boss altars are; big
+  enemies' names come in at the zoom where other names do, fade like them, and make room for other
+  labels (and the other way round). Icons grow with the zoom and follow **Marker size**.
 - **Health is what a player would find now.** The game stops updating a creature nobody is near, and
   heals it in one go when someone comes back. The map adds that healing to the last known health.
 - **Click one** for its health, the time until it is fully healed and how long ago a player was last
@@ -279,9 +282,12 @@ ones on the map. Both are off by default, and each viewer's choice is kept in th
 How it differs from upstream: upstream shows boss altars, not the bosses. No new settings. The data
 comes from a new endpoint, `data/creatures.json`, which the page asks every 2 seconds while a switch is
 on. The code is in `src/Patches/Creatures.cs` and `web/js/patches/creatures.js`, with one marked line
-each in three upstream files.
+each in three upstream files. On the page they are items in upstream's marker list, added through
+`web/js/patches/extra-markers.js` (two marked lines in `layers/markers.js`); five marked lines in
+`layers/markercanvas.js` let an item bring its own icon and label pictures, and a label taller than
+one line.
 
-Tasks: [TASK-43](backlog/tasks/task-43%20-%20Show-bosses-and-big-enemies-on-the-map-with-their-current-health.md), [TASK-47](backlog/tasks/task-47%20-%20Boss-and-big-enemy-icons-stay-behind-while-the-map-glides.md)
+Tasks: [TASK-43](backlog/tasks/task-43%20-%20Show-bosses-and-big-enemies-on-the-map-with-their-current-health.md), [TASK-47](backlog/tasks/task-47%20-%20Boss-and-big-enemy-icons-stay-behind-while-the-map-glides.md), [TASK-45](backlog/tasks/task-45%20-%20Draw-bosses-and-big-enemies-on-the-marker-canvas-like-the-other-markers.md)
 
 ## The fork's name, version and releases on the page
 

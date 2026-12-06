@@ -8,7 +8,9 @@
 // was made twice: ore (TASK-35) and bosses and big enemies (TASK-47).
 // - Best: draw in the WebGL map canvas (layers/shapes.js ShapesCanvas), which the glide redraws
 //   every frame; see OreGL in ore-layer.js (TASK-46) or upstream's layers/markercanvas.js.
-// - DOM markers: register them here with followGlide(map, () => theMarkers).
+// - DOM markers: register them here with followGlide(map, () => theMarkers). (No fork layer needs it
+//   at the moment: the bosses and big enemies moved to the marker canvas in TASK-45.)
+// - Items in the marker list (patches/extra-markers.js) are on the canvas, so they follow already.
 // - Either way, test a glide (click a marker in the Markers list) before calling the layer done.
 
 const lists = new WeakMap();   // map -> [function returning the markers]

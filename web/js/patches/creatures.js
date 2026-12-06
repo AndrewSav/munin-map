@@ -7,12 +7,10 @@
 // of seconds while a switch is on and the page is in view; not at all otherwise.
 
 import { toLatLng } from '../crs.js';
-import { iconSvg } from '../icons.js';
-import { layerState as S } from '../layerstate.js';
 import { escape } from '../layers/markers.js';
 import { RaidLayer } from '../layers/raid.js';
 import { addSetting, settingRow, settingIcon } from './patches-settings.js';
-import { followGlide } from './follow-glide.js';
+import { addMarkerSource, markersChanged, dropPicture } from './extra-markers.js';
 
 const POLL = 2000, WAIT = 1200, STALE = 20000;
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -41,7 +39,6 @@ const shown = (c) => { const g = groupOf(c); return g.on && !g.hidden.has(c.type
 const anyOn = () => groups.some((g) => g.on);
 
 let map = null, last = [], paused = false, lastAt = 0, timer = 0, asking = false;
-const markers = new Map();   // id -> {mk, c}
 
 // ---- health as text
 
@@ -67,62 +64,113 @@ function popupHtml(c) {
     </table><div class="meta">${Math.round(c.x)}, ${Math.round(c.z)}</div></div>`;
 }
 
-// ---- markers
+// ---- markers: items in upstream's marker list (patches/extra-markers.js), so they are drawn on the
+// marker canvas like every other marker: the same zoom rules, fades, label collisions, grouping and
+// sizes (Marker size), and they move with the map in every frame of a glide (TASK-45)
 
 const colour = (c) => (c.boss ? '#e0342f' : '#f08a24');
-const drawn = (c) => iconSvg('boss', colour(c));   // without a trophy picture
+const LABEL_FONT = '600 11px', K = 3;   // as markercanvas.js labels; pictures at 3x, drawn at 1x
+const fontOf = () => `${LABEL_FONT} ${(window.app && window.app.layers.markers.canvas.font) || 'sans-serif'}`;
 
-function iconHtml(c) {
-  // a pale disc behind it: the game's trophies are dark, and lost on the map
-  const disc = `position:absolute;inset:0;box-sizing:border-box;border-radius:50%;background:#e9dfc8;border:2px solid ${colour(c)};box-shadow:0 1px 3px rgba(0,0,0,.8);display:grid;place-items:center;overflow:hidden`;
-  const pic = c.icon ? `<img src="icons/item/${encodeURIComponent(c.icon)}.png" alt="" style="width:100%;height:100%;object-fit:contain">` : drawn(c);
-  const bar = c.boss ? '<div class="hp" style="position:absolute;left:-4px;right:-4px;top:calc(100% + 2px);height:5px;margin:0;background:#2a2a2a;box-shadow:0 0 0 1px rgba(0,0,0,.8)"><i></i></div>' : '';
-  return `<div class="mk fork-creature" style="width:100%;height:100%"><div style="${disc}">${pic}</div>${bar}<div class="lbl" style="text-align:center;${c.boss ? 'margin-top:9px' : ''}"><span></span><br><span></span></div></div>`;
+// The trophy on a pale disc (the game's trophies are dark, and lost on the map) with a ring in the
+// group's colour, drawn like upstream's icon pictures (72 px, the same margin and shadow). One per
+// trophy: it is put on the GPU once. Until it has loaded (or without a trophy) upstream's boss icon.
+const ICON = 72, icons = new Map();   // "trophy|boss" -> canvas, 'loading' or 'none'
+function iconPic(c) {
+  if (!c.icon) return null;
+  const k = `${c.icon}|${c.boss ? 1 : 0}`, have = icons.get(k);
+  if (have) return typeof have === 'string' ? null : have;
+  icons.set(k, 'loading');
+  const im = new Image();
+  im.onload = () => {
+    const u = ICON / 26, pad = 4 * u, cv = document.createElement('canvas');
+    cv.width = cv.height = Math.ceil(ICON + pad * 2);
+    const g = cv.getContext('2d'), m = pad + ICON / 2, r = ICON / 2 - u;
+    g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 2 * u; g.shadowOffsetY = u;
+    g.beginPath(); g.arc(m, m, r, 0, Math.PI * 2); g.fillStyle = '#e9dfc8'; g.fill();
+    g.shadowColor = 'transparent';
+    g.save(); g.beginPath(); g.arc(m, m, r, 0, Math.PI * 2); g.clip();
+    const sc = (2 * r) / Math.max(im.naturalWidth || 1, im.naturalHeight || 1), w = im.naturalWidth * sc, h = im.naturalHeight * sc;
+    g.imageSmoothingQuality = 'high'; g.drawImage(im, m - w / 2, m - h / 2, w, h);
+    g.restore();
+    g.beginPath(); g.arc(m, m, r - u, 0, Math.PI * 2); g.lineWidth = 2 * u; g.strokeStyle = colour(c); g.stroke();
+    cv.padShare = pad / ICON;
+    icons.set(k, cv);
+    markersChanged();
+  };
+  im.onerror = () => icons.set(k, 'none');
+  im.src = `icons/item/${encodeURIComponent(c.icon)}.png`;
+  return null;
 }
 
-function makeMarker(c) {
-  const size = c.boss ? 36 : 28;
-  const mk = L.marker(toLatLng(c.x, c.z), {
-    icon: L.divIcon({ className: '', html: iconHtml(c), iconSize: [size, size], iconAnchor: [size / 2, size / 2], popupAnchor: [0, -size / 2] }),
-    zIndexOffset: c.boss ? 900 : 600,
-  });
-  const e = { mk, c };
-  mk.bindPopup(() => popupHtml(e.c), { autoPan: false });
-  mk.addTo(map);
-  // no trophy picture (not cut out of the game's files yet, or none): the drawn icon
-  const img = mk.getElement().querySelector('img');
-  if (img) img.addEventListener('error', () => { img.outerHTML = drawn(c); }, { once: true });
-  return e;
-}
-
-function update(e, c) {
-  e.c = c;
-  e.mk.setLatLng(toLatLng(c.x, c.z));
-  const el = e.mk.getElement();
-  if (el) {
-    const [name, health] = el.querySelectorAll('.lbl span'), bar = el.querySelector('.hp i');
-    name.textContent = title(c);
-    health.textContent = healthText(c);
-    el.querySelector('.lbl').style.visibility = S.labels === false ? 'hidden' : '';   // the Names switch
-    if (bar) { const f = Math.max(0, Math.min(1, c.hp / c.max)); bar.style.width = `${f * 100}%`; bar.classList.toggle('low', f < 0.3); }
+// The label: name and stars, the health under it, and for bosses a health bar over them, in one
+// picture drawn like upstream's labels. Made again only when what it shows changes; the old one's
+// texture is let go.
+const BAR = 40, labels = new Map();   // id -> {text, cv}
+let measure = null;
+function labelPic(c) {
+  const name = title(c), hp = healthText(c), f = Math.max(0, Math.min(1, c.hp / c.max));
+  const text = `${name}\n${hp}${c.boss ? '|' + Math.round(f * BAR) : ''}`;
+  const e = labels.get(c.id);
+  if (e && e.text === text) return e.cv;
+  if (e) dropPicture(e.cv);
+  const font = fontOf();
+  if (!measure) measure = document.createElement('canvas').getContext('2d');
+  measure.font = font;
+  const top = c.boss ? 9 : 0, w = Math.ceil(Math.max(measure.measureText(name).width, measure.measureText(hp).width, c.boss ? BAR : 0)) + 6, h = top + 29;
+  const cv = document.createElement('canvas');
+  cv.width = w * K; cv.height = h * K;
+  const g = cv.getContext('2d');
+  g.scale(K, K);
+  if (c.boss) {
+    const x = (w - BAR) / 2;
+    g.fillStyle = 'rgba(0,0,0,.8)'; g.fillRect(x - 1, 1, BAR + 2, 7);
+    g.fillStyle = '#2a2a2a'; g.fillRect(x, 2, BAR, 5);
+    g.fillStyle = f < 0.3 ? '#ff6b6b' : '#58c27d'; g.fillRect(x, 2, Math.round(f * BAR), 5);
   }
-  if (e.mk.isPopupOpen()) e.mk.getPopup().setContent(popupHtml(c));
-  else e.mk.setPopupContent(() => popupHtml(e.c));
+  g.font = font; g.textAlign = 'center'; g.textBaseline = 'top'; g.lineJoin = 'round';
+  g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.fillStyle = '#fff';
+  for (const [t, y] of [[name, top + 1], [hp, top + 15]]) { g.strokeText(t, w / 2, y); g.fillText(t, w / 2, y); }
+  cv.w = w; cv.h = h;
+  cv.toString = () => `${name} ${hp}`;   // its text, where a label is used as text (the map export)
+  labels.set(c.id, { text, cv });
+  return cv;
 }
 
-function draw() {
-  if (!map) return;
-  const keep = new Set();
+addMarkerSource(() => {
+  const out = [], keep = new Set();
   for (const c of last) {
     if (!shown(c)) continue;
     keep.add(c.id);
-    let e = markers.get(c.id);
-    if (!e) markers.set(c.id, (e = makeMarker(c)));
-    update(e, c);
+    out.push({
+      x: c.x, z: c.z, icon: iconPic(c) || 'boss', color: colour(c), label: labelPic(c),
+      always: !!c.boss,                 // as boss altars: named at every zoom
+      _key: 'creature|' + c.id,         // the same label while it moves and its health changes
+      open: () => openPopup(c.id),
+    });
   }
-  for (const [id, e] of markers) if (!keep.has(id)) { e.mk.remove(); markers.delete(id); }
+  for (const [id, e] of labels) if (!keep.has(id)) { dropPicture(e.cv); labels.delete(id); }
+  return out;
+});
+
+// the popup follows its creature and its health while open
+let pop = null;   // {id, p}
+function openPopup(id) {
+  const c = last.find((x) => x.id === id);
+  if (!c || !map) return;
+  const p = L.popup({ offset: [0, -8], autoPan: false }).setLatLng(toLatLng(c.x, c.z)).setContent(popupHtml(c)).openOn(map);
+  pop = { id, p };
+  p.on('remove', () => { if (pop && pop.p === p) pop = null; });
 }
-S.onChange((k) => { if (k === 'labels') draw(); });
+
+function draw() {
+  if (pop) {
+    const c = last.find((x) => x.id === pop.id);
+    if (c && shown(c)) pop.p.setLatLng(toLatLng(c.x, c.z)).setContent(popupHtml(c));
+    else map.closePopup(pop.p);
+  }
+  markersChanged();
+}
 
 // ---- asking
 
@@ -149,7 +197,6 @@ document.addEventListener('visibilitychange', () => schedule(0));
 // ---- the Settings rows
 
 for (const g of groups) addSetting((app) => {
-  if (map !== app.map) followGlide(app.map, () => [...markers.values()].map((e) => e.mk));   // on their spots during a glide (TASK-47)
   map = app.map;
   const list = document.createElement('div');
   list.className = 'vkinds' + (g.on ? '' : ' off');

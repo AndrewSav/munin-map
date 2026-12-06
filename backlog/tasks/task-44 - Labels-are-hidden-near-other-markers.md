@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-18T08:27:00Z'
-updated_date: '2026-12-05T23:27:57Z'
+updated_date: '2026-12-05T23:59:36Z'
 labels:
   - web
 dependencies: []
@@ -61,4 +61,6 @@ Prototype built (uncommitted): web/js/patches/labels.js, hooked from one marked 
 User, zoom 10: still one bed label of three. Beds a few metres apart don't touch on screen, so each had its own label and two found no room. Added: a label with no room anywhere joins its nearest neighbour's label (within 3 icon sizes) as a stack, and everything is placed again (up to 3 rounds). Now at zooms 9 and 10 every marker in the base is named or counted: "База / Caine's bed", "Mono's bed +1" (two lines had no room).
 
 User saw labels flickering in and out while the map was still, in a busy area (copper, Sunken crypt and others near 2478,-121 at zoom 6.5). Likely cause: the prototype re-decided labels on every frame, and which labels kept their spot depended on which were showing, so fades fed back into the choice. Changed: decided once each time the map comes to rest, and held until it moves, the markers change, or Names or Marker size change. Not reproduced in headless Chrome (software or GPU, trails on, mouse moving), so not proven fixed; ?labels=nocache (testing only) brings back the old behaviour for the user to compare.
+
+TASK-45 adds labels taller than one line (bosses' and big enemies' name, health and bar: a label canvas with w and h, patches/extra-markers.js). The prototype's rectOf and stack pictures assume 14 px labels (LINE): use the label's own h when rebasing the prototype onto patches.
 <!-- SECTION:NOTES:END -->
