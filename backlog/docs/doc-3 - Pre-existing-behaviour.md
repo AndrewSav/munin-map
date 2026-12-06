@@ -3,7 +3,7 @@ id: doc-3
 title: Pre-existing behaviour
 type: other
 created_date: '2026-11-23T23:02:17Z'
-updated_date: '2026-11-24T05:41:57Z'
+updated_date: '2026-12-06T09:10:08Z'
 ---
 Upstream behaviour noticed while working on the fork and left as it is.
 
@@ -33,3 +33,9 @@ no page code has ever read it, as far back as the repository's first commit. See
 `BiomeMap.cs` caches the biome picture on the assumption that the seed alone decides it ("it never
 changes"); its cache check looks only at Munin's format and size, so a game update that changes world
 generation leaves it stale.
+
+## The raid popup says killing the attackers ends a raid
+
+The raid popup (`layers/raid.js`) says "A raid lasts a few minutes, or until its attackers are
+beaten." The game ends a raid only when its time runs out, and the clock stops while no player is in
+the raid's area (`RandomEvent.Update`, Valheim 1.0.32). See TASK-49.

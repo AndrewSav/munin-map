@@ -4,6 +4,7 @@ title: Show what makes each alt biome different
 status: Draft
 assignee: []
 created_date: '2026-12-06T02:58:53Z'
+updated_date: '2026-12-06T09:52:13Z'
 labels:
   - web
 dependencies: []
@@ -32,3 +33,19 @@ Files: web/js/layers/ground.js (AltBiomeGL), web/js/biomehover.js, src/World/Bio
 <!-- DOD:BEGIN -->
 - [ ] #1 Written to decision-2 (rebases easily): new behaviour in files we own, upstream edits small and marked, PATCHES.md entry current for a product change
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## From the game's data (Valheim 1.0.32 code and assets, 2026-12-06)
+
+- 35 alt biomes (`AltBiomeList`, class `AltBiome`). What one can change: extra spawners (full spawn entries: creature, levels, group, chance, time of day, world keys) and blocked ones (`m_spawn`, `m_blockSpawnNames`); the star chance (`m_levelUpChanceMultiplier`); vegetation added or blocked; locations added or blocked; weather added, blocked or forced; music; ground texture.
+- In the 1.0.32 data, everything is spawns, star chance, vegetation and locations. Only Dark Meadows touches weather (it blocks clear, light rain and Deep Forest mist); none forces music, weather or texture.
+- Examples: Ruin Black Forest adds ruined stone walls and ghost skulls, and more StoneTowerRuins09 towers; no spawn change. Root Black Forest adds wild tentaroots and extra greydwarf brutes (1-3 stars), blocks the skeleton spawner, and adds greydwarf roots.
+- Players never see these names: the prefixes and suffixes that would show them are empty on all 35, so the game says "Black Forest" (the internal name shows only in debug mode). It does show a "biome found" message on first entering a sector with alts. So the map's alt biome names come from internal data.
+- Not in the save: worked out again at every world load from the seed and the game version's data (`AltBiomeWorldData`: biome sectors flood-filled from a 12 m grid, alts assigned with a seeded random). So they can move between game versions (1.0.30 and 1.0.31 placed three differently).
+- Readable on the server at runtime, all public fields: definitions in `AltBiomeList.m_altBiomes`; per position `WorldGenerator.instance.GetBiomeSector(pos).AltBiomes`; all sectors in `ZNet.World.m_biomeData.Sectors`. So the server can send each variant's differences (a field in data/biomes.json, or a new endpoint).
+- Spawns apply when any of a zone's four corners is in the sector, so spawn effects reach about one zone (64 m) past the sector's edge.
+
+Built as part of TASK-49.4: the place window on empty ground shows what makes an alt biome different.
+<!-- SECTION:NOTES:END -->
