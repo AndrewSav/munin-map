@@ -262,8 +262,9 @@ Tasks: [TASK-4](backlog/tasks/task-4%20-%20Predict-ore-deposits-in-unvisited-zon
 Two switches in the left bar's **Settings** group, **Bosses** and **Big enemies**, show the living
 ones on the map. Both are off by default, and each viewer's choice is kept in their browser.
 
-- **On the map:** the creature's trophy as its icon, its name, its stars, and its health as
-  `2150/5000 (43%)`. Bosses also have a health bar.
+- **On the map:** the creature's trophy as its icon, its name and its stars. A hurt one also shows
+  its health as `2150/5000 (43%)`, and a hurt boss a health bar; one at full health shows neither,
+  so it takes no more label space than a name.
 - **Drawn like the map's other markers:** bosses are named at every zoom, as boss altars are; big
   enemies' names come in at the zoom where other names do, fade like them, and make room for other
   labels (and the other way round). Icons grow with the zoom and follow **Marker size**.
@@ -287,7 +288,7 @@ each in three upstream files. On the page they are items in upstream's marker li
 `layers/markercanvas.js` let an item bring its own icon and label pictures, and a label taller than
 one line.
 
-Tasks: [TASK-43](backlog/tasks/task-43%20-%20Show-bosses-and-big-enemies-on-the-map-with-their-current-health.md), [TASK-47](backlog/tasks/task-47%20-%20Boss-and-big-enemy-icons-stay-behind-while-the-map-glides.md), [TASK-45](backlog/tasks/task-45%20-%20Draw-bosses-and-big-enemies-on-the-marker-canvas-like-the-other-markers.md)
+Tasks: [TASK-43](backlog/tasks/task-43%20-%20Show-bosses-and-big-enemies-on-the-map-with-their-current-health.md), [TASK-47](backlog/tasks/task-47%20-%20Boss-and-big-enemy-icons-stay-behind-while-the-map-glides.md), [TASK-45](backlog/tasks/task-45%20-%20Draw-bosses-and-big-enemies-on-the-marker-canvas-like-the-other-markers.md), [TASK-48](backlog/tasks/task-48%20-%20Show-a-creatures-health-on-the-map-only-when-it-is-hurt.md)
 
 ## The fork's name, version and releases on the page
 
