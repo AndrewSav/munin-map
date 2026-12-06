@@ -1,10 +1,10 @@
 ---
 id: DRAFT-3
 title: Investigate tooltips for colour-coded map objects (plants, mushrooms, ore)
-status: To Do
+status: Draft
 assignee: []
 created_date: '2026-11-18T09:40:00Z'
-updated_date: '2026-11-21T09:48:00Z'
+updated_date: '2026-12-06T03:19:07Z'
 labels:
   - web
 dependencies: []
@@ -38,4 +38,6 @@ This is an investigation first; it may or may not end in a change. Find out how 
 
 <!-- SECTION:NOTES:BEGIN -->
 From TASK-4 (2026-11-21): ore deposits are among these colour-coded dots (vegetation kinds Copper, Tin, Silver, Obsidian, MuddyScrap in Tiles/Vegetation.cs). If TASK-4's predicted deposits land first, they are drawn differently and named only in the legend or layer panel; the tooltips here should cover them too, saying the deposit is predicted (for example 'Copper deposit (predicted)').
+
+Folded into TASK-49 (tooltip redesign, 2026-12-06): the user wants hover and click redesigned as a whole; this draft's need is one of its inputs.
 <!-- SECTION:NOTES:END -->
