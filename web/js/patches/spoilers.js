@@ -2,7 +2,7 @@
 //
 // With reveal_all on, the server sends the whole generated world plus the locations the game
 // has planned but not built yet (Patches/Spoilers.cs). Whether a viewer sees it is up to them:
-// the Spoilers switch in the left bar's Settings group sets a cookie and reloads the page.
+// the Spoilers switch in the left bar's Patches group sets a cookie and reloads the page.
 //  - cookie set: the server sends the all-clear fog image and nothing here filters anything;
 //  - cookie not set: the server sends the real explored mask as data/fog.png (the page draws it
 //    as the fog of war, in 2D and 3D, as always), and this module drops, before the rest of the
@@ -143,7 +143,7 @@ export function spoilerPopup(m, extra) {
   return lines.length ? (extra ? extra + '<br>' : '') + lines.map((t) => `<small>${t}</small>`).join('<br>') : extra;
 }
 
-// The Spoilers switch in the fork's Settings group (patches-settings.js), only when reveal_all is
+// The Spoilers switch in the fork's Patches group (patches-settings.js), only when reveal_all is
 // on. The cookie is its only state: flipping it reloads the page, which the server and this
 // module then read.
 addSetting((app) => {

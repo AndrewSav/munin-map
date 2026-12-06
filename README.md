@@ -4,6 +4,8 @@
 
 <p align="center"><b>A live map of your Valheim world that anyone can open in a web browser.</b></p>
 
+> **This is Munin Map Patches**, a fork of [Munin Map](https://github.com/cocopuff2u-gaming/munin-map). For what it changes, see [PATCHES.md](PATCHES.md).<!-- patches: TASK-50 -->
+
 Install it on your dedicated server, then share a link like `http://your-server:3000`.
 Your players don't install anything. It runs only on the server.
 
