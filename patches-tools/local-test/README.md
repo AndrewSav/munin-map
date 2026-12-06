@@ -43,6 +43,29 @@ in-game map (`M`). Munin hides players who don't share their position, as on liv
 
 None of the scripts asks before restarting: whoever is on the test server is disconnected.
 
+## Test helper plugin
+
+`test-plugin/` is a small BepInEx plugin for the test server only, never shipped:
+
+- **Kits.** A character can't be given items by the server (it is saved on the player's PC), but
+  items can be dropped at their feet. 15 s after a character is in the world, it gets the kit in
+  `data/config/bepinex/test-kit.txt`, once per character each time the server starts. Kits are in
+  `test-plugin/kits/` (`portals`: three wooden portals, a workbench and a hammer; `combat`: carapace
+  gear, food and meads); add one as a text file of `<item prefab> <count>` lines; a count over the game's stack size drops as several stacks.
+- **Commands.** Lines written to `data/config/bepinex/test-commands.txt` run within half a second:
+  `kit` (everyone online gets the kit again), `add` (a creature, for testing the creature
+  markers), `hp`, `move`, `del`, `save`, `raid <event> <x> <z>` / `raid stop` (a raid on the map). `TestPlugin.cs` lists their arguments; results go to the
+  server log, prefixed `TEST`.
+
+```powershell
+.\patches-tools\local-test\test-plugin\install.ps1                         # build, install with the portals kit, restart
+.\patches-tools\local-test\test-plugin\install.ps1 -Kit combat -NoRestart  # another kit, no restart
+.\patches-tools\local-test\test-plugin\install.ps1 -Remove                 # take it off again
+```
+
+It builds against the assemblies `deploy.ps1` copies into the repo's `libs/`, so run that first.
+`deploy.ps1` leaves the plugin in place.
+
 ## Two images
 
 `compose.yml` has two services:
