@@ -14,3 +14,4 @@ lines first, as above); a release on a new upstream version fails without it. On
 `- ` are read.
 - TASK-43: Bosses and big enemies on the map, with their current health
 - TASK-46: Ore no longer covers map markers and their labels
+- TASK-50: The fork's group in the left bar is now called Patches, and links to the list of everything the fork changes

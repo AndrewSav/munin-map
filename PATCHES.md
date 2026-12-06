@@ -10,7 +10,7 @@ backlog tasks, which have the full details: the one that added it, then those th
 
 ## Spoiler switch: the whole world and planned locations
 
-With `reveal_all = true`, the left bar gets a **Settings** group with a **Spoilers** switch,
+With `reveal_all = true`, the left bar's **Patches** group gets a **Spoilers** switch,
 off by default for each viewer. Flipping it reloads the page, which comes back at the same view.
 
 - **Spoilers off:** the map looks exactly as it does with `reveal_all = false`: fog of war, and
@@ -40,7 +40,7 @@ Task: [TASK-1](backlog/tasks/task-1%20-%20Show-planned-locations-on-the-map-when
 
 ## In-game day and time on the map
 
-A **Clock** switch in the left bar's **Settings** group, off by default and remembered in each
+A **Clock** switch in the left bar's **Patches** group, off by default and remembered in each
 browser. When on, a chip at the left end of the bottom-left row (beside coordinates, biome and
 wind) shows the game's day and time, such as "Day 205 · 06:34", with a moon at night.
 
@@ -259,7 +259,7 @@ Tasks: [TASK-4](backlog/tasks/task-4%20-%20Predict-ore-deposits-in-unvisited-zon
 
 ## Bosses and big enemies on the map, with their current health
 
-Two switches in the left bar's **Settings** group, **Bosses** and **Big enemies**, show the living
+Two switches in the left bar's **Patches** group, **Bosses** and **Big enemies**, show the living
 ones on the map. Both are off by default, and each viewer's choice is kept in their browser.
 
 - **On the map:** the creature's trophy as its icon, its name and its stars. A hurt one also shows
@@ -297,7 +297,12 @@ The page names the fork: the GitHub button links to the fork's repository ("Muni
 update check (`check_updates`) follows the fork's releases instead of upstream's, so the "is out"
 notice and its link point at the fork's next release.
 
-How it differs from upstream: upstream links to, shows and checks its own repository and version.
-Upstream files get marked one-line edits; the rest is in `src/Patches/ForkVersion.cs`.
+The fork's switches sit in their own group in the left bar, **Patches**, which ends with a link,
+"Everything this fork changes", to this file as it is in the fork release the server runs. The
+README starts with a note that this is a fork, linking here.
 
-Task: [TASK-32](backlog/tasks/task-32%20-%20Show-the-forks-version-and-link-to-the-fork-on-the-page.md)
+How it differs from upstream: upstream links to, shows and checks its own repository and version,
+and has no Patches group. Upstream files get marked one-line edits; the rest is in
+`src/Patches/ForkVersion.cs` and `web/js/patches/patches-settings.js`.
+
+Tasks: [TASK-32](backlog/tasks/task-32%20-%20Show-the-forks-version-and-link-to-the-fork-on-the-page.md), [TASK-50](backlog/tasks/task-50%20-%20Name-the-forks-section-Patches-and-link-to-PATCHES.md-from-the-page-and-the-README.md)
