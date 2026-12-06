@@ -1,0 +1,31 @@
+# Rebasing `patches` onto an upstream release
+
+How `patches` moves to a new upstream release (decision-1: onto release tags only), and what each
+rebase taught. Add an entry after every rebase that taught something new.
+
+## The routine
+
+1. `git fetch upstream --tags` and find the new release tag (`vX.Y.Z`); read what it changed:
+   `git log --oneline <old>..vX.Y.Z` and `git diff --stat <old> vX.Y.Z`.
+2. Uncommitted work: commit it first, or set it aside (`git stash push -u`). Fork changes upstream
+   has now taken in are dropped here, with their PATCHES.md entries and release-notes lines.
+3. `git rebase vX.Y.Z`. At each conflict, keep both sides, then reshape our part so the spot is
+   less likely to conflict again (CLAUDE.md).
+4. Build and deploy to the local test server (`patches-tools/local-test/deploy.ps1`) and check what
+   the release changed together with our features near it.
+5. `patches-tools/release-notes.md`: add `- Updated to Munin Map X.Y.Z` (trimming released lines first).
+6. Update `main` to the release (it mirrors upstream), then force-push `patches` (with the user's OK).
+
+## Lessons
+
+### 3.4.1 → 3.4.2 (2026-12-07)
+
+- The release contained a fork fix upstream had merged (portal links, our TASK-51, upstream PR #34).
+  Our port of it was still uncommitted, so it was dropped before rebasing instead of being skipped
+  during the rebase; TASK-51 notes record that upstream took it.
+- One conflict, in `web/js/layers/markers.js`: TASK-45's `items.push(...extraMarkers())` line sat
+  directly above the portal-lines loop that upstream rewrote. Resolved by keeping both, with our line
+  now after upstream's loop, next to the `this.list = …` line, which upstream changes rarely.
+- Upstream's `ui.js` change (the Portals list shows linked pairs) merged cleanly with the fork's
+  `ui.js` lines. Checked together on the test server: portal links and the Portals list,
+  bosses, the Patches group.
