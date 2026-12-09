@@ -250,6 +250,7 @@ namespace MuninMap
             StaticCoroutine.Start(Perf.Wrap("announce", Announce.Pump()));
             StaticCoroutine.Start(Perf.Wrap("web pings", WebPing.Pump()));
             StaticCoroutine.Start(Perf.Wrap("creatures", Patches.Creatures.Loop()));   // patches: TASK-43
+            StaticCoroutine.Start(Patches.AltBiomes.Build());   // patches: TASK-49.4
             StaticCoroutine.Start(Perf.Wrap("tile sampling", TileStore.MainThreadPump()));
             StaticCoroutine.Start(Perf.Wrap("model export", Models.ModelStore.Pump()));
             StaticCoroutine.Start(Perf.Wrap("portraits", Models.Portraits.Pump()));

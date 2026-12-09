@@ -341,6 +341,16 @@ browser. Flipping it reloads the page, which comes back at the same view.
     square for more info", and its rows no longer say "click". On a touch screen a tap on a square
     shows it. Who spent how long is asked of the server only once the pointer rests on a square,
     and kept for a minute.
+  - **A place window on Ctrl + click** on ground with no icon (Cmd + click on a Mac, a tap on a
+    touch screen): the biome, the weather there now (upstream's forecast for the biome) and the
+    coordinates. For one of the game's alt biomes it says what makes it differ from the plain
+    biome: the enemies it adds, with their icons, group size, stars and time of day, the ones it
+    keeps out, its star chance, what grows and stands there, and its weather. On a touch screen
+    it also lists what grows on the spot and, with an Activity layer on, the square's activity.
+    A plain click on empty ground opens nothing; a click on an icon never opens it. A line under
+    the Alt biomes switch says "Ctrl + click the map for more info". The alt biome details are a
+    new feed, `data/altbiomes.json`, read from the game's data at start-up
+    (`src/Patches/AltBiomes.cs`).
   - **No building piece tooltip** (the piece's internal name, material and height).
   - **Touch screens:** a tap shows the tooltip of what was tapped, until the next tap or a zoom,
     or opens the window where there is one; a second tap on a portal goes to its other end. A long
@@ -354,7 +364,7 @@ How it differs from upstream:
 - No new server settings. The mode is in `web/js/patches/tooltip-mode.js`, fetched only when the
   switch is on; upstream files get marked one-line hooks.
 
-Tasks: [TASK-49](backlog/tasks/task-49%20-%20Redesign-the-maps-tooltips-and-popups-hover-and-click.md), [TASK-49.1](backlog/tasks/task-49.1%20-%20Tooltip-mode-the-opt-in-switch-marker-tooltips-and-no-building-tooltip.md), [TASK-49.2](backlog/tasks/task-49.2%20-%20Tooltip-mode-vegetation-and-predicted-ore-tooltips-with-tree-kinds-split-by-wood.md), [TASK-49.3](backlog/tasks/task-49.3%20-%20Tooltip-mode-the-squares-activity-as-a-Ctrl-tooltip.md)
+Tasks: [TASK-49](backlog/tasks/task-49%20-%20Redesign-the-maps-tooltips-and-popups-hover-and-click.md), [TASK-49.1](backlog/tasks/task-49.1%20-%20Tooltip-mode-the-opt-in-switch-marker-tooltips-and-no-building-tooltip.md), [TASK-49.2](backlog/tasks/task-49.2%20-%20Tooltip-mode-vegetation-and-predicted-ore-tooltips-with-tree-kinds-split-by-wood.md), [TASK-49.3](backlog/tasks/task-49.3%20-%20Tooltip-mode-the-squares-activity-as-a-Ctrl-tooltip.md), [TASK-49.4](backlog/tasks/task-49.4%20-%20Tooltip-mode-the-place-window-Ctrl-click-on-empty-ground-biome-alt-biome-weather.md)
 
 ## Tree kinds that each give one wood, under the game's names
 
