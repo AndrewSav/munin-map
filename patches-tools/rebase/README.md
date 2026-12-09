@@ -18,6 +18,10 @@ rebase taught. Add an entry after every rebase that taught something new.
    - Tooltip mode (`web/js/patches/tooltip-mode.js`): with Tooltips on, a raid's area, icon and
      Markers-list row must open no popup, and a player must have one tooltip, not two. It wraps
      `RaidLayer.draw`, replaces `openInvasion` and unbinds the players' Leaflet tooltips.
+   - The same file and `activity-tip.js`: with Tooltips and Time spent on, Ctrl over a coloured
+     square must show its activity (it calls the activity layer's `trailAt`, `trailHtml`,
+     `heatHtml`, `hotHtml`, `buildHtml` and `nearestBase`, and rewrites two row texts of the
+     Activity card by their exact wording).
    - Vegetation kinds (`src/Patches/VegKinds.cs`, `web/js/patches/veg-kinds.js`): kinds 39 and 40
      are the fork's by number, not in upstream's enum. If upstream added a kind, move ours.
 5. `patches-tools/release-notes.md`: add `- Updated to Munin Map X.Y.Z` (trimming released lines first).
