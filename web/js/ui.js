@@ -13,6 +13,7 @@ import { buildSettings } from './patches/patches-settings.js';   // patches: TAS
 import { adminClaims } from './patches/claims.js';   // patches: TASK-20
 import { seedLine } from './patches/seed.js';   // patches: TASK-15
 import { forkVegKey } from './patches/veg-kinds.js';   // patches: TASK-49.2
+import { forkActivityCard } from './patches/activity-tip.js';   // patches: TASK-49.3
 import { oreRows, predictedOreLine } from './patches/ore-layer.js';   // patches: TASK-4
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -243,6 +244,7 @@ export class Sidebar {
     act.append(row(ico('fire', '#ff6a3d'), 'Lag hotspots', 'Busy areas: click one for why', false, (v) => { hotOpts.hidden = !v; A.set('hotspots', v); }), hotOpts);
     for (const b of trailOpts.querySelectorAll('[data-h]')) b.addEventListener('click', () => { if (A.hours !== +b.dataset.h) { remember('act:hours', +b.dataset.h); A.setHours(+b.dataset.h); } });
     for (const b of buildOpts.querySelectorAll('[data-d]')) b.addEventListener('click', () => { if (A.days !== +b.dataset.d) { remember('act:days', +b.dataset.d); A.setDays(+b.dataset.d); } });
+    forkActivityCard(act);   // patches: TASK-49.3 (tooltip mode: how to ask about a square)
     let namesSig = '';
     A.onChange(() => {
       for (const b of trailOpts.querySelectorAll('[data-h]')) b.classList.toggle('on', +b.dataset.h === A.hours);
