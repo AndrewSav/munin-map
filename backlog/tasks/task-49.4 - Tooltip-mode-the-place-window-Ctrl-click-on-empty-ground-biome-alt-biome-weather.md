@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-06T09:51:58Z'
-updated_date: '2026-12-06T20:12:40Z'
+updated_date: '2026-12-09T21:53:33Z'
 labels:
   - web
   - plugin
@@ -79,4 +79,6 @@ DRAFT-11 asked for a way to see what makes each alt biome different; the place w
 - To settle when it is built: on macOS Ctrl + click is a right click, which opens the new-pin form (upstream, `app.js` contextmenu), so a Mac needs another key (Cmd, say). And holding Ctrl with an Activity layer on shows the square's activity tooltip (TASK-49.3) at the spot being clicked, so the two have to sit together or the tooltip gives way when the window opens.
 
 Hint line (user, 2026-12-07): the Ctrl + click hint probably goes under the Alt biomes switch, as "Hold Ctrl over a square for more info" goes in the Activity section (TASK-49.3). The place window works on every biome and whether the Alt biomes layer is on or not, so the line says more than its place suggests; the user accepts that. Placement to be confirmed when it is seen on the page.
+
+From TASK-49.3 (2026-12-10): until this window exists, a tap on ground with no marker pins the activity tooltip (tooltip-mode.js onClick, `activityThings(cp, { rest: false })`), and the Activity card's hint reads "Tap a square for more info" on touch screens (activity-tip.js). Criterion 3 here replaces both. `activityAt` in activity-tip.js gives the square's activity as HTML for the window.
 <!-- SECTION:NOTES:END -->
