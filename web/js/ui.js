@@ -14,6 +14,7 @@ import { adminClaims } from './patches/claims.js';   // patches: TASK-20
 import { seedLine } from './patches/seed.js';   // patches: TASK-15
 import { forkVegKey } from './patches/veg-kinds.js';   // patches: TASK-49.2
 import { forkActivityCard } from './patches/activity-tip.js';   // patches: TASK-49.3
+import { forkPlaceHint } from './patches/place-window.js';   // patches: TASK-49.4
 import { oreRows, predictedOreLine } from './patches/ore-layer.js';   // patches: TASK-4
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -166,6 +167,7 @@ export class Sidebar {
       const A = this.app.altBiomes;
       A.onKey = (k) => { keyEl.replaceChildren(...k.map(([n, c]) => el(`<span><i style="background:${c}"></i>${escape(n)}</span>`))); };
       world.append(row(BIOME_SVG, 'Alt biomes', 'Variants like Ruin Black Forest', S.altBiomes, (v) => { A.setOn(v); keyEl.hidden = !v; S.set('altBiomes', v); }), keyEl);
+      forkPlaceHint(world, keyEl);   // patches: TASK-49.4 (tooltip mode: how to open the place window)
       if (S.altBiomes) { A.setOn(true); keyEl.hidden = false; }
     }
     if (this.app.mist) {

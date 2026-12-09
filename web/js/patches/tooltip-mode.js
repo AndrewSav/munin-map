@@ -14,6 +14,8 @@
 //   is still the new-pin form.
 // - Ctrl held: the activity of the 64 m square under the pointer, for the Activity layers that are
 //   on, and nothing else (patches/activity-tip.js, TASK-49.3). A click no longer opens it.
+// - Ctrl + click on ground with no icon (a tap on a touch screen): the place window, with the
+//   biome, the weather and what an alt biome changes (patches/place-window.js, TASK-49.4).
 // - No building piece tooltip (app.js checks tips.on).
 // - Where there is no marker: the trees, bushes, rocks, plants and ore under the pointer
 //   (patches/veg-tips.js, TASK-49.2).
@@ -33,6 +35,7 @@ import { RaidLayer } from '../layers/raid.js';
 import { layerState } from '../layerstate.js';
 import { vegAt } from './veg-tips.js';   // TASK-49.2: trees, bushes, rocks, plants and ore
 import { activityAt } from './activity-tip.js';   // TASK-49.3: the square's activity, while Ctrl is held
+import { openPlace, placeAt, placeKey } from './place-window.js';   // TASK-49.4: the place window
 
 const ROWS = 5;            // rows in a list, then "+N more"
 const NEAR = 15;           // px: the nearest icon this close is under the pointer (markercanvas.js hit)
@@ -318,7 +321,10 @@ function update(now) {
     at = list[0].follow ? map.latLngToContainerPoint(pinned.at) : null;
   } else {
     if (map.dragging && map.dragging.moving()) { hide(); return; }   // passing over icons mid-drag isn't hovering
-    list = ctrl ? activityThings(ptr) : thingsAt(ptr);
+    // the place window's arrow points at this spot: a tooltip would lie over the window
+    const pw = placeAt();
+    if (pw && map.latLngToContainerPoint(pw).distanceTo(ptr) < 14) { hide(); return; }
+    list = ctrl ? (pw ? [] : activityThings(ptr)) : thingsAt(ptr);
     if (!list.length || (list[0].crowd && el.hidden && now - movedAt < CROWD_REST)) { hide(); return; }
     at = list[0].follow ? ptr : null;
   }
@@ -356,13 +362,20 @@ function onClick(e) {
     // a finger has no hover: the first tap shows the tooltip, a second one on the same portal goes
     if (!touch || (pinned && pinned.list[0].it && pinned.list[0].it.x === it.x && pinned.list[0].it.z === it.z)) { goThrough(it); return; }
   } else if (it && actOf(it)) { pinned = null; hide(); it.open(L.latLng(it.z, it.x)); return; }
-  if (!touch) return;
+  // Ctrl + click on ground with no icon: the place window (patches/place-window.js)
+  if (!touch) { if (!it && placeKey(e.originalEvent)) { hide(); openPlace(app, e.latlng); } return; }
   const target = e.originalEvent && e.originalEvent.target;
   if (target && target.closest && target.closest('.mk-player')) { pinned = null; return; }   // the player card opens
-  let list = thingsAt(cp);
-  // a finger has no Ctrl: a tap on ground with nothing else tells the square's activity
-  // (to move into the place window, TASK-49.4)
-  if (!list.length || list[0].crowd) { const act = activityThings(cp, { rest: false }); if (act.length) list = act; }
+  const list = thingsAt(cp);
+  // a finger has no Ctrl and no hover: a tap on ground with no icon opens the place window, which
+  // there also says what grows on the spot and, with an Activity layer on, the square's activity
+  if (!list.length || list[0].crowd) {
+    pinned = null; hide();
+    let refresh = null;
+    const act = activityThings(cp, { rest: false, onLoad: () => refresh && refresh() })[0];
+    refresh = openPlace(app, e.latlng, () => (list.length ? `<div class="pw-extra">${listHtml(list)}</div>` : '') + (act ? act.html().replace(/<div class="ap-head">.*?<\/div>/s, '') : ''));
+    return;
+  }
   pinned = list.length ? { list, at: map.containerPointToLatLng(cp) } : null;
 }
 
@@ -381,6 +394,7 @@ function addStyle() {
 .fork-tip .act-pop { min-width: 230px; }
 .fork-tip .ap-head b { margin-bottom: 0; }
 .fork-tip-list { border-collapse: collapse; }
+.place-pop .fork-tip-list td { max-width: 150px; }
 .fork-tip-list td { padding: 1px 0; white-space: nowrap; max-width: 200px; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
 .fork-tip-list td + td { padding-left: 14px; color: var(--muted); font-weight: 400; text-align: right; }
 .fork-tip-list i { font-style: normal; color: var(--muted); font-weight: 400; }

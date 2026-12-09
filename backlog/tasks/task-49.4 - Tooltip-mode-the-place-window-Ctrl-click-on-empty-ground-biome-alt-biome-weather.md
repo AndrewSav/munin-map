@@ -3,10 +3,11 @@ id: TASK-49.4
 title: >-
   Tooltip mode: the place window, Ctrl + click on empty ground (biome, alt
   biome, weather)
-status: To Do
-assignee: []
+status: Done
+assignee:
+  - '@claude'
 created_date: '2026-12-06T09:51:58Z'
-updated_date: '2026-12-09T21:53:33Z'
+updated_date: '2026-12-09T23:19:57Z'
 labels:
   - web
   - plugin
@@ -27,19 +28,28 @@ Part of the tooltip mode (TASK-49.1).
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 In the tooltip mode, Ctrl + click on empty ground (not on an icon) opens a place window: biome, alt biome, weather and coordinates; a plain click on empty ground opens nothing
-- [ ] #2 For an alt biome, the window shows what makes it different from the plain biome, the enemies that spawn there with their icons and names first (DRAFT-11)
-- [ ] #3 On a touch screen a tap on empty ground opens the window, and it also carries the square's activity when an Activity layer is on
-- [ ] #4 Clicking an icon, with or without Ctrl, still opens that icon's window or nothing, never the place window
-- [ ] #5 On macOS, where Ctrl + click is a right click (the new-pin form), the window opens with another key and the new-pin form still works
-- [ ] #6 Written per decision-2; PATCHES.md updated
-- [ ] #7 A short line under the Alt biomes switch in the Layers panel says "Ctrl + click the map for more info" (naming the Mac's key on a Mac)
+- [x] #1 In the tooltip mode, Ctrl + click on empty ground (not on an icon) opens a place window: biome, alt biome, weather and coordinates; a plain click on empty ground opens nothing
+- [x] #2 For an alt biome, the window shows what makes it different from the plain biome, the enemies that spawn there with their icons and names first (DRAFT-11)
+- [x] #3 On a touch screen a tap on empty ground opens the window, and it also carries the square's activity when an Activity layer is on
+- [x] #4 Clicking an icon, with or without Ctrl, still opens that icon's window or nothing, never the place window
+- [x] #5 On macOS, where Ctrl + click is a right click (the new-pin form), the window opens with another key and the new-pin form still works
+- [x] #6 Written per decision-2; PATCHES.md updated
+- [x] #7 A short line under the Alt biomes switch in the Layers panel says "Ctrl + click the map for more info" (naming the Mac's key on a Mac)
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Written to decision-2 (rebases easily): new behaviour in files we own, upstream edits small and marked, PATCHES.md entry current for a product change
+- [x] #1 Written to decision-2 (rebases easily): new behaviour in files we own, upstream edits small and marked, PATCHES.md entry current for a product change
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Server: `src/Patches/AltBiomes.cs` (ours) reads the game's alt biome definitions once on the main thread and serves them as data/altbiomes.json; one marked line each in MuninMap.cs (start) and Access.cs (route, ours).
+2. Page: `web/js/patches/place-window.js` (ours): the window from upstream's biome names (biomehover.js), its forecast for the weather, and the new feed. tooltip-mode.js opens it on Ctrl + click (Cmd on a Mac) on ground with no icon and on a tap on touch screens, where it also carries what grows there and the square's activity (replacing TASK-49.3's interim tap).
+3. One marked line in ui.js for the hint under the Alt biomes switch.
+4. Test in headless Chrome: every alt biome in the explored world, icons, touch, Mac keys, the new-pin form; PATCHES.md, release notes.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
@@ -81,4 +91,38 @@ DRAFT-11 asked for a way to see what makes each alt biome different; the place w
 Hint line (user, 2026-12-07): the Ctrl + click hint probably goes under the Alt biomes switch, as "Hold Ctrl over a square for more info" goes in the Activity section (TASK-49.3). The place window works on every biome and whether the Alt biomes layer is on or not, so the line says more than its place suggests; the user accepts that. Placement to be confirmed when it is seen on the page.
 
 From TASK-49.3 (2026-12-10): until this window exists, a tap on ground with no marker pins the activity tooltip (tooltip-mode.js onClick, `activityThings(cp, { rest: false })`), and the Activity card's hint reads "Tap a square for more info" on touch screens (activity-tip.js). Criterion 3 here replaces both. `activityAt` in activity-tip.js gives the square's activity as HTML for the window.
+
+Built 2026-12-10.
+
+Choices made while building:
+- Weather is upstream's forecast for the plain biome ("Weather now"), not worked out for the spot: the game draws it per biome and time. An alt biome that changes the weather (only Dark Meadows in 1.0.32) says so in its own rows.
+- A creature's icon is its trophy; one without a trophy (Root, Greyling) has none. Stars are the spawner's top level minus one.
+- Vegetation and location names are the prefab names tidied ("Stone tower ruins sunk"), not the game's names.
+- Unexplored ground: "Unexplored" and the coordinates only.
+- While the window is open no tooltip shows at its spot, and the Ctrl activity tooltip stays away.
+- Touch: a tap on ground with no icon opens the window, with what grows there (the list the tooltip would show) and the square's activity. A tap on an icon still shows its tooltip.
+- Mac: Cmd + click (Ctrl + click there is the right click and still opens the new-pin form). Detected from navigator.platform.
+- data/altbiomes.json is the same for everyone, like the alt biome names upstream already sends.
+
+Checked in headless Chrome with GPU on the copied live world:
+- Plain click on ground: nothing. Ctrl + click: Meadows / Black Forest with weather and coordinates.
+- Every alt biome in the explored world opened: Peaceful Meadows (adds boar and deer groups, keeps out 11 creatures, fire flies), Root Black Forest (Root, Greydwarf Brute at night, no Skeleton), Menhir + Raspberry Meadows and Blueberry + Ruin Black Forest (two on one sector, a section each), Abomination Swamp. Icons shown.
+- Ctrl + click on a read-only icon: no window. Unexplored ground: "Unexplored".
+- Ctrl held over a Time spent square shows the activity tooltip; after Ctrl + click the window is open and the tooltip gone.
+- Touch emulation: a tap on a square opens the window with the activity in it; a tap on an icon shows its tooltip, no window. Hints read "Tap the map for more info".
+- navigator.platform set to a Mac: Ctrl + click opens nothing, Cmd + click opens the window, a right click opens the new-pin form, the hint reads "⌘ + click the map for more info".
+- In a glide the window stayed within 3.5 px of its spot.
+
+Not checked: a real Mac or phone; the alt biomes of the far biomes (none in the explored part of this world), though all 35 definitions are in the feed.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The place window: Ctrl + click on ground with no icon (Cmd on a Mac, a tap on touch screens) says what the spot is and what its alt biome changes.
+
+- `src/Patches/AltBiomes.cs`: data/altbiomes.json, the game's alt biome definitions (spawners added and blocked with names and trophy icons, star chance, vegetation, locations, weather). Marked lines in MuninMap.cs and (ours) Access.cs.
+- `web/js/patches/place-window.js`: the window and the hint under the Alt biomes switch (one marked line in ui.js); tooltip-mode.js opens it and keeps tooltips off it. On touch it carries the vegetation list and the square's activity.
+
+Verified in headless Chrome on the copied live world (all alt biomes explored there, icons, touch, Mac keys, new-pin form). PATCHES.md and release notes updated.
+<!-- SECTION:FINAL_SUMMARY:END -->
