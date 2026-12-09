@@ -10,6 +10,7 @@ import { TILE, WORLD_HALF, chunkOf, chunksOneZoomOut, metersPerPixel, CHUNKS } f
 import { chunks } from '../data.js';
 import { zoomOutPixelBounds } from './tiles.js';
 
+import { forkVeg } from '../patches/veg-kinds.js';   // patches: TASK-49.2
 export const VEG_SHAPES_ZOOM = 7.5;   // from here up this layer draws the trees (Leaflet rounds 7.5 to tile zoom 8)
 
 // kind -> [crownRadius, colour, isRock]  (mirrors Palette.cs)
@@ -22,6 +23,7 @@ const VEG = {
   32: [2.5, '#6c6c68', true], 33: [2.5, '#c4beaa', true], 34: [2.5, '#b0683a', true], 35: [2.5, '#969ca0', true], 36: [2.5, '#c8d2de', true],
   37: [2.5, '#282230', true], 38: [2.5, '#6e543c', true],
 };
+forkVeg(VEG);   // patches: TASK-49.2 (the fork's tree kinds)
 const MARGIN = 12;   // metres: crowns that stand outside the tile but reach into it
 
 const shade = (hex, k) => {

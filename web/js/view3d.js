@@ -20,6 +20,7 @@ import { layerState } from './layerstate.js';
 import { WORLD_HALF, MAX_ZOOM, TILE, metersPerPixel, chunkOf, worldTile, WORLD_SIZE, CHUNKS } from './crs.js';
 import { fetchTerrarium } from './png.js';
 import { fetchMist, mistIn } from './mist.js';
+import { forkVeg3D } from './patches/veg-kinds.js';   // patches: TASK-49.2
 
 const RINGS = [                   // zoom -> load within this distance of the target (metres)
   { z: 7, dist: 640, segs: 128 },
@@ -42,6 +43,7 @@ const VEG = {   // kind -> [crownRadius, height, color, shape]  (mirrors Palette
   32: [2.5, 3, '#6c6c68', 'rock'], 33: [2.5, 3, '#c4beaa', 'rock'], 34: [2.5, 3, '#b0683a', 'rock'], 35: [2.5, 3, '#969ca0', 'rock'], 36: [2.5, 3, '#c8d2de', 'rock'],
   37: [2.5, 3, '#282230', 'rock'], 38: [2.5, 3, '#6e543c', 'rock'],
 };
+forkVeg3D(VEG);   // patches: TASK-49.2 (the fork's tree kinds)
 const ROCKS = new Set([7, 32, 33]), ORES = new Set([8, 34, 35, 36, 37, 38]);   // kinds of rock and of ore
 
 // What the 3D view leaves out, to keep it to what matters: bushes, berry bushes, stumps and small

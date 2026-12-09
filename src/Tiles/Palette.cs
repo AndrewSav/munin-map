@@ -104,6 +104,7 @@ namespace MuninMap.Tiles
 
         public static Rgb VegColor(Veg v)
         {
+            if (Patches.VegKinds.Color(v, out var forkRgb)) return forkRgb;   // patches: TASK-49.2 (the fork's tree kinds)
             switch (v)
             {
                 case Veg.Cliff:      return new Rgb(108, 108, 104);
@@ -151,6 +152,7 @@ namespace MuninMap.Tiles
         // Canopy / footprint radius in metres for a size class 1.0.
         public static float VegRadius(Veg v)
         {
+            if (Patches.VegKinds.Radius(v, out float forkR)) return forkR;   // patches: TASK-49.2 (the fork's tree kinds)
             switch (Base(v))
             {
                 case Veg.Deciduous: case Veg.Oak: case Veg.Birch: case Veg.BirchAutumn: return 4.5f;
