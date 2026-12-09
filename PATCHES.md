@@ -328,6 +328,12 @@ browser. Flipping it reloads the page, which comes back at the same view.
     between. It still opens the window of a pin that this browser can remove and of a base that
     can be renamed or hidden, and a player still opens the player card. Their tooltips say so.
     Nothing else answers a click.
+  - **Trees, bushes, berries, rocks, ore, mushrooms and plants** are named where no marker is under
+    the pointer: every kind under the Layers panel's vegetation switches, at the zooms where it is
+    drawn and only while its switch is on. Crowns that overlap are listed with counts. A tree's
+    tooltip says what felling it gives ("Birch: wood, fine wood"). These tooltips wait for the
+    pointer to rest for a moment, since trees and boulders cover most of the map.
+  - **Predicted ore** is named as such: "Copper deposit (predicted)".
   - **No building piece tooltip** (the piece's internal name, material and height).
   - **Touch screens:** a tap shows the tooltip of what was tapped, until the next tap or a zoom,
     or opens the window where there is one; a second tap on a portal goes to its other end. A long
@@ -341,4 +347,25 @@ How it differs from upstream:
 - No new server settings. The mode is in `web/js/patches/tooltip-mode.js`, fetched only when the
   switch is on; upstream files get marked one-line hooks.
 
-Tasks: [TASK-49](backlog/tasks/task-49%20-%20Redesign-the-maps-tooltips-and-popups-hover-and-click.md), [TASK-49.1](backlog/tasks/task-49.1%20-%20Tooltip-mode-the-opt-in-switch-marker-tooltips-and-no-building-tooltip.md)
+Tasks: [TASK-49](backlog/tasks/task-49%20-%20Redesign-the-maps-tooltips-and-popups-hover-and-click.md), [TASK-49.1](backlog/tasks/task-49.1%20-%20Tooltip-mode-the-opt-in-switch-marker-tooltips-and-no-building-tooltip.md), [TASK-49.2](backlog/tasks/task-49.2%20-%20Tooltip-mode-vegetation-and-predicted-ore-tooltips-with-tree-kinds-split-by-wood.md)
+
+## Tree kinds that each give one wood, under the game's names
+
+For everyone, with or without the tooltip mode: the map's tree kinds now line up with the wood a
+tree gives, and three of them carry the game's names.
+
+- **Timber tree** is a kind of its own: the snow firs and pines, and their dead ones, which give
+  timberwood. Upstream has them among Fir, Pine and Dead tree.
+- **Swamp tree** is now only the giant swamp trees that can't be cut down. The ones that give
+  ancient bark are the **Ancient tree** (the game's name; upstream calls both Swamp tree).
+- **Scorched tree** (upstream: Ash tree) and **Yggdrasil shoot** (upstream: Yggdrasil, and
+  Mistlands tree in the map key), as the game names them.
+- Both new kinds have their own switch in the Trees list, their own colour, and are in the map key
+  and the 3D view. They show after the server's first sweep of the world on the new version.
+
+How it differs from upstream: two more vegetation kinds (39 and 40) in the vegetation data, and
+the renamed kinds. A page from before the update would not draw the two new kinds. No new
+settings. The kinds are in `src/Patches/VegKinds.cs` and `web/js/patches/veg-kinds.js`; upstream
+files get marked one-line hooks.
+
+Task: [TASK-49.2](backlog/tasks/task-49.2%20-%20Tooltip-mode-vegetation-and-predicted-ore-tooltips-with-tree-kinds-split-by-wood.md)

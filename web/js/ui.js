@@ -12,6 +12,7 @@ import { BiomeHover } from './biomehover.js';
 import { buildSettings } from './patches/patches-settings.js';   // patches: TASK-1
 import { adminClaims } from './patches/claims.js';   // patches: TASK-20
 import { seedLine } from './patches/seed.js';   // patches: TASK-15
+import { forkVegKey } from './patches/veg-kinds.js';   // patches: TASK-49.2
 import { oreRows, predictedOreLine } from './patches/ore-layer.js';   // patches: TASK-4
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -911,6 +912,7 @@ const VEG_KEY = [[1, 'Beech'], [12, 'Oak'], [13, 'Birch'], [18, 'Autumn birch'],
   [26, 'Fiddlehead'], [27, 'Wild barley'], [28, 'Wild flax'], [9, 'Stump'], [7, 'Boulder'], [32, 'Cliff'], [33, 'Giant bones'],
   [34, 'Copper'], [35, 'Tin'], [36, 'Silver'], [37, 'Obsidian'], [38, 'Muddy scrap pile'], [8, 'Other ore']];
 
+forkVegKey(VEG_KEY);   // patches: TASK-49.2 (the fork's tree kinds, and the game's names for three)
 // small line icons for the layer rows that have no map glyph
 const SVG = (d) => `<svg viewBox="0 0 24 24" style="fill:none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const TREE_SVG = SVG('<path d="M12 3 6 12h3l-4 6h14l-4-6h3z" fill="#4f8a3a" stroke="#2c5234"/><path d="M12 18v3" stroke="#7a5a3a"/>');

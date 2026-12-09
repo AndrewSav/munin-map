@@ -1,4 +1,5 @@
 import { WORLD_HALF } from './grid.js';
+import { forkVeg } from './patches/veg-kinds.js';   // patches: TASK-49.2
 // Tree and rock records packed for the GPU (layers/shapes.js TreesGL), shared by the page and the
 // vegetation worker (vegworker.js).
 
@@ -41,6 +42,7 @@ export function vegShowMask(state) {
   return [m[0] >>> 0, m[1] >>> 0];
 }
 
+forkVeg(VEG, VEG_GROUPS);   // patches: TASK-49.2 (the fork's tree kinds, and the game's names for three)
 const RGB = {};
 for (const k in VEG) { const n = parseInt(VEG[k][1].slice(1), 16); RGB[k] = [n >> 16, (n >> 8) & 255, n & 255]; }
 
