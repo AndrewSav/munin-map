@@ -4,6 +4,7 @@ title: 'Tooltip mode: the base window with a summary of the base''s pieces'
 status: To Do
 assignee: []
 created_date: '2026-12-06T09:52:02Z'
+updated_date: '2026-12-06T19:55:05Z'
 labels:
   - web
   - plugin
@@ -17,7 +18,7 @@ ordinal: 60000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-With the building piece tooltip gone (TASK-49.1), a base's builds are summed up instead: the kinds of pieces it has, with counts, in the names players see in game, showing at a glance how advanced the base is. Bases are upstream's base markers (Structures.ComputeBases). Hovering a base marker gives a short tooltip; clicking it opens the base window, which keeps today's rename, remove and claim when bases are editable (TASK-49 notes). Not positions of pieces (decided against, DRAFT-4), and not chest contents (DRAFT-12).
+With the building piece tooltip gone (TASK-49.1), a base's builds are summed up instead: the kinds of pieces it has, with counts, in the names players see in game, showing at a glance how advanced the base is. Bases are upstream's base markers (Structures.ComputeBases). Hovering a base marker gives a short tooltip; clicking it opens the base window, which keeps today's rename, remove and claim when bases are editable (TASK-49 notes). Not positions of pieces: the earlier wish to find a workbench or chest under a roof (DRAFT-4, now archived) was settled as the summary being enough (user, 2026-12-06). Not chest contents either (DRAFT-12).
 
 Player-facing piece names need the game's translations on the server (Piece.m_name tokens, Localization). That has never been tried on a dedicated server; if it can't be done, this subtask is dropped (user, 2026-12-06).
 
