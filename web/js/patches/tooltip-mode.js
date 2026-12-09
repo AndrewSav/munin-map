@@ -12,6 +12,8 @@
 // - Touch: a tap shows the tooltip of what was tapped (it stays until the next tap or a zoom), or
 //   the window where there is one; a second tap on a portal goes to its other end. A long press
 //   is still the new-pin form.
+// - Ctrl held: the activity of the 64 m square under the pointer, for the Activity layers that are
+//   on, and nothing else (patches/activity-tip.js, TASK-49.3). A click no longer opens it.
 // - No building piece tooltip (app.js checks tips.on).
 // - Where there is no marker: the trees, bushes, rocks, plants and ore under the pointer
 //   (patches/veg-tips.js, TASK-49.2).
@@ -30,6 +32,7 @@ import { escape, markerPopupHtml } from '../layers/markers.js';
 import { RaidLayer } from '../layers/raid.js';
 import { layerState } from '../layerstate.js';
 import { vegAt } from './veg-tips.js';   // TASK-49.2: trees, bushes, rocks, plants and ore
+import { activityAt } from './activity-tip.js';   // TASK-49.3: the square's activity, while Ctrl is held
 
 const ROWS = 5;            // rows in a list, then "+N more"
 const NEAR = 15;           // px: the nearest icon this close is under the pointer (markercanvas.js hit)
@@ -43,6 +46,7 @@ let ptr = null;            // the mouse, in container pixels, while it is over t
 let pinned = null;         // touch: {list, at} the things tapped and where
 let touch = false;         // the last press was a finger
 let html = '', lastZoom = NaN, zoomAt = 0, movedAt = 0;
+let ctrl = false;          // Ctrl is held: the tooltip is the square's activity (patches/activity-tip.js)
 
 export function start(app_, tips_) {
   app = app_; map = app.map; box = map.getContainer(); tips = tips_;
@@ -55,12 +59,15 @@ export function start(app_, tips_) {
   box.addEventListener('pointerdown', (e) => { touch = e.pointerType === 'touch'; }, true);
   box.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
-    pinned = null; movedAt = performance.now();
+    pinned = null; movedAt = performance.now(); ctrl = e.ctrlKey;
     // not through a window, a control or anything else lying over the map
     const over = e.target.closest && e.target.closest('.leaflet-popup, .leaflet-control');
     ptr = over ? null : map.mouseEventToContainerPoint(e);
   });
   box.addEventListener('pointerleave', () => { ptr = null; });
+  const key = (e) => { ctrl = e.ctrlKey; };
+  window.addEventListener('keydown', key); window.addEventListener('keyup', key);
+  window.addEventListener('blur', () => { ctrl = false; });
   tips.click = onClick;
   noPlayerTooltips();
   noRaidPopups();
@@ -255,6 +262,17 @@ function thingsAt(cp) {
   return out.sort((a, b) => a.d - b.d);
 }
 
+// the activity of the square under a container point, as a list of one or none
+// (asked every frame while Ctrl is held: worked out again only when the pointer or the map moved)
+let actMemo = null;
+function activityThings(cp, opts) {
+  const c = map.getCenter(), sig = `${cp.x},${cp.y},${map.getZoom()},${c.lat},${c.lng}`, now = performance.now();
+  if (!opts && actMemo && actMemo.sig === sig && now - actMemo.at < 1000) return actMemo.list;
+  const t = activityAt(app, cp, fromLatLng(map.containerPointToLatLng(cp)), opts);
+  actMemo = { sig, at: now, list: t ? [t] : [] };
+  return actMemo.list;
+}
+
 // ---- the tooltip
 
 function listHtml(list) {
@@ -300,7 +318,7 @@ function update(now) {
     at = list[0].follow ? map.latLngToContainerPoint(pinned.at) : null;
   } else {
     if (map.dragging && map.dragging.moving()) { hide(); return; }   // passing over icons mid-drag isn't hovering
-    list = thingsAt(ptr);
+    list = ctrl ? activityThings(ptr) : thingsAt(ptr);
     if (!list.length || (list[0].crowd && el.hidden && now - movedAt < CROWD_REST)) { hide(); return; }
     at = list[0].follow ? ptr : null;
   }
@@ -341,7 +359,10 @@ function onClick(e) {
   if (!touch) return;
   const target = e.originalEvent && e.originalEvent.target;
   if (target && target.closest && target.closest('.mk-player')) { pinned = null; return; }   // the player card opens
-  const list = thingsAt(cp);
+  let list = thingsAt(cp);
+  // a finger has no Ctrl: a tap on ground with nothing else tells the square's activity
+  // (to move into the place window, TASK-49.4)
+  if (!list.length || list[0].crowd) { const act = activityThings(cp, { rest: false }); if (act.length) list = act; }
   pinned = list.length ? { list, at: map.containerPointToLatLng(cp) } : null;
 }
 
@@ -357,6 +378,8 @@ function addStyle() {
 .fork-tip .hint { display: block; margin-top: 5px; font-style: italic; }
 .fork-tip .more { display: block; margin-top: 3px; }
 .fork-tip .runetext { margin-top: 6px; width: 280px; max-width: 72vw; white-space: pre-line; font-style: italic; line-height: 1.45; }
+.fork-tip .act-pop { min-width: 230px; }
+.fork-tip .ap-head b { margin-bottom: 0; }
 .fork-tip-list { border-collapse: collapse; }
 .fork-tip-list td { padding: 1px 0; white-space: nowrap; max-width: 200px; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
 .fork-tip-list td + td { padding-left: 14px; color: var(--muted); font-weight: 400; text-align: right; }
