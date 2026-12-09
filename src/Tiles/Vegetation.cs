@@ -278,6 +278,7 @@ namespace MuninMap.Tiles
         public static int WaterState(Point p)
         {
             float depth = TileJob.WaterLevel - p.y;
+            if (p.kind == Patches.VegKinds.SwampTree) return Dry;   // patches: TASK-49.2 (the fork's swamp tree kind stands in water too)
             if (depth <= 1f || p.kind == Palette.Veg.SwampTree) return Dry;
             float limit = Palette.Base(p.kind) == Palette.Veg.Rock ? (p.size >= 2f ? 10f : p.size >= 1.5f ? 6f : 3f) : 3f;
             return depth > limit ? Sunk : Wet;
@@ -366,6 +367,7 @@ namespace MuninMap.Tiles
             if (n.Contains("stub")) { c.kind = Palette.Veg.Stump; return c; }   // beech_stub, birchstub, oakstub, stubbe...
             if (n.Contains("_log") || n.Contains("oldlog") || n.EndsWith("logs", StringComparison.Ordinal) || n.Contains("_trunk")) return c;   // felled wood on the ground: not a canopy
 
+            if (Patches.VegKinds.Classify(n, small, ref c)) return c;   // patches: TASK-49.2 (Timber tree, and the swamp trees that can't be cut)
             if (n.Contains("_dead") || n.Contains("deadtree") || n.Contains("dead_tree")) { c.kind = Palette.Veg.DeadTree; c.size = small ? 0.5f : 1f; return c; }
             if (n.StartsWith("beech", StringComparison.Ordinal)) { c.kind = Palette.Veg.Deciduous; c.size = small ? 0.45f : 1f; return c; }
             if (n.StartsWith("oak", StringComparison.Ordinal)) { c.kind = Palette.Veg.Oak; c.size = 1.7f; return c; }

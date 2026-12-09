@@ -244,6 +244,34 @@ class OreGL extends L.Layer {
   }
 }
 
+// ---- for the tooltip mode (patches/veg-tips.js): the deposits this layer draws at a spot, as
+// [{kind, predicted, d}], d the distance in pixels. Nothing when the layer isn't in use.
+export function oreAt(x, z, mpp) {
+  const out = [];
+  if (!layer) return out;
+  const ppm = 1 / mpp, showPred = predictOn && includePredicted;
+  const reach = (Math.max(8, 4 * ppm) + 4) * mpp;
+  const pass = (idx, predicted) => {
+    for (let cx = Math.floor((x - reach + WORLD_HALF) / CHUNK); cx <= Math.floor((x + reach + WORLD_HALF) / CHUNK); cx++)
+      for (let cz = Math.floor((z - reach + WORLD_HALF) / CHUNK); cz <= Math.floor((z + reach + WORLD_HALF) / CHUNK); cz++) {
+        const l = idx.get(cx * 4096 + cz);
+        if (!l) continue;
+        for (let i = 0; i < l.length; i += 3) {
+          const k = l[i];
+          if (kindHidden(k)) continue;
+          // as big as drawOne draws it, and never too small to point at
+          const r = Math.max(4, style === 'classic' ? VEG[k][0] * SIZE(k) * ppm : Math.max(5, 3 * ppm) * 1.2);
+          const d = Math.hypot(l[i + 1] - x, l[i + 2] - z) * ppm;
+          if (d <= r) out.push({ kind: k, predicted, d });
+        }
+      }
+  };
+  if (drawReal) pass(realIndex, false);
+  if (drawReal && style === 'classic') pass(insideIndex, false);
+  if (showPred) pass(predIndex, true);
+  return out;
+}
+
 // ---- the layer panel
 
 function swatch(kind, hollow) {
