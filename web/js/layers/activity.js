@@ -10,6 +10,7 @@ import { toLatLng, fromLatLng } from '../crs.js';
 import { getJSON } from '../net.js';
 import { escape } from './markers.js';
 import { ShapesCanvas } from './shapes.js';
+import { tips } from '../patches/tooltips.js';   // patches: TASK-49.3
 
 const CELL = 64;
 const zoneOf = (x, z) => [Math.floor((x + 32) / CELL), Math.floor((z + 32) / CELL)];
@@ -352,6 +353,7 @@ export class ActivityLayers {
   // A click (not on a marker) tells about everything shown there, a section each: the trail under
   // it (whose, when they passed), the square's time spent and deaths, its lag, its building.
   async onClick(e) {
+    if (tips.on) return;   // patches: TASK-49.3 (tooltip mode: the square's activity is a Ctrl tooltip, patches/activity-tip.js)
     if (window.app?.measuring) return;
     const mc = window.app?.layers?.markers?.canvas;
     if (mc?.hit?.(e.containerPoint)) return;
