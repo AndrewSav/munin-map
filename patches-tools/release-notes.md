@@ -19,3 +19,4 @@ lines first, as above); a release on a new upstream version fails without it. On
 - TASK-49.1: Tooltip mode: hover says what a thing is, a click is for doing something (a Tooltips switch in the Patches group, off by default)
 - TASK-49.2: Tooltip mode names trees, bushes, rocks, plants and ore under the pointer, with the wood a tree gives; tree kinds that each give one wood, under the game's names (Timber tree, Ancient tree, Swamp tree, Scorched tree, Yggdrasil shoot)
 - TASK-49.3: Tooltip mode: a square's activity (time spent, deaths, trails, building, lag) is a tooltip while Ctrl is held, not a popup on a click
+- TASK-49.4: Tooltip mode: Ctrl + click on the map opens a place window with the biome, the weather and what an alt biome changes (the enemies it adds and keeps out, and more)

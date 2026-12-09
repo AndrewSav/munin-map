@@ -82,7 +82,7 @@ export function forkActivityCard(card) {
   }
   const note = document.createElement('small');
   note.className = 'act-note fork-act-hint';
-  note.textContent = matchMedia('(hover: none)').matches ? 'Tap a square for more info' : HINT;
+  note.textContent = matchMedia('(hover: none)').matches ? 'Tap a square for more info' : HINT;   // (there it is in the place window)
   note.style.cssText = 'display:block;margin:6px 2px 0';
   card.append(note);
 }
