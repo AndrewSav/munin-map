@@ -4,7 +4,7 @@ title: Investigate tooltips for colour-coded map objects (plants, mushrooms, ore
 status: Draft
 assignee: []
 created_date: '2026-11-18T09:40:00Z'
-updated_date: '2026-12-06T09:52:12Z'
+updated_date: '2026-12-06T19:55:05Z'
 labels:
   - web
 dependencies: []
@@ -133,4 +133,6 @@ So a wood type in the tooltip, and filtering by wood, needs the classifier to sp
 Decided (user, 2026-12-06): split the kinds so each gives one wood (a Timber tree kind for the snow firs and pines and their dead ones; Ancient tree apart from the uncuttable swamp trees), and the tree tooltip names the wood. The new kinds appear in the Trees list, so the filter gets them too. Proposed with it, not objected to: the game's names for three kinds (Ancient tree, Scorched tree, Yggdrasil shoot). The kind number sits in 6 bits of the packed point (kind << 2), so up to 63 kinds fit; there are 38 now.
 
 Built as TASK-49.2 (tooltip mode subtask).
+
+Archived 2026-12-07: built as TASK-49.2, which now holds this draft's findings and decisions; the decisions about what gets no tooltip are in TASK-49's notes.
 <!-- SECTION:NOTES:END -->

@@ -4,7 +4,7 @@ title: Redesign the map's tooltips and popups (hover and click)
 status: To Do
 assignee: []
 created_date: '2026-12-06T03:18:38Z'
-updated_date: '2026-12-06T09:52:12Z'
+updated_date: '2026-12-06T20:02:33Z'
 labels:
   - web
 dependencies: []
@@ -183,4 +183,20 @@ Decisions (user, 2026-12-06):
 - Wood type in the tree tooltip: being explored (asked valheim-data which wood each tree kind gives).
 
 Proposal agreed with the user (2026-12-06), as it stands in these notes with the decisions above. Split into subtasks: TASK-49.1 the opt-in switch, marker tooltips and no building tooltip (the others depend on it); TASK-49.2 vegetation and predicted ore tooltips, tree kinds split by wood (covers DRAFT-3); TASK-49.3 the square's activity as a Ctrl tooltip; TASK-49.4 the place window (covers DRAFT-11); TASK-49.5 the base window (covers DRAFT-4's remaining need; dropped if piece names can't be translated on the server).
+
+## What gets no tooltip (carried over from DRAFT-3, archived 2026-12-07)
+
+DRAFT-3 listed everything the map draws with nothing to hover, and the user decided item by item (2026-12-06). The vegetation and predicted ore part is in TASK-49.2; the rest:
+
+- **Ground, biomes, height style; alt biomes overlay; Mistlands mist:** no tooltip. They are areas with no single place to attach one; the place window covers biomes (TASK-49.4).
+- **Fog of war, world edge:** no tooltip, nothing to say.
+- **World structures** (ruins, villages, wrecks; `layers/ruins.js`, on the WebGL canvas; each shape has its site kind from the `RUIN_SITES` list): no tooltip, nothing useful to say unless someone finds something.
+- **Grid, distance rings, contour lines:** nothing that isn't covered already (the coordinate chip covers the grid).
+- **Trails, time spent, deaths, new building, lag hotspots:** areas, not hover (the Ctrl tooltip, TASK-49.3).
+- **Ward rings:** covered by the ward icons. **Portal link lines:** nothing for now (a tag could help when the other end isn't on the map; left for later). **Pings, measure lines:** nothing to add.
+- **3D view:** nothing has hover there, and it stays so.
+
+DRAFT-3, DRAFT-4 and DRAFT-11 are archived (2026-12-07): their findings are in TASK-49.2 and TASK-49.4, and DRAFT-4's remaining need is TASK-49.5.
+
+Changed (user, 2026-12-07): the place window opens on Ctrl + click on empty ground, not a plain click as the proposal's Click section says. A plain click on empty ground does nothing in the tooltip mode; the plain clicks on icons that stay (portal, pin, base, player) are unchanged, and a touch screen still opens the place window with a tap. Details and the two points to settle (macOS, where Ctrl + click is a right click; the activity Ctrl tooltip at the same spot) are in TASK-49.4.
 <!-- SECTION:NOTES:END -->

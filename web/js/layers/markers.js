@@ -113,6 +113,7 @@ export class MarkerLayers {
       for (const p of this.pins.values()) {
         const icon = PIN_TYPES.includes(p.type) ? p.type : 'pin';
         items.push({ x: p.x, z: p.z, icon, color: colors[icon], img: this.gameIcon(icon), label: p.text, pin: true, open: (ll) => this.openPin(p, ll) });
+        items[items.length - 1].src = { pin: p };   // patches: TASK-49.1 (what the item stands for, for its tooltip)
       }
     const portalsAt = new Map();
     for (const set of this.sets) {
@@ -130,6 +131,7 @@ export class MarkerLayers {
           labelColor: gamePin ? '#d6d6d6' : undefined,
           always: cat === 'spawn' || cat === 'boss' || cat === 'trader' || cat === 'miniboss',   // their labels always show (valheim.tools does the same): never in a tug of war
           open: (ll) => L.popup({ offset: [0, -8] }).setLatLng(ll).setContent(editable ? this.basePopup(m, set) : cat === 'portal' ? this.portalPopup(m, set, portalsAt) : popupHtml(m, set)).openOn(this.map) });
+        items[items.length - 1].src = { m, set };   // patches: TASK-49.1 (what the item stands for, for its tooltip)
         if (cat === 'portal') portalsAt.set(`${m.x},${m.z}`, m);
       }
     }
@@ -342,3 +344,4 @@ function popupHtml(m, set) {
   extra = renamedBy(m, extra);   // patches: TASK-20
   return `<b>${escape(m.label || (m.cat === 'tablepin' ? 'Map pin' : ''))}</b><small>${escape(set.label)} · ${m.x}, ${m.z}</small>${extra ? '<br>' + extra : ''}`;
 }
+export { popupHtml as markerPopupHtml };   // patches: TASK-49.1 (a marker's tooltip shows what its popup does)

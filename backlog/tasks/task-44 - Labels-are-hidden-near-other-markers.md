@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-18T08:27:00Z'
-updated_date: '2026-12-06T03:19:08Z'
+updated_date: '2026-12-09T19:52:16Z'
 labels:
   - web
 dependencies: []
@@ -38,6 +38,7 @@ The local test server (patches-tools/local-test/) with the copied live world is 
 - [ ] #3 Where markers have room, the labels look as before
 - [ ] #4 Moving and zooming the map does not make labels flicker or jump (labels are still chosen while the map is still)
 - [ ] #5 PATCHES.md has an entry for this change: what changes for viewers, and how it differs from upstream
+- [ ] #6 With the tooltip mode on (TASK-49.1), hovering a label that stands for several markers lists them: the label code fills the tips.labelAreas hook in patches/tooltip-mode.js
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -73,4 +74,6 @@ User (zoom 10, base): 2 of 3 beds unnamed ('Mono's bed +1'). Two causes: markers
 Decided (user, 2026-12-06): a stack's first name stays the nearest icon, whatever its kind; ranking portals or bases first was declined ("Base +10" next to a copper deposit would be confusing).
 
 Names that can't get a label without overlap in pathological spots: the user doesn't want overlapping labels even at the highest zoom, and sees the answer in the tooltip redesign (TASK-49), not here.
+
+2026-12-10 (user): still to be done. Even at the highest zoom not every label shows, and the prototype never converged with upstream's tooltips and popups around it. The tooltip mode (TASK-49.1) is now there: hovering an icon names it, and markers at one spot are listed in one tooltip with counts, so it remains to be seen what the labels need to do with it on. Judge the prototype again with Tooltips on before going further. The criterion for hovering a stacked label came here from TASK-49.1; the mode already lists whatever `tips.labelAreas()` returns (areas in container pixels, each with its marker items).
 <!-- SECTION:NOTES:END -->

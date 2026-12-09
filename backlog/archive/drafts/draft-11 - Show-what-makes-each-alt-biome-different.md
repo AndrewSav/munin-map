@@ -4,7 +4,7 @@ title: Show what makes each alt biome different
 status: Draft
 assignee: []
 created_date: '2026-12-06T02:58:53Z'
-updated_date: '2026-12-06T09:52:13Z'
+updated_date: '2026-12-06T19:55:06Z'
 labels:
   - web
 dependencies: []
@@ -48,4 +48,6 @@ Files: web/js/layers/ground.js (AltBiomeGL), web/js/biomehover.js, src/World/Bio
 - Spawns apply when any of a zone's four corners is in the sector, so spawn effects reach about one zone (64 m) past the sector's edge.
 
 Built as part of TASK-49.4: the place window on empty ground shows what makes an alt biome different.
+
+Archived 2026-12-07: built as part of TASK-49.4 (the place window), which now holds this draft's findings.
 <!-- SECTION:NOTES:END -->
