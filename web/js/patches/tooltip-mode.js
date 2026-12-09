@@ -13,6 +13,8 @@
 //   the window where there is one; a second tap on a portal goes to its other end. A long press
 //   is still the new-pin form.
 // - No building piece tooltip (app.js checks tips.on).
+// - Where there is no marker: the trees, bushes, rocks, plants and ore under the pointer
+//   (patches/veg-tips.js, TASK-49.2).
 //
 // The tooltip is one element of our own in the map's container, not a Leaflet layer: it is put in
 // place again every frame, so it stays on its marker through a drag or a glide (Leaflet's own
@@ -27,17 +29,20 @@ import { fromLatLng, metersPerPixel } from '../crs.js';
 import { escape, markerPopupHtml } from '../layers/markers.js';
 import { RaidLayer } from '../layers/raid.js';
 import { layerState } from '../layerstate.js';
+import { vegAt } from './veg-tips.js';   // TASK-49.2: trees, bushes, rocks, plants and ore
 
 const ROWS = 5;            // rows in a list, then "+N more"
 const NEAR = 15;           // px: the nearest icon this close is under the pointer (markercanvas.js hit)
 const GROUP_ZOOM = 6, GROUP_PX = 22;   // as markercanvas.js: under this zoom, markers this close draw as one with a count
 const ZOOM_REST = 150;     // ms the zoom must have been still before a tooltip shows
+const CROWD_REST = 120;    // ms the pointer must rest before a tree's or a rock's tooltip shows: they cover the map,
+                           // and a tooltip that followed every move across a forest would never let go
 
 let app = null, map = null, box = null, el = null, tips = null;
 let ptr = null;            // the mouse, in container pixels, while it is over the map itself
 let pinned = null;         // touch: {list, at} the things tapped and where
 let touch = false;         // the last press was a finger
-let html = '', lastZoom = NaN, zoomAt = 0;
+let html = '', lastZoom = NaN, zoomAt = 0, movedAt = 0;
 
 export function start(app_, tips_) {
   app = app_; map = app.map; box = map.getContainer(); tips = tips_;
@@ -50,7 +55,7 @@ export function start(app_, tips_) {
   box.addEventListener('pointerdown', (e) => { touch = e.pointerType === 'touch'; }, true);
   box.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
-    pinned = null;
+    pinned = null; movedAt = performance.now();
     // not through a window, a control or anything else lying over the map
     const over = e.target.closest && e.target.closest('.leaflet-popup, .leaflet-control');
     ptr = over ? null : map.mouseEventToContainerPoint(e);
@@ -244,6 +249,9 @@ function thingsAt(cp) {
     for (const a of tips.labelAreas() || [])
       if (cp.x >= a.x0 && cp.x <= a.x1 && cp.y >= a.y0 && cp.y <= a.y1) { out.push(...a.items.map((it) => markerThing(it, 0))); break; }
 
+  // no marker, no label: what grows or lies there (patches/veg-tips.js)
+  if (!out.length) return vegAt(app, w.x, w.z, metersPerPixel(map.getZoom()));
+
   return out.sort((a, b) => a.d - b.d);
 }
 
@@ -293,7 +301,7 @@ function update(now) {
   } else {
     if (map.dragging && map.dragging.moving()) { hide(); return; }   // passing over icons mid-drag isn't hovering
     list = thingsAt(ptr);
-    if (!list.length) { hide(); return; }
+    if (!list.length || (list[0].crowd && el.hidden && now - movedAt < CROWD_REST)) { hide(); return; }
     at = list[0].follow ? ptr : null;
   }
   const first = list[0], lift = at ? 12 : first.lift;

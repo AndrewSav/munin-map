@@ -13,6 +13,13 @@ rebase taught. Add an entry after every rebase that taught something new.
    less likely to conflict again (CLAUDE.md).
 4. Build and deploy to the local test server (`patches-tools/local-test/deploy.ps1`) and check what
    the release changed together with our features near it.
+   Always check the parts of ours that git can't flag, because they reach into upstream at run
+   time instead of through an edited line:
+   - Tooltip mode (`web/js/patches/tooltip-mode.js`): with Tooltips on, a raid's area, icon and
+     Markers-list row must open no popup, and a player must have one tooltip, not two. It wraps
+     `RaidLayer.draw`, replaces `openInvasion` and unbinds the players' Leaflet tooltips.
+   - Vegetation kinds (`src/Patches/VegKinds.cs`, `web/js/patches/veg-kinds.js`): kinds 39 and 40
+     are the fork's by number, not in upstream's enum. If upstream added a kind, move ours.
 5. `patches-tools/release-notes.md`: add `- Updated to Munin Map X.Y.Z` (trimming released lines first).
 6. Update `main` to the release (it mirrors upstream), then force-push `patches` (with the user's OK).
 
