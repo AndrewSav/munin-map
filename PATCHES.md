@@ -306,3 +306,39 @@ and has no Patches group. Upstream files get marked one-line edits; the rest is 
 `src/Patches/ForkVersion.cs` and `web/js/patches/patches-settings.js`.
 
 Tasks: [TASK-32](backlog/tasks/task-32%20-%20Show-the-forks-version-and-link-to-the-fork-on-the-page.md), [TASK-50](backlog/tasks/task-50%20-%20Name-the-forks-section-Patches-and-link-to-PATCHES.md-from-the-page-and-the-README.md)
+
+## Tooltip mode: hover says what a thing is, a click is for doing something
+
+A **Tooltips** switch in the left bar's **Patches** group, off by default and remembered in each
+browser. Flipping it reloads the page, which comes back at the same view.
+
+- **Off:** the map's tooltips and popups are exactly upstream's.
+- **On:** everything that is only there to be read is a hover tooltip, and a click opens a window
+  only where there is something to do in it.
+  - **Hover** a marker, a player, or a boss or big enemy: a tooltip with what its popup shows in
+    upstream. It stays on its marker while the map is dragged or glides, follows a walking player
+    or creature, and is hidden while the zoom changes.
+  - **Several things under the pointer** are listed in one tooltip, a row each with its kind, the
+    same ones counted ("Runestone ×2"), five rows and then "+N more". Zoomed out, where upstream
+    draws neighbours as one icon with a count, the tooltip lists what the count stands for.
+  - **A raid or invasion** has a tooltip anywhere in its area, and while it lasts it is the only
+    tooltip there. The raid's says what ends one: its time running out, with the clock stopped
+    while no player is in the area (upstream's popup says beating the attackers ends it).
+  - **A click** on a portal that has another end takes the map straight there, with no window in
+    between. It still opens the window of a pin that this browser can remove and of a base that
+    can be renamed or hidden, and a player still opens the player card. Their tooltips say so.
+    Nothing else answers a click.
+  - **No building piece tooltip** (the piece's internal name, material and height).
+  - **Touch screens:** a tap shows the tooltip of what was tapped, until the next tap or a zoom,
+    or opens the window where there is one; a second tap on a portal goes to its other end. A long
+    press is still the new-pin form.
+
+How it differs from upstream:
+- Upstream opens a click popup for every marker and for a raid's area, shows a hover tooltip for
+  players and building pieces only, and has nothing that lists several markers at one spot.
+- The Markers list and the search still take the map to a marker; a raid's row no longer opens
+  its popup there.
+- No new server settings. The mode is in `web/js/patches/tooltip-mode.js`, fetched only when the
+  switch is on; upstream files get marked one-line hooks.
+
+Tasks: [TASK-49](backlog/tasks/task-49%20-%20Redesign-the-maps-tooltips-and-popups-hover-and-click.md), [TASK-49.1](backlog/tasks/task-49.1%20-%20Tooltip-mode-the-opt-in-switch-marker-tooltips-and-no-building-tooltip.md)

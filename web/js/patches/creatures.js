@@ -149,6 +149,7 @@ addMarkerSource(() => {
       always: !!c.boss,                 // as boss altars: named at every zoom
       _key: 'creature|' + c.id,         // the same label while it moves and its health changes
       open: () => openPopup(c.id),
+      tip: () => popupHtml(c), tipName: title(c), tipKind: c.boss ? 'Boss' : 'Big enemy',   // tooltip mode (TASK-49.1)
     });
   }
   for (const [id, e] of labels) if (!keep.has(id)) { dropPicture(e.cv); labels.delete(id); }
