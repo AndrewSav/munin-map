@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-06T09:51:39Z'
-updated_date: '2026-12-09T20:41:24Z'
+updated_date: '2026-12-09T20:54:23Z'
 labels:
   - web
   - plugin
@@ -127,6 +127,8 @@ Not verified: the Timber tree. The copied live world has no snow firs or pines, 
 Timber tree verified 2026-12-10 on the generated snapshot world (the test server switched to it and back to a fresh copy of live): after the first sweep vegetation-kinds.txt has snowfirtree_small (83,962), snowfirtree (59,200), pinetree_snow_dead (52,624) and pinetree_snow (38,972) as kind 39, and swamptree2 (12,222) as kind 40; pinetree_01 stays Pine. No firtree_big in that world. In the far north the page draws them in their own colour and the tooltip reads "Timber tree ×2: timberwood, wood".
 
 On the fog (user asked, 2026-12-10): with Spoilers off the server sends no predicted ore and only explored real ore, so nothing under the fog is drawn or named; with Spoilers on there is no fog. The fog test is applied to vegetation only because only vegetation is sent by whole chunks that can be part fogged.
+
+Follow-up 2026-12-10 (user: a mushroom needed an exact spot): a small thing now counts as under the pointer within 9 px (was 4), and the list is ordered smallest first (ore, then by crown radius), so a mushroom under a tree isn't cut off by the five-row limit. Checked on 12 mushrooms, thistles and dandelions at zooms 6, 7 and 8: named every time at 3 and 7 px off centre.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
