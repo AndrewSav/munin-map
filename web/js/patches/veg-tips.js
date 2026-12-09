@@ -17,7 +17,7 @@ import { oreAt } from './ore-layer.js';
 
 const CHUNK = 256;
 const FROM = 4.9, SMALL_FROM = 5.75;   // half way up the fades (layers/shapes.js TREES_MIN 4.5 to 5.25, SMALL_FROM 5.5 to 6)
-const MIN_PX = 4;                      // a mushroom is a pixel or two: this near counts as on it
+const MIN_PX = 9;                      // a mushroom is a pixel or two across: this near counts as on it
 const REACH = 24;                      // metres: no crown is wider (an oak's is under 8), for which chunks to read
 
 const GROUP = {};   // kind -> its group's name, singular
@@ -61,7 +61,7 @@ function thing(kind, d, predicted, crowd) {
   };
 }
 
-// the things at world x, z (mpp: metres a pixel), nearest first
+// the things at world x, z (mpp: metres a pixel): ore, then the smallest first
 export function vegAt(app, x, z, mpp) {
   const out = [], zoom = app.map.getZoom();
   // the fork's ore layer draws at every zoom, over the fog too (predicted ore is in unexplored land)
@@ -80,9 +80,10 @@ export function vegAt(app, x, z, mpp) {
           if (d2 > r * r) continue;
           const kind = u[i * TREE_STRIDE + 19] >> 2;
           if (!((kind < 32 ? lo >>> kind : hi >>> (kind - 32)) & 1)) continue;
-          out.push(thing(kind, Math.sqrt(d2) / mpp, false, true));
+          out.push(Object.assign(thing(kind, Math.sqrt(d2) / mpp, false, true), { r: f[o + 2] }));
         }
       }
   }
-  return out.sort((a, b) => a.d - b.d);
+  // the smallest first: a mushroom under an oak is the one that is hard to point at, and a long list is cut short
+  return out.sort((a, b) => (a.r || 0) - (b.r || 0) || a.d - b.d);
 }
