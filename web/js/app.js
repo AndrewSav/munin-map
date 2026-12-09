@@ -23,6 +23,7 @@ import { Sidebar, newerVersion } from './ui.js';
 import { BiomeHover } from './biomehover.js';
 import './patches/clock.js';   // patches: TASK-2 (the clock chip and its Settings switch)
 import { claimPing } from './patches/claims.js';   // patches: TASK-20
+import { tips } from './patches/tooltips.js';   // patches: TASK-49.1 (the tooltip mode and its Patches switch)
 import './patches/creatures.js';   // patches: TASK-43 (bosses and big enemies, and their Settings switches)
 
 const $ = (s) => document.querySelector(s);
@@ -441,6 +442,7 @@ class App {
     $('#coords').textContent = `${p.x.toFixed(0)}, ${p.z.toFixed(0)}`;
     const biome = (this.biomeHover ??= new BiomeHover()).at(p.x, p.z), bel = $('#biome');
     if (bel.textContent !== biome) bel.textContent = biome;
+    if (tips.on) return;   // patches: TASK-49.1 (tooltip mode: no building piece tooltip)
     if (this.map.getZoom() < 6 || !this.map.hasLayer(this.layers.structures)) { this.hideHover(); return; }
     clearTimeout(this.hoverTimer);
     this.hoverTimer = setTimeout(async () => {

@@ -7,6 +7,7 @@ import { iconSvg, colors } from '../icons.js';
 import { ShapesCanvas } from './shapes.js';
 import { metersPerPixel } from '../crs.js';
 import { layerState } from '../layerstate.js';
+import { tips } from '../patches/tooltips.js';   // patches: TASK-49.1
 
 const LABEL_FONT = '600 11px';
 const iconCache = new Map();   // "name|color" -> canvas with the icon and its drop shadow, or 'loading'
@@ -343,6 +344,7 @@ export class MarkerCanvas extends L.Layer {
 
   onClick(e) {
     if (!this.src || window.app?.measuring) return;   // (the ruler snaps to markers instead)
+    if (tips.on) { if (tips.click) tips.click(e); return; }   // patches: TASK-49.1 (tooltip mode: patches/tooltip-mode.js decides what a click opens)
     const it = this.hit(e.containerPoint);
     if (it && it.open) it.open(L.latLng(it.z, it.x));
   }
