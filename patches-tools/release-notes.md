@@ -16,3 +16,4 @@ lines first, as above); a release on a new upstream version fails without it. On
 - TASK-46: Ore no longer covers map markers and their labels
 - TASK-50: The fork's group in the left bar is now called Patches, and links to the list of everything the fork changes
 - Updated to Munin Map 3.4.2
+- TASK-49.1: Tooltip mode: hover says what a thing is, a click is for doing something (a Tooltips switch in the Patches group, off by default)
