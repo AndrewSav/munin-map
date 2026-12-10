@@ -57,7 +57,10 @@ const KEYS = { defeated_eikthyr: 'Eikthyr', defeated_gdking: 'The Elder', defeat
 function spawnRow(s, blocked) {
   const notes = [];
   if (s.prefab && !blocked) {
-    notes.push(s.groupMax > 1 ? `${s.groupMin === s.groupMax ? s.groupMax : `${s.groupMin}–${s.groupMax}`} at a time` : 'alone');
+    // a group is cut to what the spawner may still have alive nearby (SpawnSystem.UpdateSpawnList:
+    // min(group size, m_maxSpawned - those already there)), so "2-3 in a group, 1 at most" comes alone
+    const top = s.max > 0 ? Math.min(s.groupMax, s.max) : s.groupMax, low = Math.min(s.groupMin, top);
+    notes.push(top > 1 ? `${low === top ? top : `${low}–${top}`} at a time` : 'alone');
     if (s.maxLevel > 1) notes.push(`up to ${s.maxLevel - 1} star${s.maxLevel > 2 ? 's' : ''}`);
     if (s.day !== s.night) notes.push(s.night ? 'at night' : 'by day');
     if (s.key) notes.push(KEYS[s.key] ? `after ${KEYS[s.key]} is beaten` : `needs ${escape(s.key)}`);
