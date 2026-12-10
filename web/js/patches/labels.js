@@ -57,14 +57,16 @@ function stackImage(lines, font, width) {
 }
 
 // the lines of a stacked label, in the members' order (nearest the label first), the same name
-// counted once, where it first comes
+// counted once, where it first comes. "+N" counts markers, as the tooltip's "+N more" does: the
+// names shown and N add up to the markers the label stands for
 function stackLines(members, max = MAX_LINES) {
   const counts = new Map();
   for (const q of members) { const t = String(q.it.label); counts.set(t, (counts.get(t) || 0) + 1); }   // (a label picture of its own as its text: patches/extra-markers.js)
-  const all = [...counts].map(([t, n]) => (n > 1 ? `${t} ×${n}` : t));
-  if (all.length <= max) return all;
-  if (max === 1) return [`${all[0]} +${all.length - 1}`];
-  return all.slice(0, max - 1).concat(`+${all.length - (max - 1)} more`);
+  const all = [...counts].map(([t, n]) => ({ line: n > 1 ? `${t} ×${n}` : t, n }));
+  if (all.length <= max) return all.map((a) => a.line);
+  const shown = all.slice(0, max === 1 ? 1 : max - 1), rest = members.length - shown.reduce((s, a) => s + a.n, 0);
+  if (max === 1) return [`${shown[0].line} +${rest}`];
+  return shown.map((a) => a.line).concat(`+${rest} more`);
 }
 
 // ctx: {layer, gl, p, v, sc, placed, grow, src, font, key, labelWidth, labelImage, budget}. Draws the
