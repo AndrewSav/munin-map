@@ -1,10 +1,10 @@
 ---
 id: TASK-49
 title: Redesign the map's tooltips and popups (hover and click)
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-06T03:18:38Z'
-updated_date: '2026-12-06T20:02:33Z'
+updated_date: '2026-12-10T08:26:56Z'
 labels:
   - web
 dependencies: []
@@ -42,7 +42,7 @@ This is a design task first: the inventory below, then a proposal agreed with th
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Written to decision-2 (rebases easily): new behaviour in files we own, upstream edits small and marked, PATCHES.md entry current for a product change
+- [x] #1 Written to decision-2 (rebases easily): new behaviour in files we own, upstream edits small and marked, PATCHES.md entry current for a product change
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -199,4 +199,20 @@ DRAFT-3 listed everything the map draws with nothing to hover, and the user deci
 DRAFT-3, DRAFT-4 and DRAFT-11 are archived (2026-12-07): their findings are in TASK-49.2 and TASK-49.4, and DRAFT-4's remaining need is TASK-49.5.
 
 Changed (user, 2026-12-07): the place window opens on Ctrl + click on empty ground, not a plain click as the proposal's Click section says. A plain click on empty ground does nothing in the tooltip mode; the plain clicks on icons that stay (portal, pin, base, player) are unchanged, and a touch screen still opens the place window with a tap. Details and the two points to settle (macOS, where Ctrl + click is a right click; the activity Ctrl tooltip at the same spot) are in TASK-49.4.
+
+Closed 2026-12-10 (user): all five subtasks Done (TASK-49.1 to 49.5), covering the agreed proposal. Hovering a stacked map label is TASK-44's (the tips.labelAreas hook is in the tooltip mode). Left open elsewhere: DRAFT-12 (base chest contents) is due for its re-judging now that TASK-49 is built; 49.2 to 49.5 touch behaviour seen only in Chrome's touch emulation (49.1 was checked on a phone); the place window's heading wording ("Roams here" / "No longer roams here") undecided.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The map's tooltips and popups were redesigned and built as one opt-in tooltip mode (a switch in the Patches group, off by default).
+
+- TASK-49.1: the switch, marker / player / creature tooltips with grouped lists, raid priority, no building piece tooltip, clicks only where there is something to do.
+- TASK-49.2: vegetation and predicted ore tooltips, tree kinds split by the wood they give.
+- TASK-49.3: a square's activity as a Ctrl tooltip.
+- TASK-49.4: the place window (Ctrl + click on empty ground): biome, alt biome differences, what spawns, weather now and next.
+- TASK-49.5: the base window (what a base is built of) and a chooser for overlapping icons.
+
+Each subtask carries its own verification. Follow-ups: hovering a stacked label is TASK-44's; DRAFT-12 to be re-judged; later touch behaviour to be tried on a phone.
+<!-- SECTION:FINAL_SUMMARY:END -->
