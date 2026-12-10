@@ -29,7 +29,8 @@
 //
 // A fork marker (patches/extra-markers.js) gives its tooltip with tip() (HTML), tipName and tipKind.
 // tips.labelAreas, when something sets it, returns [{x0, y0, x1, y1, items}] in container pixels:
-// map labels that stand for several markers (TASK-44), listed when the pointer is over one.
+// the map labels showing and the markers each stands for (patches/labels.js, TASK-44), listed when
+// the pointer is over one with no icon near.
 
 import { fromLatLng, metersPerPixel } from '../crs.js';
 import { escape, markerPopupHtml } from '../layers/markers.js';
@@ -408,7 +409,8 @@ function onClick(e) {
   // the things to do under the pointer: on an icon, or (as upstream's click) the nearest icon a few
   // pixels off, but never a portal that the pointer isn't on: it would take the map away
   const on = Math.max(iconSize() / 2 + 1, 8);
-  const acts = (it ? thingsAt(cp) : []).filter((t) => t.act && t.it && (t.d <= on || !linked(t.it)));
+  const acts = thingsAt(cp).filter(   // (with no icon near: a map label's markers, TASK-44)
+   (t) => t.act && t.it && (t.d <= on || !linked(t.it)));
   if (acts.length > 1 && new Set(acts.map((t) => `${t.it.x},${t.it.z}`)).size > 1) { choose(acts, e.latlng); return; }
   const t = acts[0];
   if (t && linked(t.it)) {
