@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-06T09:51:58Z'
-updated_date: '2026-12-09T23:19:57Z'
+updated_date: '2026-12-10T03:38:23Z'
 labels:
   - web
   - plugin
@@ -104,7 +104,7 @@ Choices made while building:
 - Mac: Cmd + click (Ctrl + click there is the right click and still opens the new-pin form). Detected from navigator.platform.
 - data/altbiomes.json is the same for everyone, like the alt biome names upstream already sends.
 
-Checked in headless Chrome with GPU on the copied world:
+Checked in headless Chrome with GPU:
 - Plain click on ground: nothing. Ctrl + click: Meadows / Black Forest with weather and coordinates.
 - Every alt biome in the explored world opened: Peaceful Meadows (adds boar and deer groups, keeps out 11 creatures, fire flies), Root Black Forest (Root, Greydwarf Brute at night, no Skeleton), Menhir + Raspberry Meadows and Blueberry + Ruin Black Forest (two on one sector, a section each), Abomination Swamp. Icons shown.
 - Ctrl + click on a read-only icon: no window. Unexplored ground: "Unexplored".
@@ -114,6 +114,12 @@ Checked in headless Chrome with GPU on the copied world:
 - In a glide the window stayed within 3.5 px of its spot.
 
 Not checked: a real Mac or phone; the alt biomes of the far biomes (none in the explored part of this world), though all 35 definitions are in the feed.
+
+Follow-up 2026-12-10 (user: plain biomes should show things too; "Rock meadows" and "Greydwarf surprise" mean nothing):
+- Every biome's window lists what spawns there, from the game's own spawners (data/altbiomes.json gained `biomes`: each biome's spawners), creatures only (no fish, birds or effects). An alt biome's window shows its differences first, then "And as in any <biome>" less the spawners it blocks. A spawner's notes also name the event it needs. The window scrolls when long.
+- Scattered things are named by the game where it has a name (hover text, the item a pickable gives, a build piece's name), else by the map's vegetation kind (Boulder, Shrub, Stump), else the tidied prefab name; one that hatches a creature says so ("Large Bone (hides a Greydwarf)": that is what Greydwarf_Surprise is, the game shows it as a large bone). Rows renamed "More of" / "None of"; a thing an alt biome both removes and adds again is not listed as gone. Places by a small table of names (Ruined stone tower, Draugr village, Fuling village, Tar pit...).
+- Still tidied prefab names, the game has no text for them: Greydwarf root, Stone wall ruin, Ghost skull, Fire flies, Statue evil, Lox ribs, Wooden path, Yggdrasil root.
+Checked: Black Forest and Meadows list their spawners with notes; the alt biomes as before, with the new names.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

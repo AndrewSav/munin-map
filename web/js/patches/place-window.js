@@ -15,30 +15,42 @@ import { fromLatLng } from '../crs.js';
 import { escape } from '../layers/markers.js';
 import { BiomeHover } from '../biomehover.js';
 import { tips } from './tooltips.js';
+import { VEG_NAME } from './veg-kinds.js';
 
 const MAC = /Mac|iPhone|iPad/.test(navigator.platform || '');
 const TOUCH = matchMedia('(hover: none)').matches;
 export const placeKey = (ev) => !!ev && (MAC ? ev.metaKey : ev.ctrlKey);   // the key that goes with the click
 const HINT = TOUCH ? 'Tap the map for more info' : `${MAC ? '⌘' : 'Ctrl'} + click the map for more info`;
 
-let alts = null, asked = 0;
+let alts = null, biomes = {}, asked = 0;
 function loadAlts(then) {
   if (alts || Date.now() - asked < 5000) return;
   asked = Date.now();
-  getJSON('data/altbiomes.json').then((d) => { if (d && d.ready && d.alts) { alts = d.alts; then(); } }).catch(() => {});
+  getJSON('data/altbiomes.json').then((d) => { if (d && d.ready && d.alts) { alts = d.alts; biomes = d.biomes || {}; then(); } }).catch(() => {});
 }
 
 // "Pickable_Mushroom_yellow" -> "Mushroom yellow", "StoneTowerRuins09" -> "Stone tower ruins"
 function pretty(prefab) {
-  const s = String(prefab).replace(/^Pickable_/i, '').replace(/[_\d]+$/g, '').replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\s*\d+\s*/g, ' ').trim().toLowerCase();
+  const s = String(prefab).replace(/^Pickable_/i, '').replace(/_?\d+x\d+/g, '').replace(/[_\d]+$/g, '').replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\s*\d+\s*/g, ' ').trim().toLowerCase();
   return s ? s[0].toUpperCase() + s.slice(1) : String(prefab);
 }
 // [[name, n], ...] as one line: the same thing under several prefabs once
-function names(list) {
+function names(list, name = pretty) {
   const seen = new Set();
-  for (const [n] of list || []) seen.add(pretty(n));
+  for (const [n] of list || []) seen.add(name(n));
   return [...seen].map(escape).join(', ');
 }
+// the things the game scatters (AltBiomes.cs Things): the game's name for each where it has one,
+// else the map's name for its kind (a boulder, a shrub), else its prefab name tidied
+function things(list) {
+  const seen = new Set();
+  for (const t of list || []) seen.add((t.n || VEG_NAME[t.k] || pretty(t.p)) + (t.hatch ? ` (hides a ${t.hatch})` : ''));
+  return [...seen].map(escape).join(', ');
+}
+// the game's places by the start of their prefab name
+const PLACES = [['StoneTowerRuins', 'Ruined stone tower'], ['StoneTower', 'Stone tower'], ['StoneHenge', 'Stone circle'], ['GoblinCamp', 'Fuling village'], ['GoblinHut', 'Fuling hut'],
+  ['InfestedTree', 'Infested tree'], ['SwampHut', 'Swamp hut'], ['TarPit', 'Tar pit'], ['TrollCave', 'Troll cave'], ['WoodFarm', 'Abandoned farm'], ['WoodVillage', 'Draugr village']];
+const place = (p) => (PLACES.find(([k]) => String(p).startsWith(k)) || [0, pretty(p)])[1];
 const KEYS = { defeated_eikthyr: 'Eikthyr', defeated_gdking: 'The Elder', defeated_bonemass: 'Bonemass', defeated_dragon: 'Moder', defeated_goblinking: 'Yagluth', defeated_queen: 'The Queen', defeated_fader: 'Fader' };
 
 function spawnRow(s, blocked) {
@@ -48,6 +60,7 @@ function spawnRow(s, blocked) {
     if (s.maxLevel > 1) notes.push(`up to ${s.maxLevel - 1} star${s.maxLevel > 2 ? 's' : ''}`);
     if (s.day !== s.night) notes.push(s.night ? 'at night' : 'by day');
     if (s.key) notes.push(KEYS[s.key] ? `after ${KEYS[s.key]} is beaten` : `needs ${escape(s.key)}`);
+    if (s.event) notes.push(`during the ${escape(pretty(s.event)).toLowerCase()}`);
     if (s.env && s.env.length) notes.push(`in ${s.env.map(pretty).map(escape).join(' or ').toLowerCase()}`);
   }
   const pic = s.icon ? `<img src="icons/item/${encodeURIComponent(s.icon)}.png" alt="">` : '<i></i>';
@@ -64,10 +77,12 @@ function altHtml(a, title) {
   if (a.blocked.length) out.push(`<h6>Doesn't spawn here</h6><div class="pw-chips">${rowsOf(a.blocked, true)}</div>`);   // often a dozen: side by side
   const rows = [];
   if (a.stars && Math.abs(a.stars - 1) > 0.01) rows.push(['Starred enemies', `${+a.stars.toFixed(2)}× as likely`]);
-  if (a.addVeg.length) rows.push(['Also grows or lies here', names(a.addVeg)]);
-  if (a.blockVeg.length) rows.push(['Missing', names(a.blockVeg)]);
-  if (a.addLoc.length) rows.push(['Also built here', names(a.addLoc)]);
-  if (a.blockLoc.length) rows.push(['Not built here', names(a.blockLoc)]);
+  if (a.addVeg.length) rows.push(['More of', things(a.addVeg)]);
+  // (one it takes out and puts back, in another amount, is not gone)
+  const gone = a.blockVeg.filter((t) => !a.addVeg.some((q) => q.p === t.p));
+  if (gone.length) rows.push(['None of', things(gone)]);
+  if (a.addLoc.length) rows.push(['More places', names(a.addLoc, place)]);
+  if (a.blockLoc.length) rows.push(['No', names(a.blockLoc, place)]);
   if (a.forceEnv) rows.push(['Weather', `always ${escape(pretty(a.forceEnv)).toLowerCase()}`]);
   if (a.addEnv.length) rows.push(['Weather it adds', names(a.addEnv)]);
   if (a.blockEnv.length) rows.push(['Weather it never has', names(a.blockEnv)]);
@@ -86,10 +101,13 @@ function html(app, x, z, extra) {
   const biome = isAlt ? plain.filter((b) => parts[0].endsWith(b)).sort((a, b) => b.length - a.length)[0] || '' : name;
   const fc = statsStore.data && statsStore.data.forecast, row = fc && fc.biomes && fc.biomes.find((b) => b.biome === biome);
   const weather = row && row.weather && row.weather[0];
-  const secs = parts.map((p) => {
-    const a = alts && (alts.find((q) => q.name === p) || alts.find((q) => biome && p === `${q.name} ${biome}`));
-    return a ? altHtml(a, parts.length > 1 ? p : '') : alts ? '' : `<div class="pw-sec"><h5>${escape(p)}</h5><small class="pw-note">Loading…</small></div>`;
-  }).join('');
+  const found = parts.map((p) => alts && (alts.find((q) => q.name === p) || alts.find((q) => biome && p === `${q.name} ${biome}`)));
+  let secs = parts.map((p, i) => (found[i] ? altHtml(found[i], parts.length > 1 ? p : '') : alts ? '' : `<div class="pw-sec"><h5>${escape(p)}</h5><small class="pw-note">Loading…</small></div>`)).join('');
+  // what the plain biome spawns (the game's spawners for it), less what an alt biome here keeps out
+  const out = new Set(found.flatMap((a) => (a ? a.blocked.map((q) => q.id) : [])));
+  const own = (biomes[biome] || []).filter((q) => q.creature && !out.has(q.id));
+  if (own.length) secs += `<div class="pw-sec pw-own"><h6>${isAlt ? `And as in any ${escape(biome)}` : 'Spawns here'}</h6>${rowsOf(own)}</div>`;
+  else if (!alts) secs += '<div class="pw-sec"><small class="pw-note">Loading…</small></div>';
   return `<div class="place-pop"><div class="pw-head"><b>${escape(isAlt ? name : biome)}</b><small>${pos}</small></div>
     <dl class="pw-kv">${isAlt && biome ? `<dt>Biome</dt><dd>${escape(biome)}</dd>` : ''}${weather ? `<dt>Weather now</dt><dd>${escape(weather)}</dd>` : ''}</dl>${secs}${extra || ''}</div>`;
 }
@@ -129,7 +147,11 @@ function addStyle() {
   const s = document.createElement('style');
   s.textContent = `
 .place-popup .leaflet-popup-content { margin: 10px 12px; min-width: 220px; }
-.place-pop { display: flex; flex-direction: column; gap: 8px; font-size: 12px; }
+.place-pop { display: flex; flex-direction: column; gap: 8px; font-size: 12px; max-height: min(70vh, 560px); overflow-y: auto; padding-right: 4px; }
+.place-pop > * { flex: none; }
+.pw-own .pw-who img, .pw-own .pw-who i { width: 22px; height: 22px; }
+.pw-own .pw-who { padding: 1px 0; }
+.pw-kv dd { max-width: 210px; }
 .pw-head b { display: block; font-size: 14px; }
 .pw-head small, .pw-note { color: var(--muted); font-size: 11px; }
 .pw-kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; }
