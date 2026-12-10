@@ -6,8 +6,9 @@
 //  - a label that doesn't fit under its icon tries right, left and above it, then the corners, then
 //    each side slid half a label along (SPOTS), before it is dropped (those spots also keep clear of
 //    other icons; under the icon stays as upstream has it);
-//  - icons on top of each other (within half an icon) share one stack from the start, and bigger
-//    stacks claim their spot before single labels;
+//  - icons on top of each other (within half an icon), and icons with the same name within one and
+//    a half icons ("Lox ×3"), share one stack from the start, and bigger stacks claim their spot
+//    before single labels;
 //  - labels with no room anywhere that stand close together share a stack of their own, beside
 //    their icons; one still with no room joins the nearest label (within 3 icon sizes) that can grow
 //    into a short stack holding it, a stack's icons always within 4 icon sizes of each other. A stack: two lines at most with the tooltip mode on, four with it off, the
@@ -31,15 +32,18 @@ import { tips } from './tooltips.js';
 const UPSTREAM = (() => { try { return new URLSearchParams(location.search).get('labels') === 'upstream'; } catch { return false; } })();
 const NOCACHE = (() => { try { return new URLSearchParams(location.search).get('labels') === 'nocache'; } catch { return false; } })();   // testing: decide every frame
 
-// Where a label may go around its icons, in order: [side x, side y, slide]. Under, right, left, above
-// (upstream's one spot first), then the corners, then each side slid half a label along it. A label
-// in any spot but the first keeps clear of other icons too.
-const SPOTS = [[0, 1], [1, 0], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1],
-  [0, 1, 0.5], [0, 1, -0.5], [1, 0, 0.5], [1, 0, -0.5], [-1, 0, 0.5], [-1, 0, -0.5], [0, -1, 0.5], [0, -1, -0.5]];
+// Where a label may go around its icons, in order: [side x, side y, slide]. Under (upstream's one
+// spot), then under slid a quarter and a half of the label either way, so a label stays under its
+// icon where it can; then right, left, above (slid the same), then the corners. A label in any spot
+// but the first keeps clear of other icons too.
+const SPOTS = [[0, 1], [0, 1, 0.25], [0, 1, -0.25], [0, 1, 0.5], [0, 1, -0.5],
+  [1, 0], [-1, 0], [0, -1], [0, -1, 0.25], [0, -1, -0.25], [0, -1, 0.5], [0, -1, -0.5],
+  [1, 0, 0.5], [1, 0, -0.5], [-1, 0, 0.5], [-1, 0, -0.5], [1, 1], [-1, 1], [1, -1], [-1, -1]];
 // Icons this close (in icon sizes) share one stack from the start, placed before the single labels:
 // on top of each other, one label can't be told from the next (two beds side by side, apart on
-// screen when zoomed in, keep their own labels)
-const KNOT = 0.5;
+// screen when zoomed in, keep their own labels). Icons with the same name share one ("Lox ×3") from
+// SAME apart: three labels saying the same thing, scattered round three icons, read as noise.
+const KNOT = 0.5, SAME = 1.5;
 const LABEL_ZOOM = 5, LABEL_FADE_MS = 180, SETTLE_MS = 250;
 const KEEP = -2, ENTER = 6;            // as upstream: a shown label stays until it really overlaps; a new one needs clear space
 // a stack's lines: two with the tooltip mode on, where hovering the label lists the rest (TASK-44,
@@ -168,13 +172,16 @@ export function forkLabels(ctx) {
     const find = (q) => { while (parent.get(q) !== q) { parent.set(q, parent.get(parent.get(q))); q = parent.get(q); } return q; };
     for (const q of cand) parent.set(q, q);
     // icons on top of each other (KNOT): one stack from the start (pins keep their own labels)
-    const near = grow * KNOT, cellOf = new Map();
+    const near = grow * SAME, cellOf = new Map();
     for (const q of cand) if (!q.it.pin) { const k = Math.floor(q.x / near) * 4096 + Math.floor(q.y / near); let l = cellOf.get(k); if (!l) cellOf.set(k, (l = [])); l.push(q); }
     for (const q of cand) {
       if (q.it.pin) continue;
       const gx = Math.floor(q.x / near), gy = Math.floor(q.y / near);
       for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++)
-        for (const o of cellOf.get((gx + dx) * 4096 + gy + dy) || []) if (o !== q && Math.hypot(o.x - q.x, o.y - q.y) < near) parent.set(find(q), find(o));
+        for (const o of cellOf.get((gx + dx) * 4096 + gy + dy) || []) {
+          const d = Math.hypot(o.x - q.x, o.y - q.y);
+          if (o !== q && (d < grow * KNOT || (d < near && String(o.it.label) === String(q.it.label)))) parent.set(find(q), find(o));
+        }
     }
     for (const [a, b] of links) { const qa = byKey.get(a), qb = byKey.get(b); if (parent.has(qa) && parent.has(qb)) parent.set(find(qa), find(qb)); }
     const groups = new Map();
@@ -213,15 +220,14 @@ export function forkLabels(ctx) {
   };
   fresh();
   const shown = (id) => (st.alpha.get(id) || 0) > 0.5;
-  // every unit's label: the ones showing keep their spot while it fits, then the rest take the first
-  // spot that fits; returns the units that found none
+  // every unit's label in the first spot that fits, bigger stacks first; returns the units that found none
   const placeAll = (units, spots) => {
     fresh();
     const failed = [];
-    for (const u of units.values()) if (shown(u.id) && st.spot.has(u.id)) {
-      const [s, vi] = st.spot.get(u.id), r = tryAt(u, s, KEEP, vi);
-      if (r) { add(labels, r); want.set(u.id, r); spots.set(u.id, [s, vi]); }
-    }
+    // Laid out afresh each time, from what is on screen only: kept where they were, labels went
+    // wherever an earlier view (zoomed out, say) had pushed them, a corner with room under the icon
+    // (user, 2026-12-11). The same screen gives the same layout, so nothing flickers; while the map
+    // moves, the labels showing stay put (below).
     // bigger stacks first: a knot of icons needs its label most, and a lone label nearby takes what is left
     for (const u of [...units.values()].sort((a, c) => c.keys.length - a.keys.length)) if (!want.has(u.id)) {
       let r = null;
