@@ -234,6 +234,7 @@ namespace MuninMap.World
         public static string IndexJson => indexJson;
 
         public struct Base { public float x, y, z; public int pieces; public long builder; }   // builder: who placed most of it
+        internal static IEnumerable<Piece> AllPieces() { foreach (var c in chunks.Values) foreach (var p in c.pieces ?? Array.Empty<Piece>()) yield return p; }   // patches: TASK-49.5 (for Patches/BaseSummary.cs)
 
         // Player bases: player-placed pieces binned into 64 m cells, neighbouring busy cells merged,
         // clusters of at least minPieces reported at their centroid. Cheap enough to run every sweep.

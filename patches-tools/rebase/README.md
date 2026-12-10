@@ -22,6 +22,9 @@ rebase taught. Add an entry after every rebase that taught something new.
      square must show its activity (it calls the activity layer's `trailAt`, `trailHtml`,
      `heatHtml`, `hotHtml`, `buildHtml` and `nearestBase`, and rewrites two row texts of the
      Activity card by their exact wording).
+   - Base window (`src/Patches/BaseSummary.cs`): it repeats upstream's base clustering
+     (`Structures.Bases`: 64 m cells, neighbours joined, the base settings) to find a base's pieces.
+     If upstream changes how bases are found, change it to match, or the window says "Not known".
    - Vegetation kinds (`src/Patches/VegKinds.cs`, `web/js/patches/veg-kinds.js`): kinds 39 and 40
      are the fork's by number, not in upstream's enum. If upstream added a kind, move ours.
 5. `patches-tools/release-notes.md`: add `- Updated to Munin Map X.Y.Z` (trimming released lines first).
