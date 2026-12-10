@@ -342,7 +342,9 @@ function show(list, at, lift) {
   let x = at.x - w / 2, y = at.y - lift - 6 - ht;
   if (y < a.top + 4) y = at.y + lift + 22;
   x = Math.max(a.left + 4, Math.min(a.right - w - 4, x));
-  el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+  // on whole device pixels: at a fraction the browser draws the text between pixels, blurred
+  const dpr = window.devicePixelRatio || 1;
+  el.style.transform = `translate(${Math.round(x * dpr) / dpr}px, ${Math.round(y * dpr) / dpr}px)`;
 }
 
 // every frame: what is under the pointer now (the map may have moved under it), and where
