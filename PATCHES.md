@@ -386,3 +386,15 @@ settings. The kinds are in `src/Patches/VegKinds.cs` and `web/js/patches/veg-kin
 files get marked one-line hooks.
 
 Task: [TASK-49.2](backlog/tasks/task-49.2%20-%20Tooltip-mode-vegetation-and-predicted-ore-tooltips-with-tree-kinds-split-by-wood.md)
+
+## Alt biome stripes are drawn after a page reload
+
+With Alt biomes switched on, upstream's page draws no stripes after a reload until the switch is
+flipped off and on (upstream issue #35). The stripe layer now loads when it is added to the map if
+it is already switched on.
+
+How it differs from upstream: one line in `web/js/layers/ground.js`, the same change as the pull
+request for issue #35 (branch `fix-alt-biomes-reload`), unmarked so that it stays identical to it:
+when upstream takes the change, the rebase drops ours, and this entry goes with it.
+
+Task: [TASK-52](backlog/tasks/task-52%20-%20Alt-biomes-stripes-missing-after-page-reload.md)
