@@ -8,6 +8,7 @@ import { ShapesCanvas } from './shapes.js';
 import { metersPerPixel } from '../crs.js';
 import { layerState } from '../layerstate.js';
 import { tips } from '../patches/tooltips.js';   // patches: TASK-49.1
+import { forkLabels } from '../patches/labels.js';   // patches: TASK-44
 
 const LABEL_FONT = '600 11px';
 const iconCache = new Map();   // "name|color" -> canvas with the icon and its drop shadow, or 'loading'
@@ -550,6 +551,7 @@ class MarkerGL extends L.Layer {
     // Labels are tracked by name and spot, not by object: the marker list is rebuilt after every
     // sweep, and new objects looked like new labels that faded in again (random flashes).
     const key = (it) => it._key || (it._key = `${it.label}|${Math.round(it.x)}|${Math.round(it.z)}`);   // made once per marker, not every frame
+    if (forkLabels({ layer: this, gl, p, v, sc, placed, grow, src, font: o.font, key, labelWidth, labelImage, budget: (n) => { labelBudget = n; } })) { gl.uniform1f(p.u.u_alpha, 1); gl.bindVertexArray(null); return; }   // patches: TASK-44 (labels: other spots, short stacks, hover lists them)
     const want = new Set(), taken = [], font = o.font;
     // pad: room a label needs around it. A label showing stays until it really overlaps (-2 px);
     // a hidden one comes in only with clear space (+6 px). One on the edge can't bounce.
