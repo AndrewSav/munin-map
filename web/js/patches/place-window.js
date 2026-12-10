@@ -71,11 +71,19 @@ function spawnRow(s, blocked) {
 // (two spawners of one creature that read the same are one row)
 const rowsOf = (list, blocked) => [...new Set(list.map((s) => spawnRow(s, blocked)))].join('');
 
-// title: its name, when the window is about more than one
-function altHtml(a, title) {
+// title: its name, when the window is about more than one. plain: the plain biome's spawners;
+// still: the names of the creatures that spawn here all the same (this alt biome's, another's on
+// the same ground, the plain biome's that are left).
+// An alt biome blocks spawners by their names in the game's data, one at a time. Only the ones
+// that are among this biome's spawners change anything here (its list is written for any biome),
+// and a creature with another spawner left still comes. So "Never here" is the creatures this
+// takes out for good, and the list of what is left (below, in html) is the game's own.
+function altHtml(a, title, plain, still) {
   const out = [];
   if (a.spawns.length) out.push(`<h6>Also spawns here</h6>${rowsOf(a.spawns)}`);
-  if (a.blocked.length) out.push(`<h6>Doesn't spawn here</h6><div class="pw-chips">${rowsOf(a.blocked, true)}</div>`);   // often a dozen: side by side
+  const ids = new Set(a.blocked.map((q) => q.id));
+  const never = plain.filter((q) => ids.has(q.id) && !still.has(q.name));
+  if (never.length) out.push(`<h6>Never here</h6><div class="pw-chips">${rowsOf(never, true)}</div>`);   // side by side
   const rows = [];
   if (a.stars && Math.abs(a.stars - 1) > 0.01) rows.push(['Starred enemies', `${+a.stars.toFixed(2)}× as likely`]);
   if (things(a.addVeg)) rows.push(['More of', things(a.addVeg)]);
@@ -103,11 +111,12 @@ function html(app, x, z, extra) {
   const fc = statsStore.data && statsStore.data.forecast, row = fc && fc.biomes && fc.biomes.find((b) => b.biome === biome);
   const weather = row && row.weather && row.weather[0];
   const found = parts.map((p) => alts && (alts.find((q) => q.name === p) || alts.find((q) => biome && p === `${q.name} ${biome}`)));
-  let secs = parts.map((p, i) => (found[i] ? altHtml(found[i], parts.length > 1 ? p : '') : alts ? '' : `<div class="pw-sec"><h5>${escape(p)}</h5><small class="pw-note">Loading…</small></div>`)).join('');
-  // what the plain biome spawns (the game's spawners for it), less what an alt biome here keeps out
+  // what the plain biome spawns (the game's spawners for it), less the ones an alt biome here blocks
   const out = new Set(found.flatMap((a) => (a ? a.blocked.map((q) => q.id) : [])));
-  const own = (biomes[biome] || []).filter((q) => q.creature && !out.has(q.id));
-  if (own.length) secs += `<div class="pw-sec pw-own"><h6>${isAlt ? `And as in any ${escape(biome)}` : 'Spawns here'}</h6>${rowsOf(own)}</div>`;
+  const base = (biomes[biome] || []).filter((q) => q.creature), own = base.filter((q) => !out.has(q.id));
+  const still = new Set([...own, ...found.flatMap((a) => (a ? a.spawns : []))].map((q) => q.name));
+  let secs = parts.map((p, i) => (found[i] ? altHtml(found[i], parts.length > 1 ? p : '', base, still) : alts ? '' : `<div class="pw-sec"><h5>${escape(p)}</h5><small class="pw-note">Loading…</small></div>`)).join('');
+  if (own.length) secs += `<div class="pw-sec pw-own"><h6>${isAlt ? `The rest of what spawns in ${escape(biome)}` : 'Spawns here'}</h6>${rowsOf(own)}</div>`;
   else if (!alts) secs += '<div class="pw-sec"><small class="pw-note">Loading…</small></div>';
   return `<div class="place-pop"><div class="pw-head"><b>${escape(isAlt ? name : biome)}</b><small>${pos}</small></div>
     <dl class="pw-kv">${isAlt && biome ? `<dt>Biome</dt><dd>${escape(biome)}</dd>` : ''}${weather ? `<dt>Weather now</dt><dd>${escape(weather)}</dd>` : ''}</dl>${secs}${extra || ''}</div>`;
