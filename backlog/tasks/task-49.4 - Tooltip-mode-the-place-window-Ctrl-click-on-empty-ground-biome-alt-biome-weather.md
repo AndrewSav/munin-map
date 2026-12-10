@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-06T09:51:58Z'
-updated_date: '2026-12-10T07:10:17Z'
+updated_date: '2026-12-10T07:39:44Z'
 labels:
   - web
   - plugin
@@ -124,6 +124,11 @@ Checked: Black Forest and Meadows list their spawners with notes; the alt biomes
 Changed 2026-12-10 (user): a scattered thing with no game name and no map kind is left out of the window (Greydwarf root, Stone wall ruin, Ghost skull, Fire flies and the like: a tidied internal name is nothing a player can match to what they see), and so is a place not in the names table. The "(hides a Greydwarf)" note is removed, with the server code that worked it out. Root Black Forest now reads "More of: Large Bone", the name the game gives that object.
 
 Changed 2026-12-10 (user: the "doesn't spawn here" list and the plain biome's list contradicted each other). Cause: an alt biome blocks spawners by exact name (SpawnSystem.UpdateSpawnList: m_blockSpawnNames.Contains(spawner.m_name)), its list is written for any biome, and several names in it match no spawner (Peaceful Meadows lists "Greydwarf_Shaman" and "Greydwarf_Elite"; the Meadows spawners are named "Greydwarf Shaman" and "Greydwarf Elite", so by the game's code they are not blocked; "Neck" matches neither "Neck lakes" nor "Neck IN RAIN"). Not tested in a running game. The window now shows the outcome: "Never here" lists only creatures whose every spawner in this biome is blocked and that nothing adds back (Peaceful Meadows: Skeleton, Draugr, Greyling), and "The rest of what spawns in <biome>" is the plain list less the blocked spawners, so no creature is in both.
+
+Watched in a running game 2026-12-10 (a character in Peaceful Meadows, Eikthyr, The Elder and Bonemass beaten; the test helper's new `watch` command logged every creature within 120 m). Seen on Peaceful Meadows ground: Necks by day and night (27), Greydwarf Brutes (4) and Shamans (4) at night, lone Greydwarfs at night (3), big Boar and Deer herds; no Greyling and no Skeleton; a group of Draugr by day (12, with archers and an elite), taken to belong to a location there (not checked which). Wolves, Fulings, Lox, Deathsquitos, a bear and a drake were logged where the walk crossed other biomes.
+- This matches the reading of the code: the misspelt block names (Greydwarf_Shaman, Greydwarf_Elite, Neck) block nothing; Greyling and Skeleton are blocked.
+- The lone Greydwarfs come from the spawner "greydwarf After boss": group 2 to 3 but m_maxSpawned 1, and the game cuts a group to m_maxSpawned less those nearby (SpawnSystem.UpdateSpawnList), so it always places one. The window showed "2–3 at a time" for it: fixed, the group size shown is capped by m_maxSpawned (15 spawners across the biomes).
+- The lists cover the biome's roaming spawners only; creatures of a location (a Draugr village) are not in them, so "Never here" overstates it. Renaming the headings ("Roams here", "No longer roams here") was offered to the user and is undecided.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
