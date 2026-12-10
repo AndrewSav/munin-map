@@ -295,7 +295,7 @@ function thingsAt(cp) {
   // nothing but a map label that stands for several markers
   if (!out.length && tips.labelAreas)
     for (const a of tips.labelAreas() || [])
-      if (cp.x >= a.x0 && cp.x <= a.x1 && cp.y >= a.y0 && cp.y <= a.y1) { out.push(...a.items.map((it) => markerThing(it, 0))); break; }
+      if (cp.x >= a.x0 && cp.x <= a.x1 && cp.y >= a.y0 && cp.y <= a.y1) { out.push(...a.items.map((it) => Object.assign(markerThing(it, 0), { follow: true }))); break; }   // (at the pointer: a stack's markers can be far apart)
 
   // no marker, no label: what grows or lies there (patches/veg-tips.js)
   if (!out.length) return vegAt(app, w.x, w.z, metersPerPixel(map.getZoom()));
@@ -394,7 +394,7 @@ function current(t) {
   if (!t.key || !t.it) return t;
   const src = app.layers.markers.canvas.src;
   const it = src && src.items.find((q) => q._key === t.key);
-  return it ? markerThing(it, t.d) : null;
+  return it ? Object.assign(markerThing(it, t.d), t.follow ? { follow: true } : {}) : null;
 }
 
 // ---- click (layers/markercanvas.js onClick hands it over; a raid's area too)
