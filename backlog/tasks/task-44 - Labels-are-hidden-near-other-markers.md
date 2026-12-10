@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-18T08:27:00Z'
-updated_date: '2026-12-10T21:04:05Z'
+updated_date: '2026-12-10T21:18:31Z'
 labels:
   - web
 dependencies: []
@@ -111,4 +111,6 @@ Left for the user: criterion 1 by eye (where markers have room, labels as before
 User (2026-12-11, screenshot at zoom 5): a stack read "<name> +23" while its tooltip listed 20 rows and "+11 more", and the tooltip stood far from the label. Two causes: the stack's "+N" counted names left out and the tooltip's "+N more" counts markers; and the tooltip was placed at the stack's first marker, which can be far from the label. Changed: a stack's "+N" counts markers (the names shown with their ×n and N add up to the markers the label stands for), and a label's tooltip sits at the pointer (follow), also when tapped. Checked at 4 views (zoom 5 to 7, every set on): 108 of 109 stacks agree, label total = tooltip total = markers, tooltip beside the pointer. The one other was a label under a page button at the top right (the test pointed at the button).
 
 User (2026-12-11, screenshot near zoom 6): no label stood by the base's portals and beds. They had joined a stack whose label was about 190 px to the left (zoom 6; 110 px up at 6.5): labels with no room joined the nearest label showing, and joins chained from neighbour to neighbour. Changed: labels with no room that stand close together first share a stack of their own beside their icons, and a stack's icons stay within 4 icon sizes of each other (SPREAD) for every join. Now: the base's markers at zoom 6.5 in a stack 45 px off, at 7 to 10 as before; at zoom 6 in no label (no room for any stack beside them; their icons' tooltip names them). Stacks at 6 busy views (zoom 5 to 6.5): label at most 4.9 icon sizes from its farthest icon (was ~8 at the base). Rechecked: base coverage at 7 to 10, stability (0 changes at the 4 spots), counts (109 of 110 agree, the other under the page button).
+
+User (2026-12-11): still no label to be found for the base's portals and beds at zoom 6, with empty space left of them; and the code must work for every map, not be tuned to this one. Measured why (logging each spot tried, then removed): the first of the knot's markers took the one spot under the knot with its own label, the other 11 found no room for a single label, and a two-line stack fit none of the 4 spots around their box (blocked by labels of nearby markers placed earlier). The empty space left of the portals is taken by the "Burial chamber" label at 6.5. Changed, with no map-specific values: 16 spots (4 sides, 4 corners, each side slid half a label both ways); icons on top of each other (centres within half an icon) share one stack from the start; bigger stacks place before single labels. Now every one of the base's markers is in one stack at zoom 6 to 6.75, its label 60 to 110 px from the knot's middle, still not right beside it. Rechecked: base coverage 7 to 10, stability 0 changes at 4 spots, clicks, touch, Tooltips off, counts (118 stacks, all agree).
 <!-- SECTION:NOTES:END -->
