@@ -1,0 +1,343 @@
+// patches: TASK-44. Marker labels on the WebGL map: fewer of them hidden near other markers (fork
+// only, see PATCHES.md).
+//
+// Upstream places each label in one spot, centred under its icon, and drops it when it would overlap
+// a label already placed. Here:
+//  - a label that doesn't fit under its icon tries right, left and above it before it is dropped
+//    (those spots also keep clear of other icons; under the icon stays as upstream has it);
+//  - a label with no room anywhere joins the nearest label (within 3 icon sizes) that can grow into
+//    a short stack holding it: two lines at most with the tooltip mode on, four with it off, the
+//    last "+N more" when there are more names ("Name ×2" for the same name twice), the first line
+//    the icon nearest the label; with no room for that, shorter, down to "Name +N";
+//  - with the tooltip mode on (patches/tooltip-mode.js), hovering a label lists everything it stands
+//    for, a stack's every name included: each label showing is handed over with its markers through
+//    tips.labelAreas, and a click or a tap on a label does what one on its icon would.
+// The always-labelled kinds (spawn, bosses, traders, mini-boss lairs) keep upstream's rule, and pins
+// are never stacked.
+// Which labels show, and where, is decided once the map comes to rest and kept until what is on screen
+// changes (each marker's label and spot to the pixel), and through a glide or a zoom labels may drop
+// out, never come in or move, as upstream does.
+//
+// layers/markercanvas.js (MarkerGL.draw) calls forkLabels from one marked line, in place of its own
+// label pass. The plain 2D canvas (no WebGL) keeps upstream's labels.
+
+import { tips } from './tooltips.js';
+
+// ?labels=upstream in the page's address shows upstream's labels, to compare
+const UPSTREAM = (() => { try { return new URLSearchParams(location.search).get('labels') === 'upstream'; } catch { return false; } })();
+const NOCACHE = (() => { try { return new URLSearchParams(location.search).get('labels') === 'nocache'; } catch { return false; } })();   // testing: decide every frame
+
+const LABEL_ZOOM = 5, LABEL_FADE_MS = 180, SETTLE_MS = 250;
+const KEEP = -2, ENTER = 6;            // as upstream: a shown label stays until it really overlaps; a new one needs clear space
+// a stack's lines: two with the tooltip mode on, where hovering the label lists the rest (TASK-44,
+// 2026-12-10); four with it off, where nothing lists them
+const LINE = 14, MAX_LINES = tips.on ? 2 : 4;
+const FONT = '600 11px';
+
+// a stacked label's picture: lines centred, white with a dark edge like upstream's labels
+const stackCache = new Map();
+function stackImage(lines, font, width) {
+  const ck = lines.join('\n');
+  let c = stackCache.get(ck);
+  if (c) return c;
+  const k = 3, w = width, h = lines.length * LINE + 2;
+  c = document.createElement('canvas');
+  c.width = w * k; c.height = h * k;
+  const g = c.getContext('2d');
+  g.scale(k, k);
+  g.font = `${FONT} ${font}`; g.textAlign = 'center'; g.textBaseline = 'top'; g.lineJoin = 'round';
+  lines.forEach((t, i) => {
+    g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(t, w / 2, 1 + i * LINE);
+    g.fillStyle = /^\+\d+ more$/.test(t) ? '#c8ced6' : '#fff'; g.fillText(t, w / 2, 1 + i * LINE);
+  });
+  c.w = w; c.h = h;
+  if (stackCache.size > 500) stackCache.clear();
+  stackCache.set(ck, c);
+  return c;
+}
+
+// the lines of a stacked label, in the members' order (nearest the label first), the same name
+// counted once, where it first comes
+function stackLines(members, max = MAX_LINES) {
+  const counts = new Map();
+  for (const q of members) { const t = String(q.it.label); counts.set(t, (counts.get(t) || 0) + 1); }   // (a label picture of its own as its text: patches/extra-markers.js)
+  const all = [...counts].map(([t, n]) => (n > 1 ? `${t} ×${n}` : t));
+  if (all.length <= max) return all;
+  if (max === 1) return [`${all[0]} +${all.length - 1}`];
+  return all.slice(0, max - 1).concat(`+${all.length - (max - 1)} more`);
+}
+
+// ctx: {layer, gl, p, v, sc, placed, grow, src, font, key, labelWidth, labelImage, budget}. Draws the
+// labels (budget(n): how many new label pictures this frame may make, as upstream's pass sets it);
+// true when it did (upstream's own label pass is then skipped).
+export function forkLabels(ctx) {
+  if (UPSTREAM) return false;
+  const { layer, gl, p, v, sc, placed, grow, src, font, key, labelWidth, labelImage, budget } = ctx;
+  const o = layer.owner, map = o._map;
+  const st = layer._forkLabels || (layer._forkLabels = { alpha: new Map(), units: new Map(), spot: new Map() });
+  const now = performance.now(), dt = st.last ? Math.min(100, now - st.last) : 1000;
+  st.last = now;
+  const settled = !(map._gliding || layer.zooming) && now - (layer.zoomEndAt || 0) > SETTLE_MS;
+  const byKey = new Map();
+  for (const q of placed) byKey.set(key(q.it), q);
+
+  // obstacles: labels placed this frame, and icons (for the spots beside and above an icon)
+  const CELL = 64, icons = new Map();
+  let labels = new Map();
+  const cells = (r, f) => {
+    for (let gx = Math.floor(r.x0 / CELL); gx <= Math.floor(r.x1 / CELL); gx++)
+      for (let gy = Math.floor(r.y0 / CELL); gy <= Math.floor(r.y1 / CELL); gy++) if (f(gx * 4096 + gy) === false) return false;
+    return true;
+  };
+  const add = (grid, r) => cells(r, (k) => { let l = grid.get(k); if (!l) grid.set(k, (l = [])); l.push(r); });
+  const hits = (grid, r, pad, skip) => !cells({ x0: r.x0 - pad - 8, x1: r.x1 + pad + 8, y0: r.y0 - pad - 8, y1: r.y1 + pad + 8 },
+    (k) => { const l = grid.get(k); return !l || !l.some((t) => !(skip && skip.has(t.q)) && r.x0 - pad < t.x1 && r.x1 + pad > t.x0 && r.y0 - pad < t.y1 && r.y1 + pad > t.y0); });
+  const half = grow / 2;
+  for (const q of placed) add(icons, { x0: q.x - half, x1: q.x + half, y0: q.y - half, y1: q.y + half, q });
+
+  // a unit's label rectangle at spot s (0 under, 1 right, 2 left, 3 above), from its members' icons now
+  const boxOf = (u) => {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, n = 0;
+    for (const k of u.keys) {
+      const q = byKey.get(k);
+      if (!q) continue;
+      n++;
+      const top = q.it.pin ? q.y - 18 : q.y - half, bottom = q.it.pin ? q.y + 1 : q.y + half;
+      x0 = Math.min(x0, q.x - half); x1 = Math.max(x1, q.x + half); y0 = Math.min(y0, top); y1 = Math.max(y1, bottom);
+    }
+    return n ? { x0, x1, y0, y1 } : null;
+  };
+  // where a label at spot s touches the box: its names are listed nearest this point first
+  const anchorOf = (b, s) => {
+    const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+    return s === 0 ? [cx, b.y1] : s === 1 ? [b.x1, cy] : s === 2 ? [b.x0, cy] : [cx, b.y0];
+  };
+  // A stack's lines for spot s, version vi (4, 2 or 1 lines): the member whose icon is nearest the
+  // label first, so the name read first is the icon beside it, then outwards (they were in the
+  // marker list's order, and a stack's first name could belong to an icon on its far side)
+  const variantAt = (u, s, vi) => {
+    const b = boxOf(u), max = u.variants[vi];
+    const ck = `${s}|${max}`;
+    if (u.cache && u.cache.has(ck)) return u.cache.get(ck);
+    const [ax, ay] = b ? anchorOf(b, s) : [0, 0];
+    const ms = [...u.members].sort((a, c) => ((a.x - ax) ** 2 + (a.y - ay) ** 2) - ((c.x - ax) ** 2 + (c.y - ay) ** 2));
+    const lines = stackLines(ms, max), out = { lines, w: Math.max(...lines.map((t) => labelWidth(t, font))), h: lines.length * LINE + 2 };
+    (u.cache || (u.cache = new Map())).set(ck, out);
+    return out;
+  };
+  const rectOf = (u, s) => {
+    const b = boxOf(u);
+    if (!b) return null;
+    const { x0, x1, y0, y1 } = b, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    if (s === 0) return { x0: cx - u.w / 2, x1: cx + u.w / 2, y0: y1, y1: y1 + u.h };
+    if (s === 1) return { x0: x1 + 2, x1: x1 + 2 + u.w, y0: cy - u.h / 2, y1: cy + u.h / 2 };
+    if (s === 2) return { x0: x0 - 2 - u.w, x1: x0 - 2, y0: cy - u.h / 2, y1: cy + u.h / 2 };
+    return { x0: cx - u.w / 2, x1: cx + u.w / 2, y0: y0 - u.h, y1: y0 };
+  };
+  const tryAt = (u, s, pad, vi = 0) => {
+    if (u.variants) Object.assign(u, variantAt(u, s, vi));
+    const r = rectOf(u, s);
+    if (!r || hits(labels, r, pad)) return null;
+    if ((s !== 0 || u.variants) && hits(icons, r, 0, u.members)) return null;   // beside or above, or a stack anywhere: not over another icon
+    return r;
+  };
+
+  // the units: a single marker, or markers sharing one stacked label; links: pairs of marker keys to
+  // put in one unit. Every marker starts on its own (it used to be stacked with any marker whose icon
+  // touched its own, so two beds side by side read "<bed> +1" even zoomed right in); only a label
+  // with no room anywhere joins its nearest neighbour's.
+  const makeUnits = (links = []) => {
+    const units = new Map(), cand = placed.filter((q) => q.it.label && !q.it.always && q.n === 1);
+    const parent = new Map();
+    const find = (q) => { while (parent.get(q) !== q) { parent.set(q, parent.get(parent.get(q))); q = parent.get(q); } return q; };
+    for (const q of cand) parent.set(q, q);
+    for (const [a, b] of links) { const qa = byKey.get(a), qb = byKey.get(b); if (parent.has(qa) && parent.has(qb)) parent.set(find(qa), find(qb)); }
+    const groups = new Map();
+    for (const q of cand) { const r = find(q); let g = groups.get(r); if (!g) groups.set(r, (g = [])); g.push(q); }
+    for (const g of groups.values()) { const u = unitOf(g); units.set(u.id, u); }
+    return units;
+  };
+  // the unit of a group of markers: one marker's own label, or a stack
+  const unitOf = (g) => {
+    const keys = g.map((q) => key(q.it));
+    if (g.length === 1) {
+      const q = g[0];
+      return { id: keys[0], keys, members: new Set(g), single: q.it, w: labelWidth(q.it.label, font), h: q.it.label.h || LINE };   // (h: a label picture taller than a line, patches/extra-markers.js)
+    }
+    // the whole list first; with no room for it, shorter ones down to "Name +N" (variants: the most
+    // lines of each version; which names, variantAt, depends on the spot)
+    const id = 'stack|' + [...keys].sort().join('\n'), variants = [];
+    for (const max of [...new Set([MAX_LINES, 2, 1])]) {
+      const n = stackLines(g, max).length;
+      if (variants.length && stackLines(g, variants[variants.length - 1]).length === n) continue;
+      variants.push(max);
+    }
+    return { id, keys, members: new Set(g), variants };
+  };
+
+  let want = new Map();   // unit id -> rect
+  // spawn and boss names always show and claim their space first (as upstream)
+  const fresh = () => {
+    labels = new Map(); want = new Map();
+    for (const q of placed) if (q.it.always && q.it.label && src.labels) {
+      const w = labelWidth(q.it.label, font), top = q.y + half;
+      const r = { x0: q.x - w / 2, x1: q.x + w / 2, y0: top, y1: top + (q.it.label.h || LINE) };
+      add(labels, r);
+      want.set(key(q.it), Object.assign(r, { always: q }));
+    }
+  };
+  fresh();
+  const shown = (id) => (st.alpha.get(id) || 0) > 0.5;
+  // every unit's label: the ones showing keep their spot while it fits, then the rest take the first
+  // spot that fits; returns the units that found none
+  const placeAll = (units, spots) => {
+    fresh();
+    const failed = [];
+    for (const u of units.values()) if (shown(u.id) && st.spot.has(u.id)) {
+      const [s, vi] = st.spot.get(u.id), r = tryAt(u, s, KEEP, vi);
+      if (r) { add(labels, r); want.set(u.id, r); spots.set(u.id, [s, vi]); }
+    }
+    for (const u of units.values()) if (!want.has(u.id)) {
+      let r = null;
+      for (let vi = 0; vi < (u.variants ? u.variants.length : 1) && !r; vi++)
+        for (let s = 0; s < 4 && !r; s++) if ((r = tryAt(u, s, ENTER, vi))) spots.set(u.id, [s, vi]);
+      if (r) { add(labels, r); want.set(u.id, r); } else failed.push(u);
+    }
+    return failed;
+  };
+  // a unit's nearest other unit, by icon distance, within MERGE icon sizes
+  const MERGE = 3;
+  const nearest = (u, units) => {
+    let best = null, bd = (grow * MERGE) ** 2;
+    for (const w of units.values()) {
+      if (w === u) continue;
+      for (const a of u.members) for (const b of w.members) {
+        const d = (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+        if (d < bd) { bd = d; best = [key(a.it), key(b.it)]; }
+      }
+    }
+    return best;
+  };
+  if (src.labels && v.zoom >= LABEL_ZOOM) {
+    // Decided once each time the map comes to rest, then held until it moves or the markers change:
+    // decided every frame, the fades fed back into the choice (a stack fading in changed which
+    // labels kept their place, which faded it out again), and a busy area flickered.
+    const view = `${v.zoom}|${Math.round(v.x * v.ppm)}|${Math.round(v.z * v.ppm)}|${placed.length}|${grow}|${src.labels}`;
+    // what is on screen: every marker's label and its spot to the pixel. Not the list itself: it is
+    // rebuilt with every creature update (every 2 s), and deciding again each time made a label in a
+    // tight spot come and go (a runestone between a bear and a troll pulsed)
+    let sig = 0;
+    for (const q of placed) {
+      const t = `${key(q.it)}|${String(q.it.label)}|${Math.round(q.x)}|${Math.round(q.y)}|${q.n}`;
+      for (let i = 0; i < t.length; i++) sig = (Math.imul(sig, 31) + t.charCodeAt(i)) | 0;
+    }
+    if (!NOCACHE && settled && st.decided && st.view === view && st.sig === sig) {
+      for (const [id, [sp]] of st.spot) {
+        const u = st.units.get(id);
+        if (!u || !st.placedIds.has(id)) continue;
+        if (u.variants) Object.assign(u, variantAt(u, sp, st.spot.get(id)[1]));
+        const r = rectOf(u, sp);
+        if (r) want.set(id, r);
+      }
+    } else if (settled) {
+      // A label with no room anywhere joins the nearest label (within MERGE icons) that can grow into a
+      // stack holding it, every other label staying where it is. (All placed again after each merge,
+      // the bigger stacks pushed more labels out, and those joined stacks too: zoomed right in, the
+      // base's beds still ended up as "<bed> +1".) Only what still has nowhere to go falls back
+      // to joining its nearest neighbour and placing everything again.
+      const links = [];
+      let units = makeUnits(), spots = new Map(), failed = placeAll(units, spots);
+      const unlink = (r) => cells(r, (k) => { const l = labels.get(k); if (l) { const i = l.indexOf(r); if (i >= 0) l.splice(i, 1); } });
+      const gap = (a, b) => { let d = Infinity; for (const p of a.members) for (const q of b.members) d = Math.min(d, (p.x - q.x) ** 2 + (p.y - q.y) ** 2); return d; };
+      const left = [];
+      for (const f of failed) {
+        const near = [...units.values()].filter((w) => w !== f && want.has(w.id) && !want.get(w.id).always)
+          .map((w) => [w, gap(f, w)]).filter(([, d]) => d <= (grow * MERGE) ** 2).sort((a, b) => a[1] - b[1]);
+        let done = false;
+        for (const [w] of near) {
+          const r0 = want.get(w.id);
+          unlink(r0);
+          const m = unitOf([...w.members, ...f.members]);
+          let r = null, sp = null;
+          for (let vi = 0; vi < m.variants.length && !r; vi++)
+            for (let s = 0; s < 4 && !r; s++) if ((r = tryAt(m, s, ENTER, vi))) sp = [s, vi];
+          if (!r) { add(labels, r0); continue; }
+          add(labels, r);
+          want.delete(w.id); units.delete(w.id); units.delete(f.id); spots.delete(w.id);
+          want.set(m.id, r); units.set(m.id, m); spots.set(m.id, sp);
+          links.push([key([...f.members][0].it), key([...w.members][0].it)]);
+          done = true;
+          break;
+        }
+        if (!done) left.push(f);
+      }
+      failed = left;
+      for (let round = 0; round < 6 && failed.length; round++) {   // (each round, every label with no room joins one)
+        let more = false;
+        for (const u of failed) { const l = nearest(u, units); if (l) { links.push(l); more = true; } }
+        if (!more) break;
+        units = makeUnits(links); spots = new Map(); failed = placeAll(units, spots);
+      }
+      st.units = units;
+      for (const [id, sp] of spots) st.spot.set(id, sp);
+      for (const id of st.spot.keys()) if (!st.units.has(id)) st.spot.delete(id);
+      st.placedIds = new Set(spots.keys());
+      st.decided = true; st.view = view; st.sig = sig;
+    } else {
+      st.decided = false;
+      // moving: the ones showing stay where they are while they fit; nothing new comes in
+      for (const u of st.units.values()) if (shown(u.id) && st.spot.has(u.id)) {
+        const [s, vi] = st.spot.get(u.id), r = tryAt(u, s, KEEP, vi);
+        if (r) { add(labels, r); want.set(u.id, r); }
+      }
+      if (!(map._gliding || layer.zooming) && !st.timer) st.timer = setTimeout(() => { st.timer = null; layer.changed(); }, SETTLE_MS);
+    }
+  }
+
+  // fade each toward shown or hidden, and draw
+  budget(map._gliding || layer.zooming ? 6 : 24);   // as upstream: few new label pictures a frame while the map moves
+  const areas = [];
+  let animating = false;
+  const step = dt / LABEL_FADE_MS;
+  const ids = new Set([...want.keys(), ...st.alpha.keys()]);
+  for (const id of ids) {
+    const cur = st.alpha.get(id) || 0, target = want.has(id) ? 1 : 0;
+    const a = target > cur ? Math.min(1, cur + step) : target < cur ? Math.max(0, cur - step) : cur;
+    if (a !== target) animating = true;
+    if (a > 0) st.alpha.set(id, a); else { st.alpha.delete(id); continue; }
+    let r = want.get(id), im = null;
+    const u = st.units.get(id);
+    if (u && u.variants && st.spot.has(id)) Object.assign(u, variantAt(u, st.spot.get(id)[0], st.spot.get(id)[1]));   // the version it was placed in
+    if (!r) { if (!u || !st.spot.has(id)) { st.alpha.delete(id); continue; } r = rectOf(u, st.spot.get(id)[0]); if (!r) continue; }
+    if (r.always) im = labelImage(r.always.it.label, font, r.always.it.labelColor);
+    else if (u && u.single) im = labelImage(u.single.label, font, u.single.labelColor);
+    else if (u) im = stackImage(u.lines, font, Math.ceil(u.w));
+    if (!im) { st.alpha.set(id, Math.min(a, step)); animating = true; continue; }   // its picture comes next frame
+    gl.uniform1f(p.u.u_alpha, a);
+    const lx = (r.x0 + r.x1) / 2 - im.w / 2;
+    layer.image(gl, p, v, im, lx, r.y0, im.w, im.h);
+    // for the tooltip: what the label stands for, where it is drawn (in world metres: the canvas
+    // is bigger than the map and moves in a glide, the tooltip asks in the map's container pixels)
+    if (a > 0.5) areas.push({ x0: v.x + lx / v.ppm, x1: v.x + (lx + im.w) / v.ppm, z0: v.z - r.y0 / v.ppm, z1: v.z - (r.y0 + im.h) / v.ppm,
+      items: r.always ? [r.always.it] : u.single ? [u.single] : [...u.members].map((q) => q.it) });
+  }
+  st.areas = areas;
+  if (!tips.labelAreas) tips.labelAreas = () => ((layer._forkLabels && layer._forkLabels.areas) || []).map((a) => {
+    const p0 = map.latLngToContainerPoint(L.latLng(a.z0, a.x0)), p1 = map.latLngToContainerPoint(L.latLng(a.z1, a.x1));
+    return { x0: p0.x, y0: p0.y, x1: p1.x, y1: p1.y, items: a.items };
+  });
+
+  // the hovered marker's own label, under its icon, when it isn't showing already
+  budget(Infinity);
+  const hovered = o.hover && placed.find((q) => q.it === o.hover);
+  if (hovered && hovered.it.label) {
+    const k = key(hovered.it);
+    const showing = [...want.keys()].some((id) => id === k || (st.units.get(id) && st.units.get(id).keys.includes(k) && st.units.get(id).lines));
+    if (!showing) {
+      const im = labelImage(hovered.it.label, font, hovered.it.labelColor), top = hovered.it.pin ? hovered.y + 1 : hovered.y + half;
+      if (im) { gl.uniform1f(p.u.u_alpha, 1); layer.image(gl, p, v, im, hovered.x - im.w / 2, top, im.w, im.h); }
+    }
+  }
+  if (animating) sc.redraw();
+  return true;
+}

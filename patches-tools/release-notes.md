@@ -22,3 +22,4 @@ lines first, as above); a release on a new upstream version fails without it. On
 - TASK-49.4: Tooltip mode: Ctrl + click on the map opens a place window with the biome, the weather and what an alt biome changes (the enemies it adds and keeps out, and more)
 - TASK-52: Alt biome stripes are drawn after a page reload
 - TASK-49.5: Tooltip mode: a click on a base shows what it is built of (stations and upgrades, furniture, building), and a click on overlapping icons asks which one
+- TASK-44: Marker labels near other markers: other spots, short stacks, hover for the rest

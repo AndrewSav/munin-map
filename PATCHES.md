@@ -402,6 +402,31 @@ files get marked one-line hooks.
 
 Task: [TASK-49.2](backlog/tasks/task-49.2%20-%20Tooltip-mode-vegetation-and-predicted-ore-tooltips-with-tree-kinds-split-by-wood.md)
 
+## Marker labels near other markers: other spots, short stacks, hover for the rest
+
+For everyone: fewer marker names go missing where markers stand close together, as in a base with
+its portals and beds.
+
+- **Other spots**: a label with no room under its icon tries right of it, left of it and above it
+  before it is left out. Where there is room, labels sit under their icons as upstream has them.
+- **Short stacks**: a label with no room anywhere joins the nearest label as a stack, one name a
+  line, the first the icon nearest the label, the last "+N more" when there are more ("Lox ×2"
+  for the same name twice). Two lines with the tooltip mode on, four with it off; with no room for
+  that, shorter, down to "Name +N".
+- **Hover a label** (tooltip mode on): the tooltip lists everything the label stands for, a stack's
+  every name included, as hovering its icons would. A click or a tap on a label does what one on
+  its icon would; on a stack it asks which (see the tooltip mode).
+- Which labels show is decided once the map comes to rest and kept until what is on screen changes,
+  so labels don't flicker; in a glide or a zoom they may drop out, never come in or move.
+- The always-labelled kinds (spawn, boss altars, traders, mini-boss lairs) and pins are unchanged.
+
+How it differs from upstream: upstream tries one spot under the icon and drops a label that would
+overlap another. No new settings. The plain 2D canvas (no WebGL) keeps upstream's labels, and
+`?labels=upstream` in the page address shows them for comparing. The labels are in
+`web/js/patches/labels.js`, from one marked line in `web/js/layers/markercanvas.js` (MarkerGL.draw).
+
+Task: [TASK-44](backlog/tasks/task-44%20-%20Labels-are-hidden-near-other-markers.md)
+
 ## Alt biome stripes are drawn after a page reload
 
 With Alt biomes switched on, upstream's page draws no stripes after a reload until the switch is
