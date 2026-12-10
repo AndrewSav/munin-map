@@ -147,6 +147,7 @@ addMarkerSource(() => {
     out.push({
       x: c.x, z: c.z, icon: iconPic(c) || 'boss', color: colour(c), label: labelPic(c),
       always: !!c.boss,                 // as boss altars: named at every zoom
+      moves: true,                      // never part of a label stack (patches/labels.js, TASK-44)
       _key: 'creature|' + c.id,         // the same label while it moves and its health changes
       open: () => openPopup(c.id),
       tip: () => popupHtml(c), tipName: title(c), tipKind: c.boss ? 'Boss' : 'Big enemy',   // tooltip mode (TASK-49.1)
