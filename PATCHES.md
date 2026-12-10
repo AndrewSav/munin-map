@@ -355,6 +355,17 @@ browser. Flipping it reloads the page, which comes back at the same view.
     the Alt biomes switch says "Ctrl + click the map for more info". The alt biome details are a
     new feed, `data/altbiomes.json`, read from the game's data at start-up
     (`src/Patches/AltBiomes.cs`).
+  - **A base window instead of the building piece tooltip**: a click on a player base's marker
+    shows what the base is built of, in the names players see in the game: its crafting stations
+    with their upgrades, what it makes (smelters, kilns, windmills), its furniture and the rest,
+    each with a count, and its building pieces folded away. When bases are editable, upstream's
+    rename, hide and claim are under it. From a new feed, `data/base.json`, worked out on the
+    server from the sweep's pieces (`src/Patches/BaseSummary.cs`, one marked line in
+    `src/World/Structures.cs`).
+  - **A click on overlapping icons asks which one**: with more than one thing to do under the
+    pointer (a base's marker on its portal, a group of portals zoomed out), a small window lists
+    them instead of the map acting on the nearest. A portal is never followed unless the pointer
+    is on its icon.
   - **No building piece tooltip** (the piece's internal name, material and height).
   - **Touch screens:** a tap shows the tooltip of what was tapped, until the next tap or a zoom,
     or opens the window where there is one; a second tap on a portal goes to its other end. A long
@@ -368,7 +379,7 @@ How it differs from upstream:
 - No new server settings. The mode is in `web/js/patches/tooltip-mode.js`, fetched only when the
   switch is on; upstream files get marked one-line hooks.
 
-Tasks: [TASK-49](backlog/tasks/task-49%20-%20Redesign-the-maps-tooltips-and-popups-hover-and-click.md), [TASK-49.1](backlog/tasks/task-49.1%20-%20Tooltip-mode-the-opt-in-switch-marker-tooltips-and-no-building-tooltip.md), [TASK-49.2](backlog/tasks/task-49.2%20-%20Tooltip-mode-vegetation-and-predicted-ore-tooltips-with-tree-kinds-split-by-wood.md), [TASK-49.3](backlog/tasks/task-49.3%20-%20Tooltip-mode-the-squares-activity-as-a-Ctrl-tooltip.md), [TASK-49.4](backlog/tasks/task-49.4%20-%20Tooltip-mode-the-place-window-Ctrl-click-on-empty-ground-biome-alt-biome-weather.md)
+Tasks: [TASK-49](backlog/tasks/task-49%20-%20Redesign-the-maps-tooltips-and-popups-hover-and-click.md), [TASK-49.1](backlog/tasks/task-49.1%20-%20Tooltip-mode-the-opt-in-switch-marker-tooltips-and-no-building-tooltip.md), [TASK-49.2](backlog/tasks/task-49.2%20-%20Tooltip-mode-vegetation-and-predicted-ore-tooltips-with-tree-kinds-split-by-wood.md), [TASK-49.3](backlog/tasks/task-49.3%20-%20Tooltip-mode-the-squares-activity-as-a-Ctrl-tooltip.md), [TASK-49.4](backlog/tasks/task-49.4%20-%20Tooltip-mode-the-place-window-Ctrl-click-on-empty-ground-biome-alt-biome-weather.md), [TASK-49.5](backlog/tasks/task-49.5%20-%20Tooltip-mode-the-base-window-with-a-summary-of-the-bases-pieces.md)
 
 ## Tree kinds that each give one wood, under the game's names
 
