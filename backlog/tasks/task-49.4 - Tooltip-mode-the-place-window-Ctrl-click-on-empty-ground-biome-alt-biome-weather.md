@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-06T09:51:58Z'
-updated_date: '2026-12-10T03:38:23Z'
+updated_date: '2026-12-10T07:02:35Z'
 labels:
   - web
   - plugin
@@ -120,6 +120,8 @@ Follow-up 2026-12-10 (user: plain biomes should show things too; "Rock meadows" 
 - Scattered things are named by the game where it has a name (hover text, the item a pickable gives, a build piece's name), else by the map's vegetation kind (Boulder, Shrub, Stump), else the tidied prefab name; one that hatches a creature says so ("Large Bone (hides a Greydwarf)": that is what Greydwarf_Surprise is, the game shows it as a large bone). Rows renamed "More of" / "None of"; a thing an alt biome both removes and adds again is not listed as gone. Places by a small table of names (Ruined stone tower, Draugr village, Fuling village, Tar pit...).
 - Still tidied prefab names, the game has no text for them: Greydwarf root, Stone wall ruin, Ghost skull, Fire flies, Statue evil, Lox ribs, Wooden path, Yggdrasil root.
 Checked: Black Forest and Meadows list their spawners with notes; the alt biomes as before, with the new names.
+
+Changed 2026-12-10 (user): a scattered thing with no game name and no map kind is left out of the window (Greydwarf root, Stone wall ruin, Ghost skull, Fire flies and the like: a tidied internal name is nothing a player can match to what they see), and so is a place not in the names table. The "(hides a Greydwarf)" note is removed, with the server code that worked it out. Root Black Forest now reads "More of: Large Bone", the name the game gives that object.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
