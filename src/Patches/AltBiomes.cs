@@ -126,14 +126,14 @@ namespace MuninMap.Patches
         // What a thing the game scatters is, for a reader: {n: the game's name for it where it has one
         // (what its hover text says, the item a pickable gives, a build piece's name), k: the map's
         // vegetation kind otherwise (Vegetation.ClassifyName: the page has names for those), p: the
-        // prefab, hatch: the creature that comes out of it when a player is near}. Same-named once.
+        // prefab}. Same-named once. The page leaves out one with neither a name nor a kind.
         private static void Things(JsonWriter j, string key, List<GameObject> list, List<string> unknown)
         {
             var seen = new HashSet<string>();
             j.Key(key).BeginArray();
             foreach (var go in list)
             {
-                string name = null, hatch = null; int kind = 0;
+                string name = null; int kind = 0;
                 try
                 {
                     var hover = go.GetComponent<HoverText>();
@@ -151,20 +151,13 @@ namespace MuninMap.Patches
                     }
                     if (name != null && name.StartsWith("$", StringComparison.Ordinal)) name = null;   // a text the server has no words for
                     if (string.IsNullOrEmpty(name)) kind = (int)Tiles.Vegetation.ClassifyName(go.name.ToLowerInvariant()).kind;
-                    var egg = go.GetComponentInChildren<EggHatch>(true);
-                    var ch = egg != null && egg.m_spawnPrefab != null ? egg.m_spawnPrefab.GetComponent<Character>() : null;
-                    // (what comes out is often a spawner that puts the creature there)
-                    var cs = ch == null && egg != null && egg.m_spawnPrefab != null ? egg.m_spawnPrefab.GetComponentInChildren<CreatureSpawner>(true) : null;
-                    if (cs != null && cs.m_creaturePrefab != null) ch = cs.m_creaturePrefab.GetComponent<Character>();
-                    if (ch != null) hatch = Live.WorldEvents.Localize(ch.m_name, ch.gameObject.name);
                 }
                 catch { }
-                string id = (string.IsNullOrEmpty(name) ? (kind > 0 ? "k" + kind : go.name) : name) + "|" + hatch;
+                string id = string.IsNullOrEmpty(name) ? (kind > 0 ? "k" + kind : go.name) : name;
                 if (!seen.Add(id)) continue;
                 j.BeginObject().Prop("p", go.name);
                 if (!string.IsNullOrEmpty(name)) j.Prop("n", name);
                 if (kind > 0) j.Prop("k", kind);
-                if (hatch != null) j.Prop("hatch", hatch);
                 j.End();
             }
             if (unknown != null) foreach (var n in unknown) if (seen.Add(n)) j.BeginObject().Prop("p", n).End();
