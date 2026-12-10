@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-18T08:27:00Z'
-updated_date: '2026-12-10T09:00:34Z'
+updated_date: '2026-12-10T20:49:16Z'
 labels:
   - web
 dependencies: []
@@ -107,4 +107,6 @@ Not checked: criterion 1 to the user's eye; a tap on a label with nothing to act
 Touch emulation, tap on a label with nothing to act on (criterion 6): its tooltip at 5 labels of 3 to 10 markers (zoom 6 to 7), no window. (One miss in the first run was the test tapping a label under the side panel.)
 
 Left for the user: criterion 1 by eye (where markers have room, labels as before), and a look on a phone.
+
+User (2026-12-11, screenshot at zoom 5): a stack read "<name> +23" while its tooltip listed 20 rows and "+11 more", and the tooltip stood far from the label. Two causes: the stack's "+N" counted names left out and the tooltip's "+N more" counts markers; and the tooltip was placed at the stack's first marker, which can be far from the label. Changed: a stack's "+N" counts markers (the names shown with their ×n and N add up to the markers the label stands for), and a label's tooltip sits at the pointer (follow), also when tapped. Checked at 4 views (zoom 5 to 7, every set on): 108 of 109 stacks agree, label total = tooltip total = markers, tooltip beside the pointer. The one other was a label under a page button at the top right (the test pointed at the button).
 <!-- SECTION:NOTES:END -->
