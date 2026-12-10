@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-06T09:51:58Z'
-updated_date: '2026-12-10T07:39:44Z'
+updated_date: '2026-12-10T07:53:00Z'
 labels:
   - web
   - plugin
@@ -129,6 +129,8 @@ Watched in a running game 2026-12-10 (a character in Peaceful Meadows, Eikthyr, 
 - This matches the reading of the code: the misspelt block names (Greydwarf_Shaman, Greydwarf_Elite, Neck) block nothing; Greyling and Skeleton are blocked.
 - The lone Greydwarfs come from the spawner "greydwarf After boss": group 2 to 3 but m_maxSpawned 1, and the game cuts a group to m_maxSpawned less those nearby (SpawnSystem.UpdateSpawnList), so it always places one. The window showed "2–3 at a time" for it: fixed, the group size shown is capped by m_maxSpawned (15 spawners across the biomes).
 - The lists cover the biome's roaming spawners only; creatures of a location (a Draugr village) are not in them, so "Never here" overstates it. Renaming the headings ("Roams here", "No longer roams here") was offered to the user and is undecided.
+
+Added 2026-12-10 (user): the window shows the weather now and up to three next changes with the minutes until each ("in 5 min: Clear"), or "no change for N min" when the forecast has none; from upstream's forecast (6 periods of about 11 min, so about an hour ahead), for the plain biome. Times count game seconds, as the Server tab's forecast does: sleeping skips ahead.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
