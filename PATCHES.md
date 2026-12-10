@@ -407,21 +407,27 @@ Task: [TASK-49.2](backlog/tasks/task-49.2%20-%20Tooltip-mode-vegetation-and-pred
 For everyone: fewer marker names go missing where markers stand close together, as in a base with
 its portals and beds.
 
-- **Other spots**: a label with no room under its icon tries right of it, left of it and above it
-  before it is left out. Where there is room, labels sit under their icons as upstream has them.
-- **Short stacks**: a label with no room anywhere joins the nearest label as a stack, one name a
-  line, the first the icon nearest the label, the last "+N more" when there are more ("Lox ×2"
-  for the same name twice). Two lines with the tooltip mode on, four with it off; with no room for
-  that, shorter, down to "Name +N".
+- **One rule for every label**: it never overlaps another label, and it covers icons only when no
+  spot avoids them (right under its own icon it may cover icons, as upstream's labels do).
+- **Other spots**: a label with no room under its icon tries under it shifted along, then right,
+  left and above it, then the corners. Where there is room, labels sit under their icons as
+  upstream has them.
+- **Stacks**: icons on top of each other, and markers of the same name side by side ("Lox ×3"),
+  share one label; so do labels that find no room anywhere, with the nearest label. One name a
+  line, the first the icon nearest the label, the last "+N" when there are more (N counts
+  markers). Two lines with the tooltip mode on, four with it off; with no room for that, one line,
+  "Name +N". A stack's icons stay close together, and bigger stacks get their spot first. Pins and
+  creatures always keep their own labels.
 - **Hover a label** (tooltip mode on): the tooltip lists everything the label stands for, a stack's
   every name included, as hovering its icons would. A click or a tap on a label does what one on
   its icon would; on a stack it asks which (see the tooltip mode).
-- Which labels show is decided once the map comes to rest and kept until what is on screen changes,
-  so labels don't flicker; in a glide or a zoom they may drop out, never come in or move.
+- Labels are laid out afresh each time the map comes to rest, from what is on screen, and kept
+  until it changes, so labels don't flicker; in a glide or a zoom they may drop out, never come in
+  or move.
 - **No count badges from zoom 5**: upstream draws same-kind markers that overlap as one icon with
   a count, and no label, below zoom 6. Here that stops at zoom 5, where labels start, so from zoom
   5 every marker is drawn and labelled the same way.
-- The always-labelled kinds (spawn, boss altars, traders, mini-boss lairs) and pins are unchanged.
+- The always-labelled kinds (spawn, boss altars, traders, mini-boss lairs) are unchanged.
 
 How it differs from upstream: upstream tries one spot under the icon and drops a label that would
 overlap another. No new settings. The plain 2D canvas (no WebGL) keeps upstream's labels, and
