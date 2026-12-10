@@ -15,7 +15,7 @@ const iconCache = new Map();   // "name|color" -> canvas with the icon and its d
 const LABEL_FADE_MS = 180;
 const SETTLE_MS = 250;
 const LABEL_ZOOM = 5;          // below this only the always-on labels (spawn, bosses, traders, mini bosses)
-const GROUP_ZOOM = 6;          // below this, same-kind markers that overlap on screen draw as one with a count
+const GROUP_ZOOM = 5;          // below this, same-kind markers that overlap on screen draw as one with a count   // patches: TASK-44 (was 6: from zoom 5, where labels start, every marker is drawn and labelled)
 const GROUP_PX = 22;           // how close (screen px) two markers must be to group         // a label knocked out during a zoom may come back once the map has been still this long
 const ICON_RES = 72;           // each icon is rendered once this big and drawn scaled to any size:
                                // whole-pixel sizes stepped visibly as icons grew during a zoom

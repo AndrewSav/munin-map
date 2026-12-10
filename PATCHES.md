@@ -418,12 +418,16 @@ its portals and beds.
   its icon would; on a stack it asks which (see the tooltip mode).
 - Which labels show is decided once the map comes to rest and kept until what is on screen changes,
   so labels don't flicker; in a glide or a zoom they may drop out, never come in or move.
+- **No count badges from zoom 5**: upstream draws same-kind markers that overlap as one icon with
+  a count, and no label, below zoom 6. Here that stops at zoom 5, where labels start, so from zoom
+  5 every marker is drawn and labelled the same way.
 - The always-labelled kinds (spawn, boss altars, traders, mini-boss lairs) and pins are unchanged.
 
 How it differs from upstream: upstream tries one spot under the icon and drops a label that would
 overlap another. No new settings. The plain 2D canvas (no WebGL) keeps upstream's labels, and
 `?labels=upstream` in the page address shows them for comparing. The labels are in
-`web/js/patches/labels.js`, from one marked line in `web/js/layers/markercanvas.js` (MarkerGL.draw).
+`web/js/patches/labels.js`, from one marked line in `web/js/layers/markercanvas.js` (MarkerGL.draw),
+where `GROUP_ZOOM` also changes from 6 to 5.
 
 Task: [TASK-44](backlog/tasks/task-44%20-%20Labels-are-hidden-near-other-markers.md)
 
