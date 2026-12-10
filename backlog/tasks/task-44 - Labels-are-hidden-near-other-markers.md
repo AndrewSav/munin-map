@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-18T08:27:00Z'
-updated_date: '2026-12-10T08:44:22Z'
+updated_date: '2026-12-10T09:00:34Z'
 labels:
   - web
 dependencies: []
@@ -34,12 +34,12 @@ The local server (patches-tools/local-test/) with the copied world is where to b
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Where markers have room, the labels look as before
-- [ ] #2 Moving and zooming the map does not make labels flicker or jump (labels are still chosen while the map is still)
-- [ ] #3 PATCHES.md has an entry for this change: what changes for viewers, and how it differs from upstream
-- [ ] #4 With the tooltip mode on (TASK-49.1), hovering a label that stands for several markers lists them: the label code fills the tips.labelAreas hook in patches/tooltip-mode.js
-- [ ] #5 In a base with beds and portals, at every zoom from 7, every bed and portal name is either on the map or in the tooltip of the label that stands for it
-- [ ] #6 A tap on a label on a touch screen shows the same tooltip as hovering it
-- [ ] #7 Labels follow the map during a glide
+- [x] #2 Moving and zooming the map does not make labels flicker or jump (labels are still chosen while the map is still)
+- [x] #3 PATCHES.md has an entry for this change: what changes for viewers, and how it differs from upstream
+- [x] #4 With the tooltip mode on (TASK-49.1), hovering a label that stands for several markers lists them: the label code fills the tips.labelAreas hook in patches/tooltip-mode.js
+- [x] #5 In a base with beds and portals, at every zoom from 7, every bed and portal name is either on the map or in the tooltip of the label that stands for it
+- [x] #6 A tap on a label on a touch screen shows the same tooltip as hovering it
+- [x] #7 Labels follow the map during a glide
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -87,4 +87,24 @@ Decided (user, 2026-12-10), with the tooltip mode built: the labels need not sho
 How big "+N" gets (measured 2026-12-10, every marker set on): the markers within one icon of a spot fall quickly as the map zooms in, and icons touching at the closest zoom are few (beds side by side). So at zoom 10 the missing names come from labels finding no room (a label of ~80 px covers 10 m there), not from icons on top of each other. The game sets no hard limit (beds on floors above each other, map table pins on one spot), but 20 rows covered every spot measured from zoom 6 inwards.
 
 The tooltip's cap was raised from 5 to 20 rows (tooltip-mode.js ROWS, TASK-49.1 code), and a tooltip too tall for over or under its thing is kept on screen. Checked at the busiest spots (zoom 5, 6, 7): 7 to 9 rows each after grouping, no "+N more", inside the window near its bottom edge.
+
+Built 2026-12-10 to the reworked plan: web/js/patches/labels.js (the prototype from task-44-label-prototype, 0fe4fc5, brought onto patches), one marked line and an import in layers/markercanvas.js (MarkerGL.draw); tooltip-mode.js: a click with no icon near uses the labels' markers (thingsAt).
+- Stacks: two lines with the tooltip mode on, four with it off (a side agent's point, 2026-12-10: with Tooltips off, which is the default, nothing lists a stack's hidden names, so off keeps the prototype's four).
+- Label boxes go to tips.labelAreas in world metres and are turned into container pixels when asked: the marker canvas is bigger than the map and moves in a glide.
+- New label pictures per frame follow upstream's budget (6 moving, 24 still) through a setter passed in the hook.
+
+Checked in headless Chrome with GPU:
+- A base with beds and portals, beds on: every bed and portal within 120 m is in a label showing at zoom 7, 8, 9 and 10 (criterion 5). Before the box fix, zoom 10 failed: the boxes were in canvas pixels.
+- Hovering the biggest stack at zoom 8 lists all five of its markers, with "Click to choose".
+- Still map, every set on, label set sampled every 250 ms for 12 s: 0 changes at the old flicker spot (zoom 6.5), at the old pulse spot (zoom 6 and 7), and in the base at zoom 8.
+- Glide: screenshots mid-pan and at rest at zoom 9: labels on their icons in both.
+- Click on a stack's label (no icon within 15 px): the "Which one?" chooser. Touch emulation, tap on a two-portal label: the chooser.
+- Tooltips off: stacks of up to four lines, no hook.
+- Against ?labels=upstream at 5 views (zoom 6 to 8, quiet and busy): most labels upstream shows are single labels in the same place; 2 to 5 a view become part of a stack (a neighbour with no room joined them), 1 to 4 a view sit beside or above their icon (labels upstream dropped). Not proven pixel for pixel: the screenshot comparison caught the map before its tiles loaded.
+
+Not checked: criterion 1 to the user's eye; a tap on a label with nothing to act on (should show its tooltip); a real phone.
+
+Touch emulation, tap on a label with nothing to act on (criterion 6): its tooltip at 5 labels of 3 to 10 markers (zoom 6 to 7), no window. (One miss in the first run was the test tapping a label under the side panel.)
+
+Left for the user: criterion 1 by eye (where markers have room, labels as before), and a look on a phone.
 <!-- SECTION:NOTES:END -->

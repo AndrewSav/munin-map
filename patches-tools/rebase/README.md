@@ -22,6 +22,10 @@ rebase taught. Add an entry after every rebase that taught something new.
      square must show its activity (it calls the activity layer's `trailAt`, `trailHtml`,
      `heatHtml`, `hotHtml`, `buildHtml` and `nearestBase`, and rewrites two row texts of the
      Activity card by their exact wording).
+   - Marker labels (`web/js/patches/labels.js`): replaces upstream's label pass in `MarkerGL.draw`
+     and reads its locals by name (`placed` with `it, x, y, n`, `grow`, `v`, `key`, `labelWidth`,
+     `labelImage`, `labelBudget`, `layer.image`, `zoomEndAt`, `owner.hover`). If upstream changes
+     its label rules (zoom 5, fades, always-labelled kinds), carry them over.
    - Base window (`src/Patches/BaseSummary.cs`): it repeats upstream's base clustering
      (`Structures.Bases`: 64 m cells, neighbours joined, the base settings) to find a base's pieces.
      If upstream changes how bases are found, change it to match, or the window says "Not known".
