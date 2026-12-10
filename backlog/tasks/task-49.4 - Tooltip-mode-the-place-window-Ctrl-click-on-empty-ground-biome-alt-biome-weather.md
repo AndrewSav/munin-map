@@ -7,7 +7,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-06T09:51:58Z'
-updated_date: '2026-12-10T07:02:35Z'
+updated_date: '2026-12-10T07:10:17Z'
 labels:
   - web
   - plugin
@@ -122,6 +122,8 @@ Follow-up 2026-12-10 (user: plain biomes should show things too; "Rock meadows" 
 Checked: Black Forest and Meadows list their spawners with notes; the alt biomes as before, with the new names.
 
 Changed 2026-12-10 (user): a scattered thing with no game name and no map kind is left out of the window (Greydwarf root, Stone wall ruin, Ghost skull, Fire flies and the like: a tidied internal name is nothing a player can match to what they see), and so is a place not in the names table. The "(hides a Greydwarf)" note is removed, with the server code that worked it out. Root Black Forest now reads "More of: Large Bone", the name the game gives that object.
+
+Changed 2026-12-10 (user: the "doesn't spawn here" list and the plain biome's list contradicted each other). Cause: an alt biome blocks spawners by exact name (SpawnSystem.UpdateSpawnList: m_blockSpawnNames.Contains(spawner.m_name)), its list is written for any biome, and several names in it match no spawner (Peaceful Meadows lists "Greydwarf_Shaman" and "Greydwarf_Elite"; the Meadows spawners are named "Greydwarf Shaman" and "Greydwarf Elite", so by the game's code they are not blocked; "Neck" matches neither "Neck lakes" nor "Neck IN RAIN"). Not tested in a running game. The window now shows the outcome: "Never here" lists only creatures whose every spawner in this biome is blocked and that nothing adds back (Peaceful Meadows: Skeleton, Draugr, Greyling), and "The rest of what spawns in <biome>" is the plain list less the blocked spawners, so no creature is in both.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
