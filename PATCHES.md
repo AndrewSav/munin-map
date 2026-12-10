@@ -342,7 +342,8 @@ browser. Flipping it reloads the page, which comes back at the same view.
     shows it. Who spent how long is asked of the server only once the pointer rests on a square,
     and kept for a minute.
   - **A place window on Ctrl + click** on ground with no icon (Cmd + click on a Mac, a tap on a
-    touch screen): the biome, the weather there now (upstream's forecast for the biome) and the
+    touch screen): the biome, the weather there now and its next changes with how many minutes
+    until each (upstream's forecast for the biome, about an hour ahead), the
     coordinates, and what spawns there: every creature the game's spawners name for the biome,
     with its icon, group size, stars, time of day and what it waits for (a boss beaten, a
     weather, an event). For one of the game's alt biomes it first says what makes it differ from
