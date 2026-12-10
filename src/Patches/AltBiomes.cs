@@ -55,8 +55,30 @@ namespace MuninMap.Patches
             }
             catch { }
 
-            var j = new JsonWriter(32768);
-            j.BeginObject().Prop("ready", true).Key("alts").BeginArray();
+            var vegByName = new Dictionary<string, GameObject>();
+            try
+            {
+                foreach (var v in ZoneSystem.instance.m_vegetation)
+                    if (v != null && v.m_prefab != null && !string.IsNullOrEmpty(v.m_name) && !vegByName.ContainsKey(v.m_name)) vegByName[v.m_name] = v.m_prefab;
+            }
+            catch { }
+
+            var j = new JsonWriter(65536);
+            j.BeginObject().Prop("ready", true);
+            // what spawns in each plain biome: the game's own spawners, under each biome they name
+            j.Key("biomes").BeginObject();
+            foreach (Heightmap.Biome b in Enum.GetValues(typeof(Heightmap.Biome)))
+            {
+                if (b == Heightmap.Biome.None || b == Heightmap.Biome.All) continue;
+                string bn = Tiles.Palette.BiomeName((int)b);
+                if (string.IsNullOrEmpty(bn) || bn == "Unknown") continue;
+                j.Key(bn).BeginArray();
+                foreach (var s in byName.Values)
+                    if (s.m_enabled && s.m_prefab != null && (s.m_biome & b) != 0) Spawner(j, s);
+                j.End();
+            }
+            j.End();
+            j.Key("alts").BeginArray();
             foreach (var a in AltBiomeList.m_altBiomes)
             {
                 if (a == null || !a.m_enabled || string.IsNullOrEmpty(a.m_name)) continue;
@@ -72,14 +94,24 @@ namespace MuninMap.Patches
                     GameObject go = byName.TryGetValue(n, out var s) ? s.m_prefab : null;
                     if (go == null) try { go = ZNetScene.instance.GetPrefab(n); } catch { }
                     var c = go != null ? go.GetComponent<Character>() : null;
-                    j.BeginObject().Prop("name", c != null ? Live.WorldEvents.Localize(c.m_name, go.name) : n);
+                    j.BeginObject().Prop("id", n).Prop("name", c != null ? Live.WorldEvents.Localize(c.m_name, go.name) : n);
                     string icon = go != null ? Trophy(go) : null;
                     if (icon != null) j.Prop("icon", icon);
                     j.End();
                 }
                 j.End();
-                Names(j, "addVeg", a.m_addVegetation, v => v != null && v.m_enable && v.m_prefab != null ? v.m_prefab.name : null);
-                Names(j, "blockVeg", a.m_blockVegetationNames, n => n);
+                var addVeg = new List<GameObject>();
+                foreach (var v in a.m_addVegetation) if (v != null && v.m_enable && v.m_prefab != null) addVeg.Add(v.m_prefab);
+                Things(j, "addVeg", addVeg, null);
+                // (a blocked one is named by its entry in the game's vegetation list)
+                var blockVeg = new List<GameObject>();
+                var unknown = new List<string>();
+                foreach (var n in a.m_blockVegetationNames)
+                {
+                    if (string.IsNullOrEmpty(n)) continue;
+                    if (vegByName.TryGetValue(n, out var go)) blockVeg.Add(go); else unknown.Add(n);
+                }
+                Things(j, "blockVeg", blockVeg, unknown);
                 Names(j, "addLoc", a.m_addLocations, l => l != null && l.m_enable ? (string.IsNullOrEmpty(l.m_prefabName) ? l.m_name : l.m_prefabName) : null);
                 Names(j, "blockLoc", a.m_blockLocationNames, n => n);
                 Names(j, "addEnv", a.m_addEnvironments, v => v?.m_environment);
@@ -89,6 +121,54 @@ namespace MuninMap.Patches
             }
             j.End().End();
             return j.ToString();
+        }
+
+        // What a thing the game scatters is, for a reader: {n: the game's name for it where it has one
+        // (what its hover text says, the item a pickable gives, a build piece's name), k: the map's
+        // vegetation kind otherwise (Vegetation.ClassifyName: the page has names for those), p: the
+        // prefab, hatch: the creature that comes out of it when a player is near}. Same-named once.
+        private static void Things(JsonWriter j, string key, List<GameObject> list, List<string> unknown)
+        {
+            var seen = new HashSet<string>();
+            j.Key(key).BeginArray();
+            foreach (var go in list)
+            {
+                string name = null, hatch = null; int kind = 0;
+                try
+                {
+                    var hover = go.GetComponent<HoverText>();
+                    if (hover != null && !string.IsNullOrEmpty(hover.m_text)) name = Live.WorldEvents.Localize(hover.m_text, null);
+                    if (string.IsNullOrEmpty(name))
+                    {
+                        var pick = go.GetComponent<Pickable>();
+                        var item = pick != null && pick.m_itemPrefab != null ? pick.m_itemPrefab.GetComponent<ItemDrop>() : null;
+                        if (item?.m_itemData?.m_shared != null) name = Live.WorldEvents.Localize(item.m_itemData.m_shared.m_name, null);
+                    }
+                    if (string.IsNullOrEmpty(name))
+                    {
+                        var piece = go.GetComponent<Piece>();
+                        if (piece != null && !string.IsNullOrEmpty(piece.m_name)) name = Live.WorldEvents.Localize(piece.m_name, null);
+                    }
+                    if (name != null && name.StartsWith("$", StringComparison.Ordinal)) name = null;   // a text the server has no words for
+                    if (string.IsNullOrEmpty(name)) kind = (int)Tiles.Vegetation.ClassifyName(go.name.ToLowerInvariant()).kind;
+                    var egg = go.GetComponentInChildren<EggHatch>(true);
+                    var ch = egg != null && egg.m_spawnPrefab != null ? egg.m_spawnPrefab.GetComponent<Character>() : null;
+                    // (what comes out is often a spawner that puts the creature there)
+                    var cs = ch == null && egg != null && egg.m_spawnPrefab != null ? egg.m_spawnPrefab.GetComponentInChildren<CreatureSpawner>(true) : null;
+                    if (cs != null && cs.m_creaturePrefab != null) ch = cs.m_creaturePrefab.GetComponent<Character>();
+                    if (ch != null) hatch = Live.WorldEvents.Localize(ch.m_name, ch.gameObject.name);
+                }
+                catch { }
+                string id = (string.IsNullOrEmpty(name) ? (kind > 0 ? "k" + kind : go.name) : name) + "|" + hatch;
+                if (!seen.Add(id)) continue;
+                j.BeginObject().Prop("p", go.name);
+                if (!string.IsNullOrEmpty(name)) j.Prop("n", name);
+                if (kind > 0) j.Prop("k", kind);
+                if (hatch != null) j.Prop("hatch", hatch);
+                j.End();
+            }
+            if (unknown != null) foreach (var n in unknown) if (seen.Add(n)) j.BeginObject().Prop("p", n).End();
+            j.End();
         }
 
         // a list as names with how many times each comes: [["Rock_3", 2], ...]
@@ -114,12 +194,13 @@ namespace MuninMap.Patches
             var go = s.m_prefab;
             var c = go.GetComponent<Character>();
             string name = c != null ? Live.WorldEvents.Localize(c.m_name, go.name) : go.name;
-            j.BeginObject().Prop("prefab", go.name).Prop("name", name);
+            j.BeginObject().Prop("id", s.m_name ?? "").Prop("prefab", go.name).Prop("name", name).Prop("creature", c != null);
             string icon = Trophy(go);
             if (icon != null) j.Prop("icon", icon);
             j.Prop("minLevel", s.m_minLevel).Prop("maxLevel", s.m_maxLevel).Prop("groupMin", s.m_groupSizeMin).Prop("groupMax", s.m_groupSizeMax)
              .Prop("day", s.m_spawnAtDay).Prop("night", s.m_spawnAtNight).Prop("max", s.m_maxSpawned).Prop("chance", s.m_spawnChance, 1).Prop("every", s.m_spawnInterval, 0);
             if (!string.IsNullOrEmpty(s.m_requiredGlobalKey)) j.Prop("key", s.m_requiredGlobalKey);
+            if (!string.IsNullOrEmpty(s.m_requiredPersistentEvent)) j.Prop("event", s.m_requiredPersistentEvent);
             if (s.m_requiredEnvironments != null && s.m_requiredEnvironments.Count > 0)
             {
                 j.Key("env").BeginArray();
