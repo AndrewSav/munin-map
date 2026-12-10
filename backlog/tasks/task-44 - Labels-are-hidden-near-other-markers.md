@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-18T08:27:00Z'
-updated_date: '2026-12-09T19:52:16Z'
+updated_date: '2026-12-10T08:44:22Z'
 labels:
   - web
 dependencies: []
@@ -33,23 +33,28 @@ The local server (patches-tools/local-test/) with the copied world is where to b
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A prototype of both changes runs on the local server, and the user has looked at it and decided what to keep, change or drop; the decision is recorded in the notes
-- [ ] #2 In a player's base, every bed and portal name can be read without hovering
-- [ ] #3 Where markers have room, the labels look as before
-- [ ] #4 Moving and zooming the map does not make labels flicker or jump (labels are still chosen while the map is still)
-- [ ] #5 PATCHES.md has an entry for this change: what changes for viewers, and how it differs from upstream
-- [ ] #6 With the tooltip mode on (TASK-49.1), hovering a label that stands for several markers lists them: the label code fills the tips.labelAreas hook in patches/tooltip-mode.js
+- [ ] #1 Where markers have room, the labels look as before
+- [ ] #2 Moving and zooming the map does not make labels flicker or jump (labels are still chosen while the map is still)
+- [ ] #3 PATCHES.md has an entry for this change: what changes for viewers, and how it differs from upstream
+- [ ] #4 With the tooltip mode on (TASK-49.1), hovering a label that stands for several markers lists them: the label code fills the tips.labelAreas hook in patches/tooltip-mode.js
+- [ ] #5 In a base with beds and portals, at every zoom from 7, every bed and portal name is either on the map or in the tooltip of the label that stands for it
+- [ ] #6 A tap on a label on a touch screen shows the same tooltip as hovering it
+- [ ] #7 Labels follow the map during a glide
 <!-- AC:END -->
 
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-Prototype for the user to look at (criterion 1).
-1. web/js/patches/labels.js (ours) takes over the WebGL marker canvas's label pass, from one marked line in layers/markercanvas.js (MarkerGL.draw) and one import.
-2. A label that doesn't fit under its icon tries right, left and above (clear of other icons too) before it is dropped.
-3. Markers whose icons touch on screen share one stacked label, a name a line, same names counted, at most 4 lines with +N more.
-4. Keep upstream's stability rules: decided while the map is still, labels only drop out during a glide or zoom, fades as before. Always-labelled kinds unchanged, pins never stacked.
-5. Show it on the local server in a player's base; the user decides what to keep. The 2D (non-WebGL) canvas and the zoomed-out count badges stay as upstream for the prototype.
+Reworked 2026-12-10 (user): labels with the tooltip mode carrying the full list.
+1. Rebase the prototype (branch task-44-label-prototype, 0fe4fc5: web/js/patches/labels.js hooked from one marked line in layers/markercanvas.js MarkerGL.draw) onto today's patches. Labels taller than one line (TASK-45: bosses' name, health and bar) use their own height, not 14 px.
+2. Labels try other spots before giving up: under, right, left, above the icon, clear of other icons too. Where there is room the map looks as before.
+3. Markers with no room join a short stacked label with "+N more" (the prototype's merge into the nearest label within 3 icons, first line the nearest icon). Kept short: one or two lines, the full list is a hover away.
+4. Hovering a label, stacked or single, shows the tooltip for everything it stands for: labels.js fills the tooltip mode's tips.labelAreas hook (patches/tooltip-mode.js) with each label's box in container pixels and its marker items. The tooltip lists up to 20 rows (raised from 5, 2026-12-10). A click on a label does what a click on its icon would (a stack: the chooser for what can be acted on).
+5. Touch: a tap on a label shows the same tooltip.
+6. Stability, checked again after the rebase: labels decided once the map comes to rest and only re-decided when what is on screen changes (each marker's key, label text, pixel spot, group count); no flicker in busy areas and no pulsing next to moving creatures.
+7. Labels follow the map in a glide (memory: map layers follow glides).
+8. With the tooltip mode off, labels behave as the new placement and stacking only (no hover); ?labels=upstream keeps upstream's for comparing.
+9. PATCHES.md entry; release-notes line.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -76,4 +81,10 @@ Decided (user, 2026-12-06): a stack's first name stays the nearest icon, whateve
 Names that can't get a label without overlap in pathological spots: the user doesn't want overlapping labels even at the highest zoom, and sees the answer in the tooltip redesign (TASK-49), not here.
 
 2026-12-10 (user): still to be done. Even at the highest zoom not every label shows, and the prototype never converged with upstream's tooltips and popups around it. The tooltip mode (TASK-49.1) is now there: hovering an icon names it, and markers at one spot are listed in one tooltip with counts, so it remains to be seen what the labels need to do with it on. Judge the prototype again with Tooltips on before going further. The criterion for hovering a stacked label came here from TASK-49.1; the mode already lists whatever `tips.labelAreas()` returns (areas in container pixels, each with its marker items).
+
+Decided (user, 2026-12-10), with the tooltip mode built: the labels need not show every name. A label that has no room joins a short stack with "+N more", and hovering a label lists everything it stands for, in a tooltip of up to 20 rows. This replaces "every name readable without hovering" (removed criterion) and settles the prototype's look (removed criterion: the user has decided).
+
+How big "+N" gets (measured 2026-12-10, every marker set on): the markers within one icon of a spot fall quickly as the map zooms in, and icons touching at the closest zoom are few (beds side by side). So at zoom 10 the missing names come from labels finding no room (a label of ~80 px covers 10 m there), not from icons on top of each other. The game sets no hard limit (beds on floors above each other, map table pins on one spot), but 20 rows covered every spot measured from zoom 6 inwards.
+
+The tooltip's cap was raised from 5 to 20 rows (tooltip-mode.js ROWS, TASK-49.1 code), and a tooltip too tall for over or under its thing is kept on screen. Checked at the busiest spots (zoom 5, 6, 7): 7 to 9 rows each after grouping, no "+N more", inside the window near its bottom edge.
 <!-- SECTION:NOTES:END -->

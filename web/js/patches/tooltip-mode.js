@@ -40,7 +40,7 @@ import { activityAt } from './activity-tip.js';   // TASK-49.3: the square's act
 import { openPlace, placeAt, placeKey } from './place-window.js';   // TASK-49.4: the place window
 import { openBase } from './base-window.js';   // TASK-49.5: the base window
 
-const ROWS = 5;            // rows in a list, then "+N more"
+const ROWS = 20;           // rows in a list, then "+N more" (raised from 5 for label stacks, TASK-44, 2026-12-10)
 const NEAR = 15;           // px: the nearest icon this close is under the pointer (markercanvas.js hit)
 const GROUP_ZOOM = 6, GROUP_PX = 22;   // as markercanvas.js: under this zoom, markers this close draw as one with a count
 const ZOOM_REST = 150;     // ms the zoom must have been still before a tooltip shows
@@ -341,6 +341,7 @@ function show(list, at, lift) {
   const a = app.visibleArea(), w = el.offsetWidth, ht = el.offsetHeight;
   let x = at.x - w / 2, y = at.y - lift - 6 - ht;
   if (y < a.top + 4) y = at.y + lift + 22;
+  if (a.bottom !== undefined) y = Math.max(a.top + 4, Math.min(a.bottom - ht - 4, y));   // a long list fits neither over nor under: kept on screen
   x = Math.max(a.left + 4, Math.min(a.right - w - 4, x));
   // on whole device pixels: at a fraction the browser draws the text between pixels, blurred
   const dpr = window.devicePixelRatio || 1;
