@@ -57,7 +57,7 @@ Choices made while building:
 - In the mode the rows "Click a square for who and how long" and "Busy areas: click one for why" read "Where players spend their time" and "Busy areas that cost frame rate".
 - Touch: the criterion "on a touch screen the square's activity is in the place window" was removed here because TASK-49.4 criterion 3 carries it and the place window does not exist yet. Until then a tap on ground with no marker pins the same tooltip, and the hint line reads "Tap a square for more info". TASK-49.4 should move it into the window.
 
-Checked in headless Chrome with GPU on the copied world:
+Checked in headless Chrome with GPU:
 - Time spent and Deaths on, Ctrl over the busiest square: at once the heading and "loading", then time spent with who, how long and last here, and the deaths count; one request. Ctrl released: the marker tooltip is back. A click there: no popup.
 - A fast sweep over about 200 spots with Ctrl held: no requests; one more on resting. A square with no data: no tooltip.
 - Lag hotspot section shown from real data. Trails and New building had no data in this world for the period, so those two sections were checked with made-up data put into the layer: both shown, alone and together.

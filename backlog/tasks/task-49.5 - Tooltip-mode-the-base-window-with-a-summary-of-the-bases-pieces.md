@@ -27,7 +27,7 @@ Part of the tooltip mode (TASK-49.1).
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 First: shown on the local server that the server can turn piece names into English; if it can't, this subtask is dropped with the reason in its notes
+- [ ] #1 First: shown that the server can turn piece names into English; if it can't, this subtask is dropped with the reason in its notes
 - [ ] #2 Hovering a base marker shows a short tooltip: its name, who built it, and that a click opens the summary
 - [ ] #3 Clicking a base marker opens the base window: the kinds of pieces with counts, in player-facing names
 - [ ] #4 When bases are editable, the window keeps today's rename, remove and claim; with web_edit_bases off it shows the summary only
