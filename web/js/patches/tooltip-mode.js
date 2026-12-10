@@ -272,6 +272,12 @@ function thingsAt(cp) {
       if (d < NEAR) take(playerThing(id, mk, d));
     }
 
+  // a map label (patches/labels.js) is drawn over the marker icons: the pointer on one means the
+  // label, whatever icon lies under it (a stack may lie over other icons); a player is drawn over both
+  if (!out.length && tips.labelAreas)
+    for (const a of tips.labelAreas() || [])
+      if (cp.x >= a.x0 && cp.x <= a.x1 && cp.y >= a.y0 && cp.y <= a.y1) return a.items.map((it) => Object.assign(markerThing(it, 0), { follow: true }));   // (at the pointer: a stack's markers can be far apart)
+
   const cv = app.layers.markers.canvas, src = cv.src;
   if (src) {
     const v = cv.gl && cv.gl.sc && cv.gl.sc.view;
@@ -291,11 +297,6 @@ function thingsAt(cp) {
     else for (const it of src.items) one(it, null);
   }
   if (!out.length && best) out.push(...(best.rest || [best]));
-
-  // nothing but a map label that stands for several markers
-  if (!out.length && tips.labelAreas)
-    for (const a of tips.labelAreas() || [])
-      if (cp.x >= a.x0 && cp.x <= a.x1 && cp.y >= a.y0 && cp.y <= a.y1) { out.push(...a.items.map((it) => Object.assign(markerThing(it, 0), { follow: true }))); break; }   // (at the pointer: a stack's markers can be far apart)
 
   // no marker, no label: what grows or lies there (patches/veg-tips.js)
   if (!out.length) return vegAt(app, w.x, w.z, metersPerPixel(map.getZoom()));

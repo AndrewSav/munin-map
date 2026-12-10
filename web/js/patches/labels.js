@@ -3,22 +3,24 @@
 //
 // Upstream places each label in one spot, centred under its icon, and drops it when it would overlap
 // a label already placed. Here:
-//  - a label that doesn't fit under its icon tries right, left and above it, then the corners, then
-//    each side slid half a label along (SPOTS), before it is dropped (those spots also keep clear of
-//    other icons; under the icon stays as upstream has it);
+//  - every label keeps clear of other labels; it covers icons only when no spot avoids them (a label
+//    right under its own icon may cover icons, as upstream's does);
+//  - a label that doesn't fit under its icon tries under it slid along, then right, left, above, then
+//    the corners (SPOTS), before it is dropped;
 //  - icons on top of each other (within half an icon), and icons with the same name within one and
 //    a half icons ("Lox ×3"), share one stack from the start, and bigger stacks claim their spot
 //    before single labels;
 //  - labels with no room anywhere that stand close together share a stack of their own, beside
 //    their icons; one still with no room joins the nearest label (within 3 icon sizes) that can grow
-//    into a short stack holding it, a stack's icons always within 4 icon sizes of each other. A stack: two lines at most with the tooltip mode on, four with it off, the
-//    last "+N more" when there are more names ("Name ×2" for the same name twice), the first line
-//    the icon nearest the label; with no room for that, shorter, down to "Name +N";
+//    into a stack holding it, a stack's icons always within 4 icon sizes of each other. A stack: two
+//    lines at most with the tooltip mode on, four with it off, the last "+N" when there are more
+//    (N counts markers; "Name ×2" for the same name twice), the first line the icon nearest the
+//    label; with no room for that, shorter, down to "Name +N";
 //  - with the tooltip mode on (patches/tooltip-mode.js), hovering a label lists everything it stands
 //    for, a stack's every name included: each label showing is handed over with its markers through
 //    tips.labelAreas, and a click or a tap on a label does what one on its icon would.
-// The always-labelled kinds (spawn, bosses, traders, mini-boss lairs) keep upstream's rule, and pins
-// are never stacked.
+// The always-labelled kinds (spawn, bosses, traders, mini-boss lairs) keep upstream's rule; pins and
+// creatures (patches/creatures.js, moves) are never stacked.
 // Which labels show, and where, is decided once the map comes to rest and kept until what is on screen
 // changes (each marker's label and spot to the pixel), and through a glide or a zoom labels may drop
 // out, never come in or move, as upstream does.
@@ -65,7 +67,7 @@ function stackImage(lines, font, width) {
   g.font = `${FONT} ${font}`; g.textAlign = 'center'; g.textBaseline = 'top'; g.lineJoin = 'round';
   lines.forEach((t, i) => {
     g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(t, w / 2, 1 + i * LINE);
-    g.fillStyle = /^\+\d+ more$/.test(t) ? '#c8ced6' : '#fff'; g.fillText(t, w / 2, 1 + i * LINE);
+    g.fillStyle = /^\+\d+$/.test(t) ? '#c8ced6' : '#fff'; g.fillText(t, w / 2, 1 + i * LINE);
   });
   c.w = w; c.h = h;
   if (stackCache.size > 500) stackCache.clear();
@@ -83,7 +85,7 @@ function stackLines(members, max = MAX_LINES) {
   if (all.length <= max) return all.map((a) => a.line);
   const shown = all.slice(0, max === 1 ? 1 : max - 1), rest = members.length - shown.reduce((s, a) => s + a.n, 0);
   if (max === 1) return [`${shown[0].line} +${rest}`];
-  return shown.map((a) => a.line).concat(`+${rest} more`);
+  return shown.map((a) => a.line).concat(`+${rest}`);
 }
 
 // ctx: {layer, gl, p, v, sc, placed, grow, src, font, key, labelWidth, labelImage, budget}. Draws the
@@ -154,12 +156,24 @@ export function forkLabels(ctx) {
     const ly = oy > 0 ? y1 : oy < 0 ? y0 - u.h : (y0 + y1) / 2 - u.h / 2 + (ox ? slide * u.h : 0);
     return { x0: lx, x1: lx + u.w, y0: ly, y1: ly + u.h };
   };
-  const tryAt = (u, s, pad, vi = 0) => {
+  // One rule for every label: never over another label; over icons only when no spot avoids them
+  // (overIcons: the second pass). A label right under its own icon may cover icons in either pass,
+  // as upstream's does. (Moved labels and stacks had to avoid icons always, a stricter rule than the
+  // labels round them, and a base's stack found no spot and went far away; user, 2026-12-11.)
+  const tryAt = (u, s, pad, vi = 0, overIcons = false) => {
     if (u.variants) Object.assign(u, variantAt(u, s, vi));
     const r = rectOf(u, s);
     if (!r || hits(labels, r, pad)) return null;
-    if ((s !== 0 || u.variants) && hits(icons, r, 0, u.members)) return null;   // beside or above, or a stack anywhere: not over another icon
+    if (!overIcons && (s !== 0 || u.variants) && hits(icons, r, 0, u.members)) return null;
     return r;
+  };
+  // the first spot that takes a unit's label: clear of icons first, then over them; its rect and [spot, version, over icons]
+  const place = (u, pad = ENTER) => {
+    const nv = u.variants ? u.variants.length : 1;
+    for (const over of [false, true])
+      for (let vi = 0; vi < nv; vi++)
+        for (let s = 0; s < SPOTS.length; s++) { const r = tryAt(u, s, pad, vi, over); if (r) return [r, [s, vi, over]]; }
+    return [null, null];
   };
 
   // the units: a single marker, or markers sharing one stacked label; links: pairs of marker keys to
@@ -168,22 +182,30 @@ export function forkLabels(ctx) {
   // a label with no room anywhere joins its nearest neighbour's.
   const makeUnits = (links = []) => {
     const units = new Map(), cand = placed.filter((q) => q.it.label && !q.it.always && q.n === 1);
+    const alone = (q) => q.it.pin || q.it.moves;   // pins, and creatures (they move: a stack built round one would wander)
     const parent = new Map();
     const find = (q) => { while (parent.get(q) !== q) { parent.set(q, parent.get(parent.get(q))); q = parent.get(q); } return q; };
     for (const q of cand) parent.set(q, q);
     // icons on top of each other (KNOT): one stack from the start (pins keep their own labels)
-    const near = grow * SAME, cellOf = new Map();
-    for (const q of cand) if (!q.it.pin) { const k = Math.floor(q.x / near) * 4096 + Math.floor(q.y / near); let l = cellOf.get(k); if (!l) cellOf.set(k, (l = [])); l.push(q); }
+    const near = grow * SAME, cellOf = new Map(), members = new Map();   // root -> its markers
+    for (const q of cand) if (!alone(q)) { const k = Math.floor(q.x / near) * 4096 + Math.floor(q.y / near); let l = cellOf.get(k); if (!l) cellOf.set(k, (l = [])); l.push(q); }
     for (const q of cand) {
-      if (q.it.pin) continue;
+      if (alone(q)) continue;
       const gx = Math.floor(q.x / near), gy = Math.floor(q.y / near);
       for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++)
         for (const o of cellOf.get((gx + dx) * 4096 + gy + dy) || []) {
           const d = Math.hypot(o.x - q.x, o.y - q.y);
-          if (o !== q && (d < grow * KNOT || (d < near && String(o.it.label) === String(q.it.label)))) parent.set(find(q), find(o));
+          if (o === q || !(d < grow * KNOT || (d < near && String(o.it.label) === String(q.it.label)))) continue;
+          // joined only while the stack stays compact: a row of same-named markers chained into one
+          // stack of 75 zoomed out
+          const a = find(q), b = find(o);
+          if (a === b) continue;
+          const ga = members.get(a) || [a], gb = members.get(b) || [b];
+          if (!compact([...ga, ...gb])) continue;
+          parent.set(a, b); members.set(b, ga.concat(gb)); members.delete(a);
         }
     }
-    for (const [a, b] of links) { const qa = byKey.get(a), qb = byKey.get(b); if (parent.has(qa) && parent.has(qb)) parent.set(find(qa), find(qb)); }
+    for (const [a, b] of links) { const qa = byKey.get(a), qb = byKey.get(b); if (parent.has(qa) && parent.has(qb) && !alone(qa) && !alone(qb)) parent.set(find(qa), find(qb)); }
     const groups = new Map();
     for (const q of cand) { const r = find(q); let g = groups.get(r); if (!g) groups.set(r, (g = [])); g.push(q); }
     for (const g of groups.values()) { const u = unitOf(g); units.set(u.id, u); }
@@ -230,10 +252,8 @@ export function forkLabels(ctx) {
     // moves, the labels showing stay put (below).
     // bigger stacks first: a knot of icons needs its label most, and a lone label nearby takes what is left
     for (const u of [...units.values()].sort((a, c) => c.keys.length - a.keys.length)) if (!want.has(u.id)) {
-      let r = null;
-      for (let vi = 0; vi < (u.variants ? u.variants.length : 1) && !r; vi++)
-        for (let s = 0; s < SPOTS.length && !r; s++) if ((r = tryAt(u, s, ENTER, vi))) spots.set(u.id, [s, vi]);
-      if (r) { add(labels, r); want.set(u.id, r); } else failed.push(u);
+      const [r, sp] = place(u);
+      if (r) { add(labels, r); want.set(u.id, r); spots.set(u.id, sp); } else failed.push(u);
     }
     return failed;
   };
@@ -243,6 +263,7 @@ export function forkLabels(ctx) {
   // (merges chained from neighbour to neighbour, and a stack's label ended up far from most of them)
   const SPREAD = 4;
   const compact = (ms) => {
+    if (ms.some((q) => q.it.pin || q.it.moves)) return false;   // pins and creatures never join a stack
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (const q of ms) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }
     return x1 - x0 <= grow * SPREAD && y1 - y0 <= grow * SPREAD;
@@ -303,9 +324,7 @@ export function forkLabels(ctx) {
         }
         if (g.length < 2) { own.push(f); continue; }
         const m = unitOf(g.flatMap((x) => [...x.members]));
-        let r = null, sp = null;
-        for (let vi = 0; vi < m.variants.length && !r; vi++)
-          for (let s = 0; s < SPOTS.length && !r; s++) if ((r = tryAt(m, s, ENTER, vi))) sp = [s, vi];
+        const [r, sp] = place(m);
         if (!r) { own.push(...g); continue; }
         add(labels, r);
         for (const x of g) units.delete(x.id);
@@ -323,9 +342,7 @@ export function forkLabels(ctx) {
           const r0 = want.get(w.id);
           unlink(r0);
           const m = unitOf([...w.members, ...f.members]);
-          let r = null, sp = null;
-          for (let vi = 0; vi < m.variants.length && !r; vi++)
-            for (let s = 0; s < SPOTS.length && !r; s++) if ((r = tryAt(m, s, ENTER, vi))) sp = [s, vi];
+          const [r, sp] = place(m);
           if (!r) { add(labels, r0); continue; }
           add(labels, r);
           want.delete(w.id); units.delete(w.id); units.delete(f.id); spots.delete(w.id);
@@ -352,7 +369,7 @@ export function forkLabels(ctx) {
       st.decided = false;
       // moving: the ones showing stay where they are while they fit; nothing new comes in
       for (const u of st.units.values()) if (shown(u.id) && st.spot.has(u.id)) {
-        const [s, vi] = st.spot.get(u.id), r = tryAt(u, s, KEEP, vi);
+        const [s, vi, over] = st.spot.get(u.id), r = tryAt(u, s, KEEP, vi, over);
         if (r) { add(labels, r); want.set(u.id, r); }
       }
       if (!(map._gliding || layer.zooming) && !st.timer) st.timer = setTimeout(() => { st.timer = null; layer.changed(); }, SETTLE_MS);
