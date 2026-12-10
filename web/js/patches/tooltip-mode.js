@@ -6,9 +6,11 @@
 // - Hover: one tooltip for what is under the pointer. One thing: what its popup shows in upstream.
 //   Several: a row each, the same ones counted, a handful of rows and then "+N more". Inside a raid
 //   or invasion area: that raid alone, whatever else is there.
-// - Click: a pin that can be removed and a base that can be edited open their windows as in
-//   upstream; a portal with another end takes the map there (its upstream window had only that
-//   button, and the tooltip says the rest); a player opens the player card. Nothing else answers.
+// - Click: a pin that can be removed opens its window as in upstream; a base opens the base window
+//   (patches/base-window.js, TASK-49.5); a portal with another end takes the map there (its upstream
+//   window had only that button, and the tooltip says the rest); a player opens the player card.
+//   Nothing else answers. With more than one of those under the pointer (a base's marker on its
+//   portal), a small window asks which.
 // - Touch: a tap shows the tooltip of what was tapped (it stays until the next tap or a zoom), or
 //   the window where there is one; a second tap on a portal goes to its other end. A long press
 //   is still the new-pin form.
@@ -36,6 +38,7 @@ import { layerState } from '../layerstate.js';
 import { vegAt } from './veg-tips.js';   // TASK-49.2: trees, bushes, rocks, plants and ore
 import { activityAt } from './activity-tip.js';   // TASK-49.3: the square's activity, while Ctrl is held
 import { openPlace, placeAt, placeKey } from './place-window.js';   // TASK-49.4: the place window
+import { openBase } from './base-window.js';   // TASK-49.5: the base window
 
 const ROWS = 5;            // rows in a list, then "+N more"
 const NEAR = 15;           // px: the nearest icon this close is under the pointer (markercanvas.js hit)
@@ -49,6 +52,7 @@ let ptr = null;            // the mouse, in container pixels, while it is over t
 let pinned = null;         // touch: {list, at} the things tapped and where
 let touch = false;         // the last press was a finger
 let html = '', lastZoom = NaN, zoomAt = 0, movedAt = 0;
+let quiet = null;          // where a click just opened a window: no tooltip there until the pointer moves off
 let ctrl = false;          // Ctrl is held: the tooltip is the square's activity (patches/activity-tip.js)
 
 export function start(app_, tips_) {
@@ -131,7 +135,40 @@ function actOf(it) {
   if (!s || !it.open) return false;
   if (s.pin) return !!s.pin.mine || !!adminKey();
   if (s.m.cat === 'portal') return s.m.lx != null;
-  return s.m.cat === 'base' && app.config?.web_edit_bases !== false;
+  return s.m.cat === 'base';   // the base window: what is built there (and rename, hide, claim when bases are editable)
+}
+
+// what a click on a thing does
+function act(t) {
+  const it = t.it, s = it.src;
+  pinned = null; hide();
+  if (linked(it)) { goThrough(it); return; }
+  if (s && s.m && s.m.cat === 'base') {
+    const editable = app.config?.web_edit_bases !== false;
+    openBase(app, s.m, s.set, editable ? app.layers.markers.basePopup(s.m, s.set) : null);
+    return;
+  }
+  it.open(L.latLng(it.z, it.x));
+}
+// what it says in the chooser
+function actLabel(t) {
+  const s = t.it.src;
+  if (linked(t.it)) return `<b>${escape(t.name)}</b><small>Portal: go to the other end (${far(s.m)})</small>`;
+  if (s && s.m && s.m.cat === 'base') return `<b>${escape(t.name)}</b><small>Base: what is built here</small>`;
+  if (s && s.pin) return `<b>${escape(t.name)}</b><small>Pin: remove it</small>`;
+  return `<b>${escape(t.name)}</b><small>${escape(t.kind || '')}</small>`;
+}
+
+// Icons often overlap (a base's marker sits at its middle, often on its portal): a click with more
+// than one thing to do under it asks which, rather than guessing and taking the map away through a
+// portal. Each thing once, even when counted in a group.
+function choose(list, latlng) {
+  const seen = new Set(), acts = list.filter((t) => { const k = `${t.it.x},${t.it.z}`; if (seen.has(k)) return false; seen.add(k); return true; });
+  const el = document.createElement('div');
+  el.className = 'fork-choose';
+  el.innerHTML = '<small class="fc-head">Which one?</small>' + acts.map((t, i) => `<button type="button" data-i="${i}">${actLabel(t)}</button>`).join('');
+  const p = L.popup({ offset: [0, -4], className: 'fork-choose-popup', maxWidth: 300 }).setLatLng(latlng).setContent(el).openOn(map);
+  el.addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; map.closePopup(p); act(acts[+b.dataset.i]); });
 }
 
 function markerThing(it, d) {
@@ -144,7 +181,7 @@ function markerThing(it, d) {
   } else if (s) {
     const { m, set } = s;
     t.name = m.label || (m.cat === 'tablepin' ? 'Map pin' : set.label); t.kind = set.label;
-    t.html = () => markerPopupHtml(m, set) + (!act ? '' : hint(m.cat === 'portal' ? `${touch ? 'Tap again' : 'Click'} to go to the other end (${far(m)})` : 'Click to rename or hide it'));
+    t.html = () => markerPopupHtml(m, set) + (!act ? '' : hint(m.cat === 'portal' ? `${touch ? 'Tap again' : 'Click'} to go to the other end (${far(m)})` : `${touch ? 'Tap' : 'Click'} for what is built here`));
   } else {
     t.name = it.tipName || String(it.label || ''); t.kind = it.tipKind || '';
     t.html = it.tip || (() => `<b>${escape(t.name)}</b>`);
@@ -285,8 +322,10 @@ function listHtml(list) {
     if (r) r.n++; else rows.set(k, { name: t.name, kind: t.kind, n: 1 });
   }
   const all = [...rows.values()], shown = all.slice(0, ROWS), more = list.length - shown.reduce((s, r) => s + r.n, 0);
+  const acts = new Set(list.filter((t) => t.act && t.it).map((t) => `${t.it.x},${t.it.z}`)).size;
+  const tail = acts > 1 ? hint(`${touch ? 'Tap' : 'Click'} to choose`) : '';
   return `<table class="fork-tip-list">${shown.map((r) => `<tr><td>${escape(r.name)}${r.n > 1 ? ` <i>×${r.n}</i>` : ''}</td><td>${escape(r.kind === r.name ? '' : r.kind)}</td></tr>`).join('')}</table>` +
-    (more > 0 ? `<small class="more">+${more} more</small>` : '');
+    (more > 0 ? `<small class="more">+${more} more</small>` : '') + tail;
 }
 
 function hide() {
@@ -321,6 +360,8 @@ function update(now) {
     at = list[0].follow ? map.latLngToContainerPoint(pinned.at) : null;
   } else {
     if (map.dragging && map.dragging.moving()) { hide(); return; }   // passing over icons mid-drag isn't hovering
+    if (quiet && Math.hypot(ptr.x - quiet.x, ptr.y - quiet.y) < 16) { hide(); return; }
+    quiet = null;
     // the place window's arrow points at this spot: a tooltip would lie over the window
     const pw = placeAt();
     if (pw && map.latLngToContainerPoint(pw).distanceTo(ptr) < 14) { hide(); return; }
@@ -357,23 +398,30 @@ function current(t) {
 function onClick(e) {
   if (app.measuring) return;
   const cv = app.layers.markers.canvas, cp = e.containerPoint;
+  quiet = touch ? null : cp;
   const it = cv.src && cv.hit(cp);
-  if (it && linked(it)) {
-    // a finger has no hover: the first tap shows the tooltip, a second one on the same portal goes
-    if (!touch || (pinned && pinned.list[0].it && pinned.list[0].it.x === it.x && pinned.list[0].it.z === it.z)) { goThrough(it); return; }
-  } else if (it && actOf(it)) { pinned = null; hide(); it.open(L.latLng(it.z, it.x)); return; }
-  // Ctrl + click on ground with no icon: the place window (patches/place-window.js)
-  if (!touch) { if (!it && placeKey(e.originalEvent)) { hide(); openPlace(app, e.latlng); } return; }
   const target = e.originalEvent && e.originalEvent.target;
   if (target && target.closest && target.closest('.mk-player')) { pinned = null; return; }   // the player card opens
+  // the things to do under the pointer: on an icon, or (as upstream's click) the nearest icon a few
+  // pixels off, but never a portal that the pointer isn't on: it would take the map away
+  const on = Math.max(iconSize() / 2 + 1, 8);
+  const acts = (it ? thingsAt(cp) : []).filter((t) => t.act && t.it && (t.d <= on || !linked(t.it)));
+  if (acts.length > 1 && new Set(acts.map((t) => `${t.it.x},${t.it.z}`)).size > 1) { choose(acts, e.latlng); return; }
+  const t = acts[0];
+  if (t && linked(t.it)) {
+    // a finger has no hover: the first tap shows the tooltip, a second one on the same portal goes
+    if (!touch || (pinned && pinned.list[0].it && pinned.list[0].it.x === t.it.x && pinned.list[0].it.z === t.it.z)) { act(t); return; }
+  } else if (t) { act(t); return; }
+  // Ctrl + click on ground with no icon: the place window (patches/place-window.js)
+  if (!touch) { if (!it && placeKey(e.originalEvent)) { hide(); openPlace(app, e.latlng); } return; }
   const list = thingsAt(cp);
   // a finger has no Ctrl and no hover: a tap on ground with no icon opens the place window, which
   // there also says what grows on the spot and, with an Activity layer on, the square's activity
   if (!list.length || list[0].crowd) {
     pinned = null; hide();
     let refresh = null;
-    const act = activityThings(cp, { rest: false, onLoad: () => refresh && refresh() })[0];
-    refresh = openPlace(app, e.latlng, () => (list.length ? `<div class="pw-extra">${listHtml(list)}</div>` : '') + (act ? act.html().replace(/<div class="ap-head">.*?<\/div>/s, '') : ''));
+    const act0 = activityThings(cp, { rest: false, onLoad: () => refresh && refresh() })[0];
+    refresh = openPlace(app, e.latlng, () => (list.length ? `<div class="pw-extra">${listHtml(list)}</div>` : '') + (act0 ? act0.html().replace(/<div class="ap-head">.*?<\/div>/s, '') : ''));
     return;
   }
   pinned = list.length ? { list, at: map.containerPointToLatLng(cp) } : null;
@@ -394,6 +442,12 @@ function addStyle() {
 .fork-tip .act-pop { min-width: 230px; }
 .fork-tip .ap-head b { margin-bottom: 0; }
 .fork-tip-list { border-collapse: collapse; }
+.fork-choose { display: flex; flex-direction: column; gap: 4px; min-width: 200px; }
+.fork-choose .fc-head { color: var(--muted); font-size: 11px; }
+.fork-choose button { display: block; text-align: left; padding: 5px 8px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg-2); color: var(--text); cursor: pointer; font: inherit; }
+.fork-choose button:hover { border-color: var(--accent, #6aa0ff); }
+.fork-choose button b { display: block; font-size: 13px; }
+.fork-choose button small { color: var(--muted); font-size: 11px; }
 .place-pop .fork-tip-list td { max-width: 150px; }
 .fork-tip-list td { padding: 1px 0; white-space: nowrap; max-width: 200px; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
 .fork-tip-list td + td { padding-left: 14px; color: var(--muted); font-weight: 400; text-align: right; }
