@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-10T03:15:22Z'
-updated_date: '2026-12-10T03:17:38Z'
+updated_date: '2026-12-10T03:21:52Z'
 labels:
   - web
 dependencies: []
@@ -42,6 +42,8 @@ Checked in headless Chrome by serving the page files from a checkout in place of
 Not on `patches`: the user asked for the fix off main. If upstream takes it, the next rebase brings it in; a port to patches meanwhile would need a marked edit and a PATCHES.md entry.
 
 Pushed to origin as fix-alt-biomes-reload (2026-12-10) for the user to open the pull request for upstream issue #35.
+
+Ported to patches 2026-12-10 at the user's request: the branch's commit cherry-picked as is (no patches marker, so the diff is identical to the pull request's and a rebase drops it once upstream has it), with a PATCHES.md entry and a release-notes line to remove then too.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
