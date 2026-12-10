@@ -5,8 +5,9 @@
 // a label already placed. Here:
 //  - a label that doesn't fit under its icon tries right, left and above it before it is dropped
 //    (those spots also keep clear of other icons; under the icon stays as upstream has it);
-//  - a label with no room anywhere joins the nearest label (within 3 icon sizes) that can grow into
-//    a short stack holding it: two lines at most with the tooltip mode on, four with it off, the
+//  - labels with no room anywhere that stand close together share a stack of their own, beside
+//    their icons; one still with no room joins the nearest label (within 3 icon sizes) that can grow
+//    into a short stack holding it, a stack's icons always within 4 icon sizes of each other. A stack: two lines at most with the tooltip mode on, four with it off, the
 //    last "+N more" when there are more names ("Name ×2" for the same name twice), the first line
 //    the icon nearest the label; with no room for that, shorter, down to "Name +N";
 //  - with the tooltip mode on (patches/tooltip-mode.js), hovering a label lists everything it stands
@@ -209,10 +210,18 @@ export function forkLabels(ctx) {
   };
   // a unit's nearest other unit, by icon distance, within MERGE icon sizes
   const MERGE = 3;
+  // a stack's icons stay within SPREAD icon sizes of each other, so its label is beside them all
+  // (merges chained from neighbour to neighbour, and a stack's label ended up far from most of them)
+  const SPREAD = 4;
+  const compact = (ms) => {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const q of ms) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }
+    return x1 - x0 <= grow * SPREAD && y1 - y0 <= grow * SPREAD;
+  };
   const nearest = (u, units) => {
     let best = null, bd = (grow * MERGE) ** 2;
     for (const w of units.values()) {
-      if (w === u) continue;
+      if (w === u || !compact([...u.members, ...w.members])) continue;
       for (const a of u.members) for (const b of w.members) {
         const d = (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
         if (d < bd) { bd = d; best = [key(a.it), key(b.it)]; }
@@ -251,9 +260,34 @@ export function forkLabels(ctx) {
       let units = makeUnits(), spots = new Map(), failed = placeAll(units, spots);
       const unlink = (r) => cells(r, (k) => { const l = labels.get(k); if (l) { const i = l.indexOf(r); if (i >= 0) l.splice(i, 1); } });
       const gap = (a, b) => { let d = Infinity; for (const p of a.members) for (const q of b.members) d = Math.min(d, (p.x - q.x) ** 2 + (p.y - q.y) ** 2); return d; };
+      // Labels with no room that stand close together make a stack of their own first, beside their
+      // icons: joined straight to the nearest label showing, a base's portals and beds went into
+      // "copper +20 more" 200 px away (user, 2026-12-11).
+      const used = new Set(), own = [];
+      for (const f of failed) {
+        if (used.has(f)) continue;
+        const g = [f];
+        used.add(f);
+        for (let grew = true; grew;) {
+          grew = false;
+          for (const h of failed) if (!used.has(h) && g.some((x) => gap(x, h) <= (grow * MERGE) ** 2) && compact([...g.flatMap((x) => [...x.members]), ...h.members])) { g.push(h); used.add(h); grew = true; }
+        }
+        if (g.length < 2) { own.push(f); continue; }
+        const m = unitOf(g.flatMap((x) => [...x.members]));
+        let r = null, sp = null;
+        for (let vi = 0; vi < m.variants.length && !r; vi++)
+          for (let s = 0; s < 4 && !r; s++) if ((r = tryAt(m, s, ENTER, vi))) sp = [s, vi];
+        if (!r) { own.push(...g); continue; }
+        add(labels, r);
+        for (const x of g) units.delete(x.id);
+        want.set(m.id, r); units.set(m.id, m); spots.set(m.id, sp);
+        const k0 = key([...g[0].members][0].it);
+        for (const x of g.slice(1)) links.push([k0, key([...x.members][0].it)]);
+      }
+      failed = own;
       const left = [];
       for (const f of failed) {
-        const near = [...units.values()].filter((w) => w !== f && want.has(w.id) && !want.get(w.id).always)
+        const near = [...units.values()].filter((w) => w !== f && want.has(w.id) && !want.get(w.id).always && compact([...w.members, ...f.members]))
           .map((w) => [w, gap(f, w)]).filter(([, d]) => d <= (grow * MERGE) ** 2).sort((a, b) => a[1] - b[1]);
         let done = false;
         for (const [w] of near) {

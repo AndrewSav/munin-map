@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-18T08:27:00Z'
-updated_date: '2026-12-10T20:49:16Z'
+updated_date: '2026-12-10T21:04:05Z'
 labels:
   - web
 dependencies: []
@@ -109,4 +109,6 @@ Touch emulation, tap on a label with nothing to act on (criterion 6): its toolti
 Left for the user: criterion 1 by eye (where markers have room, labels as before), and a look on a phone.
 
 User (2026-12-11, screenshot at zoom 5): a stack read "<name> +23" while its tooltip listed 20 rows and "+11 more", and the tooltip stood far from the label. Two causes: the stack's "+N" counted names left out and the tooltip's "+N more" counts markers; and the tooltip was placed at the stack's first marker, which can be far from the label. Changed: a stack's "+N" counts markers (the names shown with their ×n and N add up to the markers the label stands for), and a label's tooltip sits at the pointer (follow), also when tapped. Checked at 4 views (zoom 5 to 7, every set on): 108 of 109 stacks agree, label total = tooltip total = markers, tooltip beside the pointer. The one other was a label under a page button at the top right (the test pointed at the button).
+
+User (2026-12-11, screenshot near zoom 6): no label stood by the base's portals and beds. They had joined a stack whose label was about 190 px to the left (zoom 6; 110 px up at 6.5): labels with no room joined the nearest label showing, and joins chained from neighbour to neighbour. Changed: labels with no room that stand close together first share a stack of their own beside their icons, and a stack's icons stay within 4 icon sizes of each other (SPREAD) for every join. Now: the base's markers at zoom 6.5 in a stack 45 px off, at 7 to 10 as before; at zoom 6 in no label (no room for any stack beside them; their icons' tooltip names them). Stacks at 6 busy views (zoom 5 to 6.5): label at most 4.9 icon sizes from its farthest icon (was ~8 at the base). Rechecked: base coverage at 7 to 10, stability (0 changes at the 4 spots), counts (109 of 110 agree, the other under the page button).
 <!-- SECTION:NOTES:END -->
