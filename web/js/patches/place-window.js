@@ -37,20 +37,21 @@ function pretty(prefab) {
 // [[name, n], ...] as one line: the same thing under several prefabs once
 function names(list, name = pretty) {
   const seen = new Set();
-  for (const [n] of list || []) seen.add(name(n));
+  for (const [n] of list || []) { const v = name(n); if (v) seen.add(v); }
   return [...seen].map(escape).join(', ');
 }
 // the things the game scatters (AltBiomes.cs Things): the game's name for each where it has one,
-// else the map's name for its kind (a boulder, a shrub), else its prefab name tidied
+// else the map's name for its kind (a boulder, a shrub). One with neither is left out: its
+// internal name ("Greydwarf_Root") is nothing a player could match to what they see.
 function things(list) {
   const seen = new Set();
-  for (const t of list || []) seen.add((t.n || VEG_NAME[t.k] || pretty(t.p)) + (t.hatch ? ` (hides a ${t.hatch})` : ''));
+  for (const t of list || []) { const n = t.n || VEG_NAME[t.k]; if (n) seen.add(n); }
   return [...seen].map(escape).join(', ');
 }
 // the game's places by the start of their prefab name
 const PLACES = [['StoneTowerRuins', 'Ruined stone tower'], ['StoneTower', 'Stone tower'], ['StoneHenge', 'Stone circle'], ['GoblinCamp', 'Fuling village'], ['GoblinHut', 'Fuling hut'],
   ['InfestedTree', 'Infested tree'], ['SwampHut', 'Swamp hut'], ['TarPit', 'Tar pit'], ['TrollCave', 'Troll cave'], ['WoodFarm', 'Abandoned farm'], ['WoodVillage', 'Draugr village']];
-const place = (p) => (PLACES.find(([k]) => String(p).startsWith(k)) || [0, pretty(p)])[1];
+const place = (p) => (PLACES.find(([k]) => String(p).startsWith(k)) || [0, ''])[1];   // (one not in the table is left out)
 const KEYS = { defeated_eikthyr: 'Eikthyr', defeated_gdking: 'The Elder', defeated_bonemass: 'Bonemass', defeated_dragon: 'Moder', defeated_goblinking: 'Yagluth', defeated_queen: 'The Queen', defeated_fader: 'Fader' };
 
 function spawnRow(s, blocked) {
@@ -77,12 +78,12 @@ function altHtml(a, title) {
   if (a.blocked.length) out.push(`<h6>Doesn't spawn here</h6><div class="pw-chips">${rowsOf(a.blocked, true)}</div>`);   // often a dozen: side by side
   const rows = [];
   if (a.stars && Math.abs(a.stars - 1) > 0.01) rows.push(['Starred enemies', `${+a.stars.toFixed(2)}× as likely`]);
-  if (a.addVeg.length) rows.push(['More of', things(a.addVeg)]);
+  if (things(a.addVeg)) rows.push(['More of', things(a.addVeg)]);
   // (one it takes out and puts back, in another amount, is not gone)
   const gone = a.blockVeg.filter((t) => !a.addVeg.some((q) => q.p === t.p));
-  if (gone.length) rows.push(['None of', things(gone)]);
-  if (a.addLoc.length) rows.push(['More places', names(a.addLoc, place)]);
-  if (a.blockLoc.length) rows.push(['No', names(a.blockLoc, place)]);
+  if (things(gone)) rows.push(['None of', things(gone)]);
+  if (names(a.addLoc, place)) rows.push(['More places', names(a.addLoc, place)]);
+  if (names(a.blockLoc, place)) rows.push(['No', names(a.blockLoc, place)]);
   if (a.forceEnv) rows.push(['Weather', `always ${escape(pretty(a.forceEnv)).toLowerCase()}`]);
   if (a.addEnv.length) rows.push(['Weather it adds', names(a.addEnv)]);
   if (a.blockEnv.length) rows.push(['Weather it never has', names(a.blockEnv)]);

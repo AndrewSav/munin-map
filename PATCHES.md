@@ -347,8 +347,8 @@ browser. Flipping it reloads the page, which comes back at the same view.
     with its icon, group size, stars, time of day and what it waits for (a boss beaten, a
     weather, an event). For one of the game's alt biomes it first says what makes it differ from
     the plain biome: the enemies it adds and the ones it keeps out, its star chance, what there
-    is more of or none of (by the game's own names where it has them, and what hides in it:
-    "Large Bone (hides a Greydwarf)"), the places it adds, and its weather. On a touch screen
+    is more of or none of (only things the game or the map has a name for), the places it adds,
+    and its weather. On a touch screen
     it also lists what grows on the spot and, with an Activity layer on, the square's activity.
     A plain click on empty ground opens nothing; a click on an icon never opens it. A line under
     the Alt biomes switch says "Ctrl + click the map for more info". The alt biome details are a
