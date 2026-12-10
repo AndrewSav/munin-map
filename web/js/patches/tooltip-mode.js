@@ -43,7 +43,7 @@ import { openBase } from './base-window.js';   // TASK-49.5: the base window
 
 const ROWS = 20;           // rows in a list, then "+N more" (raised from 5 for label stacks, TASK-44, 2026-12-10)
 const NEAR = 15;           // px: the nearest icon this close is under the pointer (markercanvas.js hit)
-const GROUP_ZOOM = 6, GROUP_PX = 22;   // as markercanvas.js: under this zoom, markers this close draw as one with a count
+const GROUP_ZOOM = 5, GROUP_PX = 22;   // as markercanvas.js (TASK-44 moved it from 6 to 5): under this zoom, markers this close draw as one with a count
 const ZOOM_REST = 150;     // ms the zoom must have been still before a tooltip shows
 const CROWD_REST = 120;    // ms the pointer must rest before a tree's or a rock's tooltip shows: they cover the map,
                            // and a tooltip that followed every move across a forest would never let go
