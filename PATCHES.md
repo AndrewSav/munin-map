@@ -319,7 +319,7 @@ browser. Flipping it reloads the page, which comes back at the same view.
     upstream. It stays on its marker while the map is dragged or glides, follows a walking player
     or creature, and is hidden while the zoom changes.
   - **Several things under the pointer** are listed in one tooltip, a row each with its kind, the
-    same ones counted ("Runestone ×2"), five rows and then "+N more". Zoomed out, where upstream
+    same ones counted ("Runestone ×2"), up to 20 rows and then "+N more". Zoomed out, where upstream
     draws neighbours as one icon with a count, the tooltip lists what the count stands for.
   - **A raid or invasion** has a tooltip anywhere in its area, and while it lasts it is the only
     tooltip there. The raid's says what ends one: its time running out, with the clock stopped
