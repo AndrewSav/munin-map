@@ -1,9 +1,9 @@
 // patches: TASK-49.4. Part of the tooltip mode (patches/tooltip-mode.js): the place window, opened by
 // Ctrl + click on ground with no icon (Cmd + click on a Mac, where Ctrl + click is a right click;
-// a tap on a touch screen). What the spot is: its biome, the weather there now, its coordinates,
-// and for one of the game's alt biomes ("Ruin Black Forest") what makes it differ from the plain
-// biome: the enemies it adds first, with their icons, then what it keeps out, its star chance,
-// what grows and stands there, its weather.
+// a tap on a touch screen). What the spot is: its biome, the weather there now and its next
+// changes, its coordinates, what spawns there, and for one of the game's alt biomes ("Ruin Black
+// Forest") what makes it differ from the plain biome: the enemies it adds and keeps out, its star
+// chance, what there is more or none of, its places and its weather.
 //
 // The biome and alt biome names are upstream's (biomehover.js, data/biomes.grid), the weather is
 // its forecast (the Server tab's, from the stats feed), which the game draws per biome. What an
@@ -112,7 +112,18 @@ function html(app, x, z, extra) {
   const isAlt = !plain.includes(name), parts = isAlt ? name.split(', ') : [];
   const biome = isAlt ? plain.filter((b) => parts[0].endsWith(b)).sort((a, b) => b.length - a.length)[0] || '' : name;
   const fc = statsStore.data && statsStore.data.forecast, row = fc && fc.biomes && fc.biomes.find((b) => b.biome === biome);
-  const weather = row && row.weather && row.weather[0];
+  // the weather now and its next changes: upstream's forecast draws each period's weather for the
+  // biome (data/stats.json forecast), in game seconds; the same in a row is one spell
+  let weather = '';
+  const wt = statsStore.data && statsStore.data.server && statsStore.data.server.worldTime;
+  if (row && row.weather && row.weather.length && wt !== undefined) {
+    const spells = [];
+    row.weather.forEach((w, k) => { if (!spells.length || spells[spells.length - 1].w !== w) spells.push({ w, at: fc.start + k * fc.period }); });
+    const mins = (t) => Math.max(1, Math.round((t - wt) / 60));
+    weather = `<dt>Weather now</dt><dd>${escape(spells[0].w)}</dd>` +
+      (spells.length > 1 ? spells.slice(1, 4).map((sp) => `<dt>in ${mins(sp.at)} min</dt><dd>${escape(sp.w)}</dd>`).join('')
+        : `<dt>Then</dt><dd>no change for ${mins(fc.start + row.weather.length * fc.period)} min</dd>`);   // (as far as the forecast goes)
+  }
   const found = parts.map((p) => alts && (alts.find((q) => q.name === p) || alts.find((q) => biome && p === `${q.name} ${biome}`)));
   // what the plain biome spawns (the game's spawners for it), less the ones an alt biome here blocks
   const out = new Set(found.flatMap((a) => (a ? a.blocked.map((q) => q.id) : [])));
@@ -122,7 +133,7 @@ function html(app, x, z, extra) {
   if (own.length) secs += `<div class="pw-sec pw-own"><h6>${isAlt ? `The rest of what spawns in ${escape(biome)}` : 'Spawns here'}</h6>${rowsOf(own)}</div>`;
   else if (!alts) secs += '<div class="pw-sec"><small class="pw-note">Loading…</small></div>';
   return `<div class="place-pop"><div class="pw-head"><b>${escape(isAlt ? name : biome)}</b><small>${pos}</small></div>
-    <dl class="pw-kv">${isAlt && biome ? `<dt>Biome</dt><dd>${escape(biome)}</dd>` : ''}${weather ? `<dt>Weather now</dt><dd>${escape(weather)}</dd>` : ''}</dl>${secs}${extra || ''}</div>`;
+    <dl class="pw-kv">${isAlt && biome ? `<dt>Biome</dt><dd>${escape(biome)}</dd>` : ''}${weather}</dl>${secs}${extra || ''}</div>`;
 }
 
 let popup = null;
