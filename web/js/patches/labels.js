@@ -3,8 +3,11 @@
 //
 // Upstream places each label in one spot, centred under its icon, and drops it when it would overlap
 // a label already placed. Here:
-//  - a label that doesn't fit under its icon tries right, left and above it before it is dropped
-//    (those spots also keep clear of other icons; under the icon stays as upstream has it);
+//  - a label that doesn't fit under its icon tries right, left and above it, then the corners, then
+//    each side slid half a label along (SPOTS), before it is dropped (those spots also keep clear of
+//    other icons; under the icon stays as upstream has it);
+//  - icons on top of each other (within half an icon) share one stack from the start, and bigger
+//    stacks claim their spot before single labels;
 //  - labels with no room anywhere that stand close together share a stack of their own, beside
 //    their icons; one still with no room joins the nearest label (within 3 icon sizes) that can grow
 //    into a short stack holding it, a stack's icons always within 4 icon sizes of each other. A stack: two lines at most with the tooltip mode on, four with it off, the
@@ -28,6 +31,15 @@ import { tips } from './tooltips.js';
 const UPSTREAM = (() => { try { return new URLSearchParams(location.search).get('labels') === 'upstream'; } catch { return false; } })();
 const NOCACHE = (() => { try { return new URLSearchParams(location.search).get('labels') === 'nocache'; } catch { return false; } })();   // testing: decide every frame
 
+// Where a label may go around its icons, in order: [side x, side y, slide]. Under, right, left, above
+// (upstream's one spot first), then the corners, then each side slid half a label along it. A label
+// in any spot but the first keeps clear of other icons too.
+const SPOTS = [[0, 1], [1, 0], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1],
+  [0, 1, 0.5], [0, 1, -0.5], [1, 0, 0.5], [1, 0, -0.5], [-1, 0, 0.5], [-1, 0, -0.5], [0, -1, 0.5], [0, -1, -0.5]];
+// Icons this close (in icon sizes) share one stack from the start, placed before the single labels:
+// on top of each other, one label can't be told from the next (two beds side by side, apart on
+// screen when zoomed in, keep their own labels)
+const KNOT = 0.5;
 const LABEL_ZOOM = 5, LABEL_FADE_MS = 180, SETTLE_MS = 250;
 const KEEP = -2, ENTER = 6;            // as upstream: a shown label stays until it really overlaps; a new one needs clear space
 // a stack's lines: two with the tooltip mode on, where hovering the label lists the rest (TASK-44,
@@ -112,8 +124,8 @@ export function forkLabels(ctx) {
   };
   // where a label at spot s touches the box: its names are listed nearest this point first
   const anchorOf = (b, s) => {
-    const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
-    return s === 0 ? [cx, b.y1] : s === 1 ? [b.x1, cy] : s === 2 ? [b.x0, cy] : [cx, b.y0];
+    const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2, [ox, oy] = SPOTS[s];
+    return [ox > 0 ? b.x1 : ox < 0 ? b.x0 : cx, oy > 0 ? b.y1 : oy < 0 ? b.y0 : cy];
   };
   // A stack's lines for spot s, version vi (4, 2 or 1 lines): the member whose icon is nearest the
   // label first, so the name read first is the icon beside it, then outwards (they were in the
@@ -128,14 +140,15 @@ export function forkLabels(ctx) {
     (u.cache || (u.cache = new Map())).set(ck, out);
     return out;
   };
+  // the label's rectangle at spot s (SPOTS): beside the box of its icons on that side, centred on it
+  // where the side is 0, slid along it by the step (in parts of the label's own size)
   const rectOf = (u, s) => {
     const b = boxOf(u);
     if (!b) return null;
-    const { x0, x1, y0, y1 } = b, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-    if (s === 0) return { x0: cx - u.w / 2, x1: cx + u.w / 2, y0: y1, y1: y1 + u.h };
-    if (s === 1) return { x0: x1 + 2, x1: x1 + 2 + u.w, y0: cy - u.h / 2, y1: cy + u.h / 2 };
-    if (s === 2) return { x0: x0 - 2 - u.w, x1: x0 - 2, y0: cy - u.h / 2, y1: cy + u.h / 2 };
-    return { x0: cx - u.w / 2, x1: cx + u.w / 2, y0: y0 - u.h, y1: y0 };
+    const { x0, x1, y0, y1 } = b, [ox, oy, slide = 0] = SPOTS[s];
+    const lx = ox > 0 ? x1 + 2 : ox < 0 ? x0 - 2 - u.w : (x0 + x1) / 2 - u.w / 2 + (oy ? slide * u.w : 0);
+    const ly = oy > 0 ? y1 : oy < 0 ? y0 - u.h : (y0 + y1) / 2 - u.h / 2 + (ox ? slide * u.h : 0);
+    return { x0: lx, x1: lx + u.w, y0: ly, y1: ly + u.h };
   };
   const tryAt = (u, s, pad, vi = 0) => {
     if (u.variants) Object.assign(u, variantAt(u, s, vi));
@@ -146,14 +159,23 @@ export function forkLabels(ctx) {
   };
 
   // the units: a single marker, or markers sharing one stacked label; links: pairs of marker keys to
-  // put in one unit. Every marker starts on its own (it used to be stacked with any marker whose icon
-  // touched its own, so two beds side by side read "<bed> +1" even zoomed right in); only a label
-  // with no room anywhere joins its nearest neighbour's.
+  // put in one unit. A marker starts on its own unless its icon is on top of others (KNOT; any icon
+  // touching its own was too wide, two beds side by side read "<bed> +1" even zoomed right in);
+  // a label with no room anywhere joins its nearest neighbour's.
   const makeUnits = (links = []) => {
     const units = new Map(), cand = placed.filter((q) => q.it.label && !q.it.always && q.n === 1);
     const parent = new Map();
     const find = (q) => { while (parent.get(q) !== q) { parent.set(q, parent.get(parent.get(q))); q = parent.get(q); } return q; };
     for (const q of cand) parent.set(q, q);
+    // icons on top of each other (KNOT): one stack from the start (pins keep their own labels)
+    const near = grow * KNOT, cellOf = new Map();
+    for (const q of cand) if (!q.it.pin) { const k = Math.floor(q.x / near) * 4096 + Math.floor(q.y / near); let l = cellOf.get(k); if (!l) cellOf.set(k, (l = [])); l.push(q); }
+    for (const q of cand) {
+      if (q.it.pin) continue;
+      const gx = Math.floor(q.x / near), gy = Math.floor(q.y / near);
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++)
+        for (const o of cellOf.get((gx + dx) * 4096 + gy + dy) || []) if (o !== q && Math.hypot(o.x - q.x, o.y - q.y) < near) parent.set(find(q), find(o));
+    }
     for (const [a, b] of links) { const qa = byKey.get(a), qb = byKey.get(b); if (parent.has(qa) && parent.has(qb)) parent.set(find(qa), find(qb)); }
     const groups = new Map();
     for (const q of cand) { const r = find(q); let g = groups.get(r); if (!g) groups.set(r, (g = [])); g.push(q); }
@@ -200,10 +222,11 @@ export function forkLabels(ctx) {
       const [s, vi] = st.spot.get(u.id), r = tryAt(u, s, KEEP, vi);
       if (r) { add(labels, r); want.set(u.id, r); spots.set(u.id, [s, vi]); }
     }
-    for (const u of units.values()) if (!want.has(u.id)) {
+    // bigger stacks first: a knot of icons needs its label most, and a lone label nearby takes what is left
+    for (const u of [...units.values()].sort((a, c) => c.keys.length - a.keys.length)) if (!want.has(u.id)) {
       let r = null;
       for (let vi = 0; vi < (u.variants ? u.variants.length : 1) && !r; vi++)
-        for (let s = 0; s < 4 && !r; s++) if ((r = tryAt(u, s, ENTER, vi))) spots.set(u.id, [s, vi]);
+        for (let s = 0; s < SPOTS.length && !r; s++) if ((r = tryAt(u, s, ENTER, vi))) spots.set(u.id, [s, vi]);
       if (r) { add(labels, r); want.set(u.id, r); } else failed.push(u);
     }
     return failed;
@@ -276,7 +299,7 @@ export function forkLabels(ctx) {
         const m = unitOf(g.flatMap((x) => [...x.members]));
         let r = null, sp = null;
         for (let vi = 0; vi < m.variants.length && !r; vi++)
-          for (let s = 0; s < 4 && !r; s++) if ((r = tryAt(m, s, ENTER, vi))) sp = [s, vi];
+          for (let s = 0; s < SPOTS.length && !r; s++) if ((r = tryAt(m, s, ENTER, vi))) sp = [s, vi];
         if (!r) { own.push(...g); continue; }
         add(labels, r);
         for (const x of g) units.delete(x.id);
@@ -296,7 +319,7 @@ export function forkLabels(ctx) {
           const m = unitOf([...w.members, ...f.members]);
           let r = null, sp = null;
           for (let vi = 0; vi < m.variants.length && !r; vi++)
-            for (let s = 0; s < 4 && !r; s++) if ((r = tryAt(m, s, ENTER, vi))) sp = [s, vi];
+            for (let s = 0; s < SPOTS.length && !r; s++) if ((r = tryAt(m, s, ENTER, vi))) sp = [s, vi];
           if (!r) { add(labels, r0); continue; }
           add(labels, r);
           want.delete(w.id); units.delete(w.id); units.delete(f.id); spots.delete(w.id);
