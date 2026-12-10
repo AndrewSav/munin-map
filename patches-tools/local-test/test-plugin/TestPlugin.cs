@@ -15,6 +15,9 @@
 //     raid <event> <x> <z>       start a raid there (the game's event names: army_eikthyr, army_theelder,
 //                                army_bonemass, army_moder, army_goblin, foresttrolls, skeletons...)
 //     raid stop                  end the raid going on
+//     watch <metres> | watch off every creature that turns up within that distance of a player is logged
+//                                once ("TEST seen"): what, its stars, where, how far from whom, the biome and
+//                                alt biomes there, whether a raid made it, and where and how long ago it spawned
 //   Results and errors go to the server log, prefixed "TEST".
 
 using System;
@@ -37,6 +40,7 @@ public class MuninTestHelper : BaseUnityPlugin
         next = Time.unscaledTime + 0.5f;
         if (ZDOMan.instance == null || ZNet.instance == null) return;
         Kits();
+        Watch();
         if (!File.Exists(CommandFile)) return;
         var lines = File.ReadAllLines(CommandFile);
         File.Delete(CommandFile);
@@ -92,6 +96,69 @@ public class MuninTestHelper : BaseUnityPlugin
         }
     }
 
+    // ---- watch: the creatures near each player, each logged once
+    private float watchRadius, watchNext;
+    private readonly HashSet<ZDOID> watched = new HashSet<ZDOID>();
+    private readonly Dictionary<int, string> creatureName = new Dictionary<int, string>();   // prefab -> name, null when not a creature
+    private readonly List<ZDO> nearby = new List<ZDO>();
+
+    private void Watch()
+    {
+        if (watchRadius <= 0 || Time.unscaledTime < watchNext || ZNetScene.instance == null) return;
+        watchNext = Time.unscaledTime + 3f;
+        foreach (var p in ZNet.instance.GetPeers())
+        {
+            if (!p.IsReady() || p.m_characterID.IsNone()) continue;
+            var me = ZDOMan.instance.GetZDO(p.m_characterID);
+            if (me == null) continue;
+            var at = me.GetPosition();
+            nearby.Clear();
+            ZDOMan.instance.FindSectorObjects(ZoneSystem.GetZone(at), SimulationDistance.OriginalDistance, nearby);
+            foreach (var z in nearby)
+            {
+                int h = z.GetPrefab();
+                if (!creatureName.TryGetValue(h, out var name))
+                {
+                    var go = ZNetScene.instance.GetPrefab(h);
+                    creatureName[h] = name = go != null && go.GetComponent<Character>() != null && go.GetComponent<Player>() == null ? go.name : null;
+                }
+                if (name == null) continue;
+                var pos = z.GetPosition();
+                float d = Vector3.Distance(pos, at);
+                if (d > watchRadius || watched.Contains(z.m_uid)) continue;
+                // where and when it spawned (BaseAI.Awake writes both a moment after it appears: wait for them a little)
+                long born = z.GetLong(ZDOVars.s_spawnTime, 0L);
+                if (born == 0L)
+                {
+                    if (!waiting.TryGetValue(z.m_uid, out float since)) { waiting[z.m_uid] = Time.unscaledTime; continue; }
+                    if (Time.unscaledTime - since < 12f) continue;
+                }
+                watched.Add(z.m_uid);
+                var from = z.GetVec3(ZDOVars.s_spawnPoint, pos);
+                string where = Where(pos), origin = born == 0L ? "spawn unknown" : "spawned " + ((ZNet.instance.GetTime().Ticks - born) / 1e7).ToString("0", CultureInfo.InvariantCulture) + " s ago at "
+                    + from.x.ToString("0", CultureInfo.InvariantCulture) + "," + from.z.ToString("0", CultureInfo.InvariantCulture) + " [" + Where(from) + "]";
+                Logger.LogInfo("TEST seen " + name + " stars " + Math.Max(0, z.GetInt(ZDOVars.s_level, 1) - 1) + " at " + pos.x.ToString("0", CultureInfo.InvariantCulture) + "," + pos.z.ToString("0", CultureInfo.InvariantCulture)
+                    + " [" + where + "] " + d.ToString("0", CultureInfo.InvariantCulture) + " m from " + p.m_playerName + (z.GetBool(ZDOVars.s_eventCreature) ? " (raid)" : "") + (z.GetBool(ZDOVars.s_tamed) ? " (tame)" : "")
+                    + (EnvMan.IsNight() ? " night" : " day") + "; " + origin);
+            }
+        }
+    }
+
+    private readonly Dictionary<ZDOID, float> waiting = new Dictionary<ZDOID, float>();
+
+    // the biome and alt biomes at a spot: "Meadows +Peaceful Meadows"
+    private static string Where(Vector3 pos)
+    {
+        try
+        {
+            var sec = WorldGenerator.instance.GetBiomeSector(pos);
+            string w = sec.Biome.ToString();
+            foreach (var alt in sec.AltBiomes) w += " +" + alt.m_name;
+            return w;
+        }
+        catch { return ""; }
+    }
+
     private static float N(string s) => float.Parse(s, CultureInfo.InvariantCulture);
 
     private static ZDO Z(string s)
@@ -143,6 +210,11 @@ public class MuninTestHelper : BaseUnityPlugin
                 if (RandEventSystem.instance.GetEvent(a[1]) == null) throw new Exception("no such event");
                 RandEventSystem.instance.SetRandomEventByName(a[1], new Vector3(N(a[2]), 0, N(a[3])));
                 Logger.LogInfo("TEST raid " + a[1] + " at " + a[2] + "," + a[3]);
+                break;
+            case "watch":
+                watchRadius = a[1] == "off" ? 0 : N(a[1]);
+                watched.Clear(); waiting.Clear();
+                Logger.LogInfo("TEST watch " + a[1]);
                 break;
             case "save":
                 ZNet.instance.Save(true);
