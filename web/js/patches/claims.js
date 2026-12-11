@@ -16,7 +16,7 @@ import { clientId, setClientId, escape } from '../layers/markers.js';
 // buttons waiting for a claim look it: upstream draws a disabled .btn as an enabled one (pointer,
 // hover outline), so Rename seemed to do nothing (user, 2026-12-11)
 const css = document.createElement('style');
-css.textContent = '.pin-form .btn:disabled { opacity: .45; cursor: default; pointer-events: none; }';
+css.textContent = '.pin-form .btn:disabled, .pin-form input:disabled, .pin-form select:disabled { opacity: .45; cursor: default; pointer-events: none; }';
 document.head.append(css);
 
 const authOn = () => window.app?.config?.require_auth === true;
@@ -130,7 +130,7 @@ export function claimPinForm(el) {
   if (!authOn()) return;
   browserIdBox(el);
   const name = el.querySelector('[name=name]');
-  const buttons = [el.querySelector('button[type=submit]'), el.querySelector('[data-act=ping]')].filter(Boolean);
+  const buttons = [el.querySelector('button[type=submit]'), el.querySelector('[data-act=ping]'), el.querySelector('[name=type]'), el.querySelector('[name=text]')].filter(Boolean);   // (the pin's kind and label too)
   if (!name) return;
   const hidden = document.createElement('input');
   hidden.type = 'hidden'; hidden.name = 'name';
@@ -147,7 +147,7 @@ export function claimBaseForm(el) {
   if (!authOn()) return;
   const form = el.querySelector('form');
   if (!form) return;
-  const buttons = [...form.querySelectorAll('button')];
+  const buttons = [...form.querySelectorAll('button, input, select')];   // (the name field too; taken before the claim block comes in)
   for (const b of buttons) b.disabled = true;
   const done = () => { for (const b of buttons) b.disabled = false; block.remove(); };
   const block = claimBlock(done);
