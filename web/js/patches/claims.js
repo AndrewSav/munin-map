@@ -13,6 +13,12 @@
 import { getJSON } from '../net.js';
 import { clientId, setClientId, escape } from '../layers/markers.js';
 
+// buttons waiting for a claim look it: upstream draws a disabled .btn as an enabled one (pointer,
+// hover outline), so Rename seemed to do nothing (user, 2026-12-11)
+const css = document.createElement('style');
+css.textContent = '.pin-form .btn:disabled { opacity: .45; cursor: default; pointer-events: none; }';
+document.head.append(css);
+
 const authOn = () => window.app?.config?.require_auth === true;
 const toast = (msg) => window.app?.toast?.(msg);
 const adminKey = () => { try { return localStorage.getItem('munin-admin-key') || ''; } catch (e) { return ''; } };
