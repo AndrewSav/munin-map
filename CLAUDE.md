@@ -41,6 +41,12 @@ change fits the codebase:
 
 Fork-only tooling goes in `patches-tools/`.
 
+**Private names stay out of the repo.** Commits and pushes are checked by `patches-tools/privacy-check`
+(git hooks; once per clone: `sh patches-tools/privacy-check/install.sh`). It refuses added lines and
+messages naming players, the names players gave things on the local map, the local settings, or
+phrases in its private list. Never bypass it (`--no-verify`); reword instead. Its term lists live in
+the gitignored `patches-tools/local-test/data/`; add a term there when you notice one it missed.
+
 <!-- BACKLOG.MD GUIDELINES START -->
 <!-- backlog.md-instructions-version: 1.55.3 -->
 <CRITICAL_INSTRUCTION>
