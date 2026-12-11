@@ -180,12 +180,24 @@ export function forkLabels(ctx) {
   // portals, for one: user, 2026-12-11), then the spots round them, nearest first, each with as many lines as
   // fit there (a spot next to the icons with fewer lines beats more lines further off). A lone
   // label never goes over its own icon.
+  // A label holding a player base takes the nearest spot, over icons or not: a spot clear of icons
+  // further off put it in a corner, away from the base (user, 2026-12-11).
+  const withBase = (u) => [...u.members].some((q) => baseItem(q.it));
+  // a unit's label at a given spot ([spot, version, over icons]) only, in any version that fits there
+  const keepAt = (u, sp) => {
+    if (!sp) return [null, null];
+    const nv = u.variants ? u.variants.length : 1;
+    for (let vi = 0; vi < nv; vi++) { const r = tryAt(u, sp[0], ENTER, vi, true); if (r) return [r, [sp[0], vi, true]]; }
+    return [null, null];
+  };
   const place = (u, pad = ENTER) => {
     const nv = u.variants ? u.variants.length : 1;
-    for (const over of [false, true]) {
-      if (u.variants) { const r = tryAt(u, OVER, pad, nv - 1, over); if (r) return [r, [OVER, nv - 1, over]]; }
+    const passes = withBase(u) ? [[false, true]] : [[false], [true]];
+    for (const pass of passes) {
+      if (u.variants) for (const over of pass) { const r = tryAt(u, OVER, pad, nv - 1, over); if (r) return [r, [OVER, nv - 1, over]]; }
       for (let s = 0; s < OVER; s++)
-        for (let vi = 0; vi < nv; vi++) { const r = tryAt(u, s, pad, vi, over); if (r) return [r, [s, vi, over]]; }
+        for (let vi = 0; vi < nv; vi++)
+          for (const over of pass) { const r = tryAt(u, s, pad, vi, over); if (r) return [r, [s, vi, over]]; }
     }
     return [null, null];
   };
@@ -244,7 +256,6 @@ export function forkLabels(ctx) {
   };
 
   let want = new Map();   // unit id -> rect
-  const withBase = (u) => [...u.members].some((q) => baseItem(q.it));
   // spawn and boss names always show and claim their space first (as upstream)
   const fresh = () => {
     labels = new Map(); want = new Map();
@@ -360,7 +371,9 @@ export function forkLabels(ctx) {
           const r0 = want.get(w.id);
           unlink(r0);
           const m = unitOf([...w.members, ...f.members]);
-          const [r, sp] = place(m);
+          // a label holding a base takes others in only where it is: placed afresh, it went wherever the
+          // grown stack fitted, away from the base (user, 2026-12-11)
+          const [r, sp] = withBase(w) ? keepAt(m, spots.get(w.id)) : place(m);
           if (!r) { add(labels, r0); continue; }
           add(labels, r);
           want.delete(w.id); units.delete(w.id); units.delete(f.id); spots.delete(w.id);

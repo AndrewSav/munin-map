@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-18T08:27:00Z'
-updated_date: '2026-12-11T07:22:29Z'
+updated_date: '2026-12-11T07:46:22Z'
 labels:
   - web
 dependencies: []
@@ -127,4 +127,6 @@ User (2026-12-11): a stack holding a player base shows the base's name first. Ch
 User (2026-12-11): give player base labels priority, so other labels give way. Changed: labels holding a base are placed before all others (then bigger stacks first, as before), and a base no longer starts a stack with the icons on or round it (as pins and creatures), so it gets its own label, under its icon where it can; it can still end up in a stack as a fallback, first line. Checked: over 6 places x zooms 5 to 8, every base on screen labelled, nearly all with a label of their own (was nearly none), most right under the icon; at a busy base the base name sits under its icon at zoom 6 and the portals' stack beside it. Counts 169 of 171 agree (2 under the top bar), stability 0 changes at 6 spots, clicks and taps, base coverage 7 to 10, stack reach at most 5.5 icon sizes. Test note: after a marker data reload the label state keeps the old item objects until the screen changes (labels draw the same: keys and labels unchanged); a test comparing items by identity then misses them.
 
 User (2026-12-11): the base should keep its stack, only take priority. Reverted the base being kept out of stacks; labels holding a base are still placed first, the base their first line. Also a stack's one line right over its own icons (OVER) may now cover other icons, as a lone label right under its own icon may (at zoom 6 a neighbouring icon had pushed the base's stack 88 px to the right). Checked: a busy base reads "<base> +13" over its portals at zooms 5.5 to 7 (1 to 2 px across, 5 to 11 px up from the knot's middle); every base on screen labelled, every one its label's first line; counts 173 of 175 (2 under the top bar); stability 0 changes at 6 spots; clicks and taps; base coverage 7 to 10; stack reach at most 5.9 icon sizes.
+
+User (2026-12-11): a base's label down-right of both its base and portal icons). Two causes: (1) a label with no room joined the nearest label, the base's stack, and the grown stack was placed afresh wherever it fitted (zoom 5: "Troll cave / ..." 100 px left of the base); (2) the base's label took the first spot clear of icons, a corner, as Haldor's always label took the spots at the base. Changed: a label holding a base takes the nearest spot, over icons or not (each spot tried clear of icons, then over them, before the next); a label with no room may still join a base's stack, but only at the spot the stack has (keepAt), so the base's label doesn't move for it. Checked: that base's label right beside its icons at zooms 5 to 6.5 (at 5 a Runestone joined it, still beside them); the busy base's over its portals at 5.5 to 7; every base labelled, base first; counts 171 of 173 (2 under the top bar); stability 0 changes at 6 spots; clicks, taps; coverage 7 to 10; stack reach at most 5.9 icon sizes.
 <!-- SECTION:NOTES:END -->
