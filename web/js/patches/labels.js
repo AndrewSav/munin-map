@@ -20,8 +20,8 @@
 //    for, a stack's every name included: each label showing is handed over with its markers through
 //    tips.labelAreas, and a click or a tap on a label does what one on its icon would.
 // The always-labelled kinds (spawn, bosses, traders, mini-boss lairs) keep upstream's rule; pins and
-// creatures (patches/creatures.js, moves) are never stacked; a player base's label is placed before
-// all others and doesn't start a stack with the icons round it, so the labels near it give way.
+// creatures (patches/creatures.js, moves) are never stacked; a label holding a player base is placed
+// before all others, so the labels near it give way, and the base is its first line.
 // Which labels show, and where, is decided once the map comes to rest and kept until what is on screen
 // changes (each marker's label and spot to the pixel), and through a glide or a zoom labels may drop
 // out, never come in or move, as upstream does.
@@ -166,13 +166,13 @@ export function forkLabels(ctx) {
   };
   // One rule for every label: never over another label; over icons only when no spot avoids them
   // (overIcons: the second pass). A label right under its own icon may cover icons in either pass,
-  // as upstream's does. (Moved labels and stacks had to avoid icons always, a stricter rule than the
+  // as upstream's does, and so may a stack's one line right over its own icons (OVER). (Moved labels and stacks had to avoid icons always, a stricter rule than the
   // labels round them, and a base's stack found no spot and went far away; user, 2026-12-11.)
   const tryAt = (u, s, pad, vi = 0, overIcons = false) => {
     if (u.variants) Object.assign(u, variantAt(u, s, vi));
     const r = rectOf(u, s);
     if (!r || hits(labels, r, pad)) return null;
-    if (!overIcons && (s !== 0 || u.variants) && hits(icons, r, 0, u.members)) return null;
+    if (!overIcons && (s !== 0 || u.variants) && s !== OVER && hits(icons, r, 0, u.members)) return null;   // (OVER: on its own icons, as a lone label under its own)
     return r;
   };
   // the first spot that takes a unit's label: clear of icons first, then over them; its rect and [spot, version, over icons]
@@ -196,9 +196,7 @@ export function forkLabels(ctx) {
   // a label with no room anywhere joins its nearest neighbour's.
   const makeUnits = (links = []) => {
     const units = new Map(), cand = placed.filter((q) => q.it.label && !q.it.always && q.n === 1);
-    // pins, creatures (they move: a stack built round one would wander) and player bases (their own
-    // label, placed first) don't start a stack with the icons round them
-    const alone = (q) => q.it.pin || q.it.moves || baseItem(q.it);
+    const alone = (q) => q.it.pin || q.it.moves;   // pins, and creatures (they move: a stack built round one would wander)
     const parent = new Map();
     const find = (q) => { while (parent.get(q) !== q) { parent.set(q, parent.get(parent.get(q))); q = parent.get(q); } return q; };
     for (const q of cand) parent.set(q, q);
