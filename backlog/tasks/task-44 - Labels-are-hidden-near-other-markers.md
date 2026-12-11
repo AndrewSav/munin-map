@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-18T08:27:00Z'
-updated_date: '2026-12-11T02:01:54Z'
+updated_date: '2026-12-11T06:08:35Z'
 labels:
   - web
 dependencies: []
@@ -123,4 +123,6 @@ User (2026-12-11): (1) one overlap rule for every label: lone labels under their
 User (2026-12-11, screenshot at zoom 6): expected the base's label as one line right over the portal cluster, between the Burial chamber and copper labels, not a two-line stack off to the upper right. Changed: a stack first tries one line right over its own icons (a new spot, OVER, centred on them; a lone label never goes over its own icon), then the spots round them nearest first, each with as many lines as fit there (a near spot with fewer lines now beats more lines further off). Now the base's label sits on the portals at zoom 6, 6.5 and 7; at 5.5 still beside them. Rechecked: counts 171 of 173 agree (the other 2 under the top bar); stability 0 changes at 6 spots; clicks, taps, Tooltips off; stack reach at most 4.9 icon sizes; base coverage 7 to 10 (passed 3 runs of 3; one earlier run missed the base at zoom 8, not reproduced: likely a relayout from a creature moving caught mid-fade).
 
 User (2026-12-11): a stack holding a player base shows the base's name first. Changed: in a stack's lines the base markers come first, then the rest nearest the label. Checked: every stack holding a base across 5 places and zooms 5.5, 6.5, 7.5 starts with the base's name. Where a base and one of its portals share a name, it reads "<name> ×2 +N".
+
+User (2026-12-11): give player base labels priority, so other labels give way. Changed: labels holding a base are placed before all others (then bigger stacks first, as before), and a base no longer starts a stack with the icons on or round it (as pins and creatures), so it gets its own label, under its icon where it can; it can still end up in a stack as a fallback, first line. Checked: over 6 places x zooms 5 to 8, every base on screen labelled, nearly all with a label of their own (was nearly none), most right under the icon; at a busy base the base name sits under its icon at zoom 6 and the portals' stack beside it. Counts 169 of 171 agree (2 under the top bar), stability 0 changes at 6 spots, clicks and taps, base coverage 7 to 10, stack reach at most 5.5 icon sizes. Test note: after a marker data reload the label state keeps the old item objects until the screen changes (labels draw the same: keys and labels unchanged); a test comparing items by identity then misses them.
 <!-- SECTION:NOTES:END -->
