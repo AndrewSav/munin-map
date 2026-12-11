@@ -20,7 +20,8 @@
 //    for, a stack's every name included: each label showing is handed over with its markers through
 //    tips.labelAreas, and a click or a tap on a label does what one on its icon would.
 // The always-labelled kinds (spawn, bosses, traders, mini-boss lairs) keep upstream's rule; pins and
-// creatures (patches/creatures.js, moves) are never stacked.
+// creatures (patches/creatures.js, moves) are never stacked; a player base's label is placed before
+// all others and doesn't start a stack with the icons round it, so the labels near it give way.
 // Which labels show, and where, is decided once the map comes to rest and kept until what is on screen
 // changes (each marker's label and spot to the pixel), and through a glide or a zoom labels may drop
 // out, never come in or move, as upstream does.
@@ -43,6 +44,8 @@ const SPOTS = [[0, 1], [0, 1, 0.25], [0, 1, -0.25], [0, 1, 0.5], [0, 1, -0.5],
   [1, 0, 0.5], [1, 0, -0.5], [-1, 0, 0.5], [-1, 0, -0.5], [1, 1], [-1, 1], [1, -1], [-1, -1],
   [0, 0]];   // the last: a stack's one-line label right over its own icons (place)
 const OVER = SPOTS.length - 1;
+// a player base (upstream's auto-detected bases): its label is placed first and leads its stack
+const baseItem = (it) => !!(it.src && it.src.m && it.src.m.cat === 'base');
 // Icons this close (in icon sizes) share one stack from the start, placed before the single labels:
 // on top of each other, one label can't be told from the next (two beds side by side, apart on
 // screen when zoomed in, keep their own labels). Icons with the same name share one ("Lox ×3") from
@@ -145,7 +148,7 @@ export function forkLabels(ctx) {
     const [ax, ay] = b ? anchorOf(b, s) : [0, 0];
     // a player base's name first when the stack has one (user, 2026-12-11; it replaces the earlier
     // "nearest icon first, whatever its kind"): a base's stack reads as the base, not as a map pin in it
-    const isBase = (q) => (q.it.src && q.it.src.m && q.it.src.m.cat === 'base' ? 0 : 1);
+    const isBase = (q) => (baseItem(q.it) ? 0 : 1);
     const ms = [...u.members].sort((a, c) => isBase(a) - isBase(c) || ((a.x - ax) ** 2 + (a.y - ay) ** 2) - ((c.x - ax) ** 2 + (c.y - ay) ** 2));
     const lines = stackLines(ms, max), out = { lines, w: Math.max(...lines.map((t) => labelWidth(t, font))), h: lines.length * LINE + 2 };
     (u.cache || (u.cache = new Map())).set(ck, out);
@@ -193,7 +196,9 @@ export function forkLabels(ctx) {
   // a label with no room anywhere joins its nearest neighbour's.
   const makeUnits = (links = []) => {
     const units = new Map(), cand = placed.filter((q) => q.it.label && !q.it.always && q.n === 1);
-    const alone = (q) => q.it.pin || q.it.moves;   // pins, and creatures (they move: a stack built round one would wander)
+    // pins, creatures (they move: a stack built round one would wander) and player bases (their own
+    // label, placed first) don't start a stack with the icons round them
+    const alone = (q) => q.it.pin || q.it.moves || baseItem(q.it);
     const parent = new Map();
     const find = (q) => { while (parent.get(q) !== q) { parent.set(q, parent.get(parent.get(q))); q = parent.get(q); } return q; };
     for (const q of cand) parent.set(q, q);
@@ -241,6 +246,7 @@ export function forkLabels(ctx) {
   };
 
   let want = new Map();   // unit id -> rect
+  const withBase = (u) => [...u.members].some((q) => baseItem(q.it));
   // spawn and boss names always show and claim their space first (as upstream)
   const fresh = () => {
     labels = new Map(); want = new Map();
@@ -261,8 +267,11 @@ export function forkLabels(ctx) {
     // wherever an earlier view (zoomed out, say) had pushed them, a corner with room under the icon
     // (user, 2026-12-11). The same screen gives the same layout, so nothing flickers; while the map
     // moves, the labels showing stay put (below).
-    // bigger stacks first: a knot of icons needs its label most, and a lone label nearby takes what is left
-    for (const u of [...units.values()].sort((a, c) => c.keys.length - a.keys.length)) if (!want.has(u.id)) {
+    // labels holding a player base first (user, 2026-12-11: the others give way to them), then bigger
+    // stacks: a knot of icons needs its label most, and a lone label nearby takes what is left
+    const order = [...units.values()].map((u) => [u, withBase(u) ? 1 : 0]);
+    order.sort((a, c) => c[1] - a[1] || c[0].keys.length - a[0].keys.length);
+    for (const [u] of order) if (!want.has(u.id)) {
       const [r, sp] = place(u);
       if (r) { add(labels, r); want.set(u.id, r); spots.set(u.id, sp); } else failed.push(u);
     }

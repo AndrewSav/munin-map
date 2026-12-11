@@ -418,6 +418,9 @@ its portals and beds.
   markers). Two lines with the tooltip mode on, four with it off; with no room for that, one line,
   "Name +N". A stack's icons stay close together, and bigger stacks get their spot first. Pins and
   creatures always keep their own labels.
+- **Player bases first**: a base's label is placed before all others and isn't stacked with the
+  icons round it, so the labels near it give way; where it ends up in a stack all the same, it is
+  the stack's first line.
 - **Hover a label** (tooltip mode on): the tooltip lists everything the label stands for, a stack's
   every name included, as hovering its icons would. A click or a tap on a label does what one on
   its icon would; on a stack it asks which (see the tooltip mode).
