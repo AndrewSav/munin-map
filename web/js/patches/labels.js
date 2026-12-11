@@ -151,7 +151,11 @@ export function forkLabels(ctx) {
     // a player base's name first when the stack has one (user, 2026-12-11; it replaces the earlier
     // "nearest icon first, whatever its kind"): a base's stack reads as the base, not as a map pin in it
     const isBase = (q) => (baseItem(q.it) ? 0 : 1);
-    const ms = [...u.members].sort((a, c) => isBase(a) - isBase(c) || ((a.x - ax) ** 2 + (a.y - ay) ** 2) - ((c.x - ax) ** 2 + (c.y - ay) ** 2));
+    // (distances within a pixel count as equal, then by key: a tie decided by a fraction of a pixel
+    // swapped a stack's first line after a drag, and the label, centred, shifted with its width;
+    // user, 2026-12-11: labels reshuffled on every drag)
+    const dist = (q) => Math.hypot(q.x - ax, q.y - ay);
+    const ms = [...u.members].sort((a, c) => isBase(a) - isBase(c) || (Math.abs(dist(a) - dist(c)) >= 1 ? dist(a) - dist(c) : (key(a.it) < key(c.it) ? -1 : key(a.it) > key(c.it) ? 1 : 0)));
     const lines = stackLines(ms, max), out = { lines, w: Math.max(...lines.map((t) => labelWidth(t, font))), h: lines.length * LINE + 2 };
     (u.cache || (u.cache = new Map())).set(ck, out);
     return out;
