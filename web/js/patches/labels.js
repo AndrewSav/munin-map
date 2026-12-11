@@ -20,7 +20,7 @@
 //    for, a stack's every name included: each label showing is handed over with its markers through
 //    tips.labelAreas, and a click or a tap on a label does what one on its icon would.
 // The always-labelled kinds (spawn, bosses, traders, mini-boss lairs) keep upstream's rule; pins and
-// creatures (patches/creatures.js, moves) are never stacked; a label holding a player base is placed
+// creatures (patches/creatures.js, moves) share a stack only with their kind ("Lox ×3"); a label holding a player base is placed
 // before all others, so the labels near it give way, and the base is its first line.
 // Which labels show, and where, is decided once the map comes to rest and kept until what is on screen
 // changes (each marker's label and spot to the pixel), and through a glide or a zoom labels may drop
@@ -214,7 +214,8 @@ export function forkLabels(ctx) {
   // a label with no room anywhere joins its nearest neighbour's.
   const makeUnits = (links = []) => {
     const units = new Map(), cand = placed.filter((q) => q.it.label && !q.it.always && q.n === 1);
-    const alone = (q) => q.it.pin || q.it.moves;   // pins, and creatures (they move: a stack built round one would wander)
+    const alone = (q) => q.it.pin;   // pins keep their own labels (creatures: only with their kind, compact)
+    const solo = (q) => q.it.pin || q.it.moves;   // and joins (links) never take a creature in
     const parent = new Map();
     const find = (q) => { while (parent.get(q) !== q) { parent.set(q, parent.get(parent.get(q))); q = parent.get(q); } return q; };
     for (const q of cand) parent.set(q, q);
@@ -237,7 +238,7 @@ export function forkLabels(ctx) {
           parent.set(a, b); members.set(b, ga.concat(gb)); members.delete(a);
         }
     }
-    for (const [a, b] of links) { const qa = byKey.get(a), qb = byKey.get(b); if (parent.has(qa) && parent.has(qb) && !alone(qa) && !alone(qb)) parent.set(find(qa), find(qb)); }
+    for (const [a, b] of links) { const qa = byKey.get(a), qb = byKey.get(b); if (parent.has(qa) && parent.has(qb) && !solo(qa) && !solo(qb)) parent.set(find(qa), find(qb)); }
     const groups = new Map();
     for (const q of cand) { const r = find(q); let g = groups.get(r); if (!g) groups.set(r, (g = [])); g.push(q); }
     for (const g of groups.values()) { const u = unitOf(g); units.set(u.id, u); }
@@ -298,7 +299,10 @@ export function forkLabels(ctx) {
   // (merges chained from neighbour to neighbour, and a stack's label ended up far from most of them)
   const SPREAD = 4;
   const compact = (ms) => {
-    if (ms.some((q) => q.it.pin || q.it.moves)) return false;   // pins and creatures never join a stack
+    if (ms.some((q) => q.it.pin)) return false;   // pins never join a stack
+    // creatures only with creatures of their kind ("Lox ×3": a herd, user, 2026-12-11), never with
+    // anything else (a stack built round one would wander)
+    if (ms.some((q) => q.it.moves) && !ms.every((q) => q.it.moves && String(q.it.label) === String(ms[0].it.label))) return false;
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (const q of ms) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }
     return x1 - x0 <= grow * SPREAD && y1 - y0 <= grow * SPREAD;
