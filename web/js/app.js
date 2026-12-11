@@ -25,6 +25,7 @@ import './patches/clock.js';   // patches: TASK-2 (the clock chip and its Settin
 import { claimPing } from './patches/claims.js';   // patches: TASK-20
 import { tips } from './patches/tooltips.js';   // patches: TASK-49.1 (the tooltip mode and its Patches switch)
 import './patches/creatures.js';   // patches: TASK-43 (bosses and big enemies, and their Settings switches)
+import './patches/popup-fit.js';   // patches: TASK-53 (popups pan clear of the top bar and the side panel)
 
 const $ = (s) => document.querySelector(s);
 

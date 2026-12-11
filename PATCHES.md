@@ -448,3 +448,19 @@ request for issue #35 (branch `fix-alt-biomes-reload`), unmarked so that it stay
 when upstream takes the change, the rebase drops ours, and this entry goes with it.
 
 Task: [TASK-52](backlog/tasks/task-52%20-%20Alt-biomes-stripes-missing-after-page-reload.md)
+
+## Popups pan clear of the top bar and the side panel
+
+For everyone: a popup that moves the map to fit, such as a base window, the new pin form or a marker's
+popup, now ends clear of the top bar and the side panel, not partly under them.
+
+- A popup taller than the map area left visible scrolls inside, so all of it can be reached.
+- A popup whose content grows after it opens (the pin form's claim block, a base window's summary)
+  is fitted again.
+- Popups that don't move the map (a portal's other end, a creature) are unchanged.
+
+How it differs from upstream: Leaflet fits a popup inside the whole map, which runs under the bars,
+and pans only when the popup opens. No new settings. In `web/js/patches/popup-fit.js`, from one
+marked import in `web/js/app.js`.
+
+Task: [TASK-53](backlog/tasks/task-53%20-%20Popups-that-pan-into-view-stay-clear-of-the-top-bar-and-the-side-panel.md)
