@@ -42,8 +42,10 @@ const NOCACHE = (() => { try { return new URLSearchParams(location.search).get('
 const SPOTS = [[0, 1], [0, 1, 0.25], [0, 1, -0.25], [0, 1, 0.5], [0, 1, -0.5],
   [1, 0], [-1, 0], [0, -1], [0, -1, 0.25], [0, -1, -0.25], [0, -1, 0.5], [0, -1, -0.5],
   [1, 0, 0.5], [1, 0, -0.5], [-1, 0, 0.5], [-1, 0, -0.5], [1, 1], [-1, 1], [1, -1], [-1, -1],
-  [0, 0]];   // the last: a stack's one-line label right over its own icons (place)
-const OVER = SPOTS.length - 1;
+  [0, 0], [0, 0, -0.5], [0, 0, 0.5], [0, 0, -0.75], [0, 0, 0.75]];   // the last five: a stack's one-line label
+// right over its own icons, then nudged up or down a half and three quarters of a line (place):
+// centred, it missed a trader's label under it by a few pixels and went beside the icons (user, 2026-12-11)
+const OVER = SPOTS.length - 5, isOver = (s) => s >= OVER;
 // a player base (upstream's auto-detected bases): its label is placed first and leads its stack
 const baseItem = (it) => !!(it.src && it.src.m && it.src.m.cat === 'base');
 // Icons this close (in icon sizes) share one stack from the start, placed before the single labels:
@@ -161,7 +163,7 @@ export function forkLabels(ctx) {
     if (!b) return null;
     const { x0, x1, y0, y1 } = b, [ox, oy, slide = 0] = SPOTS[s];
     const lx = ox > 0 ? x1 + 2 : ox < 0 ? x0 - 2 - u.w : (x0 + x1) / 2 - u.w / 2 + (oy ? slide * u.w : 0);
-    const ly = oy > 0 ? y1 : oy < 0 ? y0 - u.h : (y0 + y1) / 2 - u.h / 2 + (ox ? slide * u.h : 0);   // (OVER: centred on the icons)
+    const ly = oy > 0 ? y1 : oy < 0 ? y0 - u.h : (y0 + y1) / 2 - u.h / 2 + slide * u.h;   // (beside or over the icons: slid up or down)
     return { x0: lx, x1: lx + u.w, y0: ly, y1: ly + u.h };
   };
   // One rule for every label: never over another label; over icons only when no spot avoids them
@@ -172,7 +174,7 @@ export function forkLabels(ctx) {
     if (u.variants) Object.assign(u, variantAt(u, s, vi));
     const r = rectOf(u, s);
     if (!r || hits(labels, r, pad)) return null;
-    if (!overIcons && (s !== 0 || u.variants) && s !== OVER && hits(icons, r, 0, u.members)) return null;   // (OVER: on its own icons, as a lone label under its own)
+    if (!overIcons && (s !== 0 || u.variants) && !isOver(s) && hits(icons, r, 0, u.members)) return null;   // (OVER: on its own icons, as a lone label under its own)
     return r;
   };
   // the first spot that takes a unit's label: clear of icons first, then over them; its rect and [spot, version, over icons]
@@ -194,7 +196,7 @@ export function forkLabels(ctx) {
     const nv = u.variants ? u.variants.length : 1;
     const passes = withBase(u) ? [[false, true]] : [[false], [true]];
     for (const pass of passes) {
-      if (u.variants) for (const over of pass) { const r = tryAt(u, OVER, pad, nv - 1, over); if (r) return [r, [OVER, nv - 1, over]]; }
+      if (u.variants) for (let s = OVER; s < SPOTS.length; s++) for (const over of pass) { const r = tryAt(u, s, pad, nv - 1, over); if (r) return [r, [s, nv - 1, over]]; }
       for (let s = 0; s < OVER; s++)
         for (let vi = 0; vi < nv; vi++)
           for (const over of pass) { const r = tryAt(u, s, pad, vi, over); if (r) return [r, [s, vi, over]]; }
