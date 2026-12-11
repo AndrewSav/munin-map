@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-18T08:27:00Z'
-updated_date: '2026-12-11T01:51:59Z'
+updated_date: '2026-12-11T02:01:54Z'
 labels:
   - web
 dependencies: []
@@ -121,4 +121,6 @@ User (2026-12-11): drop the special treatment of zoom 5 to 6 (same-kind markers 
 User (2026-12-11): (1) one overlap rule for every label: lone labels under their icon could cover icons, but moved labels and stacks could not touch any icon, so in a dense area the base's stack found no spot and went to "Bear +30" far up; (2) no stacks built on creatures (they move); (3) the count as "+N" everywhere (was "+N more" on a stack's last line and "Name +N" on one line). Changed: every label keeps clear of other labels and avoids icons where any spot allows, a second pass lets it cover icons before it would join a stack; pins and creatures (creatures.js items now carry moves: true) never join a stack; "+N" on a stack's last line. Also: same-name and on-top-of-each-other stacks are joined only while compact (a row of same-named markers made one stack of 75 at zoom 5, now at most 30 there); and in the tooltip mode the pointer on a label means the label even over an icon (labels are drawn over icons; hovering a stack lying over an icon showed the icon). Checked: the base's markers in one stack at zoom 5.5 to 7 (beside the portals at 5.5, under them at 7); stack reach at 6 views at most 5.8 icon sizes; stability 0 changes at 6 spots (zoom 5 to 7); counts 170 of 170 agree; base coverage 7 to 10; clicks, taps, Tooltips off as before. 19 of 111 stacks at zoom 5.5 now lie over other icons (second pass), none at zoom 7.
 
 User (2026-12-11, screenshot at zoom 6): expected the base's label as one line right over the portal cluster, between the Burial chamber and copper labels, not a two-line stack off to the upper right. Changed: a stack first tries one line right over its own icons (a new spot, OVER, centred on them; a lone label never goes over its own icon), then the spots round them nearest first, each with as many lines as fit there (a near spot with fewer lines now beats more lines further off). Now the base's label sits on the portals at zoom 6, 6.5 and 7; at 5.5 still beside them. Rechecked: counts 171 of 173 agree (the other 2 under the top bar); stability 0 changes at 6 spots; clicks, taps, Tooltips off; stack reach at most 4.9 icon sizes; base coverage 7 to 10 (passed 3 runs of 3; one earlier run missed the base at zoom 8, not reproduced: likely a relayout from a creature moving caught mid-fade).
+
+User (2026-12-11): a stack holding a player base shows the base's name first. Changed: in a stack's lines the base markers come first, then the rest nearest the label. Checked: every stack holding a base across 5 places and zooms 5.5, 6.5, 7.5 starts with the base's name. Where a base and one of its portals share a name, it reads "<name> ×2 +N".
 <!-- SECTION:NOTES:END -->
