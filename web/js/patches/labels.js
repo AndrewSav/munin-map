@@ -40,7 +40,9 @@ const NOCACHE = (() => { try { return new URLSearchParams(location.search).get('
 // but the first keeps clear of other icons too.
 const SPOTS = [[0, 1], [0, 1, 0.25], [0, 1, -0.25], [0, 1, 0.5], [0, 1, -0.5],
   [1, 0], [-1, 0], [0, -1], [0, -1, 0.25], [0, -1, -0.25], [0, -1, 0.5], [0, -1, -0.5],
-  [1, 0, 0.5], [1, 0, -0.5], [-1, 0, 0.5], [-1, 0, -0.5], [1, 1], [-1, 1], [1, -1], [-1, -1]];
+  [1, 0, 0.5], [1, 0, -0.5], [-1, 0, 0.5], [-1, 0, -0.5], [1, 1], [-1, 1], [1, -1], [-1, -1],
+  [0, 0]];   // the last: a stack's one-line label right over its own icons (place)
+const OVER = SPOTS.length - 1;
 // Icons this close (in icon sizes) share one stack from the start, placed before the single labels:
 // on top of each other, one label can't be told from the next (two beds side by side, apart on
 // screen when zoomed in, keep their own labels). Icons with the same name share one ("Lox ×3") from
@@ -153,7 +155,7 @@ export function forkLabels(ctx) {
     if (!b) return null;
     const { x0, x1, y0, y1 } = b, [ox, oy, slide = 0] = SPOTS[s];
     const lx = ox > 0 ? x1 + 2 : ox < 0 ? x0 - 2 - u.w : (x0 + x1) / 2 - u.w / 2 + (oy ? slide * u.w : 0);
-    const ly = oy > 0 ? y1 : oy < 0 ? y0 - u.h : (y0 + y1) / 2 - u.h / 2 + (ox ? slide * u.h : 0);
+    const ly = oy > 0 ? y1 : oy < 0 ? y0 - u.h : (y0 + y1) / 2 - u.h / 2 + (ox ? slide * u.h : 0);   // (OVER: centred on the icons)
     return { x0: lx, x1: lx + u.w, y0: ly, y1: ly + u.h };
   };
   // One rule for every label: never over another label; over icons only when no spot avoids them
@@ -168,11 +170,17 @@ export function forkLabels(ctx) {
     return r;
   };
   // the first spot that takes a unit's label: clear of icons first, then over them; its rect and [spot, version, over icons]
+  // A stack first tries one line right over its own icons (a base's
+  // portals, for one: user, 2026-12-11), then the spots round them, nearest first, each with as many lines as
+  // fit there (a spot next to the icons with fewer lines beats more lines further off). A lone
+  // label never goes over its own icon.
   const place = (u, pad = ENTER) => {
     const nv = u.variants ? u.variants.length : 1;
-    for (const over of [false, true])
-      for (let vi = 0; vi < nv; vi++)
-        for (let s = 0; s < SPOTS.length; s++) { const r = tryAt(u, s, pad, vi, over); if (r) return [r, [s, vi, over]]; }
+    for (const over of [false, true]) {
+      if (u.variants) { const r = tryAt(u, OVER, pad, nv - 1, over); if (r) return [r, [OVER, nv - 1, over]]; }
+      for (let s = 0; s < OVER; s++)
+        for (let vi = 0; vi < nv; vi++) { const r = tryAt(u, s, pad, vi, over); if (r) return [r, [s, vi, over]]; }
+    }
     return [null, null];
   };
 
