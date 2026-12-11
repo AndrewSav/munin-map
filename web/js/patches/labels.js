@@ -135,15 +135,18 @@ export function forkLabels(ctx) {
     const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2, [ox, oy] = SPOTS[s];
     return [ox > 0 ? b.x1 : ox < 0 ? b.x0 : cx, oy > 0 ? b.y1 : oy < 0 ? b.y0 : cy];
   };
-  // A stack's lines for spot s, version vi (4, 2 or 1 lines): the member whose icon is nearest the
-  // label first, so the name read first is the icon beside it, then outwards (they were in the
+  // A stack's lines for spot s, version vi (4, 2 or 1 lines): a player base first, then the member
+  // whose icon is nearest the label, so the name read first is the icon beside it, then outwards (they were in the
   // marker list's order, and a stack's first name could belong to an icon on its far side)
   const variantAt = (u, s, vi) => {
     const b = boxOf(u), max = u.variants[vi];
     const ck = `${s}|${max}`;
     if (u.cache && u.cache.has(ck)) return u.cache.get(ck);
     const [ax, ay] = b ? anchorOf(b, s) : [0, 0];
-    const ms = [...u.members].sort((a, c) => ((a.x - ax) ** 2 + (a.y - ay) ** 2) - ((c.x - ax) ** 2 + (c.y - ay) ** 2));
+    // a player base's name first when the stack has one (user, 2026-12-11; it replaces the earlier
+    // "nearest icon first, whatever its kind"): a base's stack reads as the base, not as a map pin in it
+    const isBase = (q) => (q.it.src && q.it.src.m && q.it.src.m.cat === 'base' ? 0 : 1);
+    const ms = [...u.members].sort((a, c) => isBase(a) - isBase(c) || ((a.x - ax) ** 2 + (a.y - ay) ** 2) - ((c.x - ax) ** 2 + (c.y - ay) ** 2));
     const lines = stackLines(ms, max), out = { lines, w: Math.max(...lines.map((t) => labelWidth(t, font))), h: lines.length * LINE + 2 };
     (u.cache || (u.cache = new Map())).set(ck, out);
     return out;
