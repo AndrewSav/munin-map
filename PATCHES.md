@@ -416,8 +416,9 @@ its portals and beds.
   share one label; so do labels that find no room anywhere, with the nearest label. One name a
   line, the first the icon nearest the label, the last "+N" when there are more (N counts
   markers). Two lines with the tooltip mode on, four with it off; with no room for that, one line,
-  "Name +N". A stack's icons stay close together, and bigger stacks get their spot first. Pins and
-  creatures always keep their own labels.
+  "Name +N". A stack's icons stay close together, and bigger stacks get their spot first. Pins always
+  keep their own labels; creatures share one only with their kind standing together ("Lox ×3"),
+  never with anything else.
 - **Player bases first**: a label holding a base, on its own or a stack with the icons round it,
   is placed before all others, in the nearest spot to the base, so the labels near it give way; in
   a stack the base is the first line. A label with no room may join it, but only where it already
