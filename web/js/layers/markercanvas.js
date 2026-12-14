@@ -9,6 +9,7 @@ import { metersPerPixel } from '../crs.js';
 import { layerState } from '../layerstate.js';
 import { tips } from '../patches/tooltips.js';   // patches: TASK-49.1
 import { forkLabels } from '../patches/labels.js';   // patches: TASK-44
+import { badges } from '../patches/badges.js';   // patches: TASK-54 (the Count badges switch)
 
 const LABEL_FONT = '600 11px';
 const iconCache = new Map();   // "name|color" -> canvas with the icon and its drop shadow, or 'loading'
@@ -496,7 +497,7 @@ class MarkerGL extends L.Layer {
     // Zoomed out, markers of the same kind that overlap on screen draw as one with a count (portals
     // by the hundred in a busy world): far fewer icons and labels. In list order, so the first of a
     // group (and its spot) stays put as the zoom changes; spawn, bosses, traders and pins never group.
-    if (v.zoom < GROUP_ZOOM) {
+    if (v.zoom < GROUP_ZOOM && badges.on) {   // patches: TASK-54
       const heads = [], grid = new Map(), R2 = GROUP_PX * GROUP_PX;
       for (const q of placed) {
         if (q.it.always || q.it.pin) { heads.push(q); continue; }
