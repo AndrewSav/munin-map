@@ -465,3 +465,18 @@ and pans only when the popup opens. No new settings. In `web/js/patches/popup-fi
 marked import in `web/js/app.js`.
 
 Task: [TASK-53](backlog/tasks/task-53%20-%20Popups-that-pan-into-view-stay-clear-of-the-top-bar-and-the-side-panel.md)
+
+## Count badges can be switched off
+
+For everyone: zoomed out, markers with the same icon close together are drawn as one icon with a
+count. A **Count badges** switch in the Patches group, on by default, turns that off: every marker is
+then drawn as its own icon at every zoom, with no badge, and hovering in tooltip mode lists the
+markers that are really under the pointer, not a group's members far away.
+
+- The switch takes effect at once and is kept in the browser.
+
+How it differs from upstream: upstream always groups below zoom 6 and has no switch. In
+`web/js/patches/badges.js`, read from one marked line each in `web/js/layers/markercanvas.js` and
+`web/js/patches/tooltip-mode.js`.
+
+Task: [TASK-54](backlog/tasks/task-54%20-%20Count-badges-can-be-switched-off.md)

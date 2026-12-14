@@ -40,6 +40,7 @@ import { vegAt } from './veg-tips.js';   // TASK-49.2: trees, bushes, rocks, pla
 import { activityAt } from './activity-tip.js';   // TASK-49.3: the square's activity, while Ctrl is held
 import { openPlace, placeAt, placeKey } from './place-window.js';   // TASK-49.4: the place window
 import { openBase } from './base-window.js';   // TASK-49.5: the base window
+import { badges } from './badges.js';   // TASK-54: grouping can be switched off
 
 const ROWS = 20;           // rows in a list, then "+N more" (raised from 5 for label stacks, TASK-44, 2026-12-10)
 const NEAR = 15;           // px: the nearest icon this close is under the pointer (markercanvas.js hit)
@@ -293,7 +294,7 @@ function thingsAt(cp) {
       if (d <= on) out.push(...all);
       if (!best || d < best.d) best = all[0];
     };
-    if (v && v.zoom < GROUP_ZOOM) for (const h of groupHeads(src.items, v)) one(h.it, h.members);
+    if (v && v.zoom < GROUP_ZOOM && badges.on) for (const h of groupHeads(src.items, v)) one(h.it, h.members);
     else for (const it of src.items) one(it, null);
   }
   if (!out.length && best) out.push(...(best.rest || [best]));
