@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-18T08:27:00Z'
-updated_date: '2026-12-11T09:44:52Z'
+updated_date: '2026-12-14T18:10:07Z'
 labels:
   - web
 dependencies: []
@@ -33,13 +33,12 @@ The local server (patches-tools/local-test/) with the copied world is where to b
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Where markers have room, the labels look as before
-- [x] #2 Moving and zooming the map does not make labels flicker or jump (labels are still chosen while the map is still)
-- [x] #3 PATCHES.md has an entry for this change: what changes for viewers, and how it differs from upstream
-- [x] #4 With the tooltip mode on (TASK-49.1), hovering a label that stands for several markers lists them: the label code fills the tips.labelAreas hook in patches/tooltip-mode.js
-- [x] #5 In a base with beds and portals, at every zoom from 7, every bed and portal name is either on the map or in the tooltip of the label that stands for it
-- [x] #6 A tap on a label on a touch screen shows the same tooltip as hovering it
-- [x] #7 Labels follow the map during a glide
+- [x] #1 Moving and zooming the map does not make labels flicker or jump (labels are still chosen while the map is still)
+- [x] #2 PATCHES.md has an entry for this change: what changes for viewers, and how it differs from upstream
+- [x] #3 With the tooltip mode on (TASK-49.1), hovering a label that stands for several markers lists them: the label code fills the tips.labelAreas hook in patches/tooltip-mode.js
+- [x] #4 In a base with beds and portals, at every zoom from 7, every bed and portal name is either on the map or in the tooltip of the label that stands for it
+- [x] #5 A tap on a label on a touch screen shows the same tooltip as hovering it
+- [x] #6 Labels follow the map during a glide
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -135,4 +134,8 @@ User (2026-12-11): with the trader layer off a base's stack sat right over its i
 User (2026-12-11): labels reshuffled on every drag of the map. Measured with a drag test (15 drags of 150 to 270 px at 5 places, zoom 5.5 to 7; labels well inside the screen before and after, compared on the map): 21 of about 1040 moved and 7 regrouped. Cause of the moves: a stack's first line is its member nearest the label's anchor; two members at equal distances were ordered by a fraction of a pixel, which a drag changed, so the first line swapped, the label's width changed, and the label, centred, shifted 20 to 70 px. Changed: distances within a pixel count as equal and are ordered by key. Now 0 moved and 0 regrouped across the same drags. Tried and dropped: keeping the spots of the layout before when only the position changed (it brought moves to 17, the tie fix alone to 0). Rechecked: stability 0 changes at 6 spots, clicks, taps, coverage 7 to 10, every base labelled with its name first, the base by the trader over its icons at zooms 5 to 6.5; stack counts agree except 4 labels under page buttons or the top bar.
 
 User (2026-12-11, screenshots of three Loxes): the middle Lox's label slid right, more so zoomed out. Cause: creatures were kept out of every stack, so each Lox needed its own label and they pushed one another to the shifted and side spots (measured on the test map with creatures on: in each herd one label centred, the others 12 to 27 px off). Changed (user: sensible): creatures share a stack only with creatures of their kind standing together ("Lox ×3"), never with anything else; joins of labels with no room still never take a creature in. Checked: three herds at zoom 6 to 9, every herd one label within 3 px of its icons' middle, split into single labels where they stand apart at 9; no stack mixes a creature with anything else. Rechecked with creatures on: stability 0 changes at 6 spots, clicks and taps, coverage 7 to 10, the drag test 0 moved; stack counts agree except 4 labels under page buttons or the top bar.
+
+Criterion 1 (where markers have room, labels look as before) dropped 2026-12-11 (user): not something a viewer can judge by eye, and no check of mine proves it. What the checks show instead: lone labels with room sit centred under their icons as upstream draws them (most labels in the comparison against ?labels=upstream were in the same place).
+
+Count badges back to upstream's zoom 6 (2026-12-15, user): stopping them at zoom 5 (41f6fe2) is undone. The user finds the badges unhelpful on the whole, and TASK-54 adds a switch that turns grouping off at every zoom instead. Between zoom 5 and 6 a badged icon again has no label, as upstream; labels.js already skips grouped icons (q.n === 1).
 <!-- SECTION:NOTES:END -->
