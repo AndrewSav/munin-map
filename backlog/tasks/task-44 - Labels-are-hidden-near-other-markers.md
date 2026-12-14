@@ -1,11 +1,11 @@
 ---
 id: TASK-44
 title: Labels are hidden near other markers
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-18T08:27:00Z'
-updated_date: '2026-12-14T18:10:07Z'
+updated_date: '2026-12-14T18:25:18Z'
 labels:
   - web
 dependencies: []
@@ -138,4 +138,18 @@ User (2026-12-11, screenshots of three Loxes): the middle Lox's label slid right
 Criterion 1 (where markers have room, labels look as before) dropped 2026-12-11 (user): not something a viewer can judge by eye, and no check of mine proves it. What the checks show instead: lone labels with room sit centred under their icons as upstream draws them (most labels in the comparison against ?labels=upstream were in the same place).
 
 Count badges back to upstream's zoom 6 (2026-12-15, user): stopping them at zoom 5 (41f6fe2) is undone. The user finds the badges unhelpful on the whole, and TASK-54 adds a switch that turns grouping off at every zoom instead. Between zoom 5 and 6 a badged icon again has no label, as upstream; labels.js already skips grouped icons (q.n === 1).
+
+Bases before traders (2026-12-15, user): not wanted. The always-labelled kinds (spawn, boss altars, traders, mini-boss lairs) keep their place first; a base's label is placed first among the rest, as now.
+
+Tooltip zoomed out with badges on (2026-12-15, user): left as it is (each group under the pointer lists all its members). The user turns badges off (TASK-54) and won't judge the grouped mode further.
+
+Spot order (2026-12-15, user): keep the current order (under, under slid, right, left, above...).
+
+User review (2026-12-15): stacks with the tooltip mode off and smoothness at zoom 5 to 6 are fine.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Marker labels on the WebGL map hide less near other markers (web/js/patches/labels.js, called from one marked line in markercanvas.js). A label that does not fit under its icon tries other spots around it; icons on top of each other, and same-name markers close together, share a stack ("Name +N", "Lox ×3"); labels with no room join a nearby stack. Player bases are placed first among the ordinary labels and lead their stack; the always-labelled kinds keep upstream's rule. Labels are laid out while the map is still and hold still across drags; in tooltip mode hovering or tapping a label lists every marker it stands for. Checked headless on the test map: stability, drags (0 of about 1030 moved), clicks and taps, base and portal coverage at zoom 7 to 10, every base labelled with its name first; reviewed by the user. Count badges stay upstream's (below zoom 6); TASK-54 makes them optional.
+<!-- SECTION:FINAL_SUMMARY:END -->
