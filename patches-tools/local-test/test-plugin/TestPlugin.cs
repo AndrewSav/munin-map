@@ -12,6 +12,7 @@
 //     move <zdoid> <x> <z>       move a ZDO
 //     del <zdoid>                destroy a ZDO
 //     save                       save the world now
+//     locations                  every location prefab in the world, with how many there are
 //     raid <event> <x> <z>       start a raid there (the game's event names: army_eikthyr, army_theelder,
 //                                army_bonemass, army_moder, army_goblin, foresttrolls, skeletons...)
 //     raid stop                  end the raid going on
@@ -216,6 +217,18 @@ public class MuninTestHelper : BaseUnityPlugin
                 watched.Clear(); waiting.Clear();
                 Logger.LogInfo("TEST watch " + a[1]);
                 break;
+            case "locations":
+            {
+                var n = new SortedDictionary<string, int>(StringComparer.Ordinal);
+                foreach (var li in ZoneSystem.instance.m_locationInstances.Values)
+                {
+                    string p = li.m_location?.m_prefabName ?? "?";
+                    n[p] = n.TryGetValue(p, out int c) ? c + 1 : 1;
+                }
+                foreach (var kv in n) Logger.LogInfo("TEST loc " + kv.Key + " " + kv.Value);
+                Logger.LogInfo("TEST locations " + n.Count + " kinds");
+                break;
+            }
             case "save":
                 ZNet.instance.Save(true);
                 Logger.LogInfo("TEST saved");
