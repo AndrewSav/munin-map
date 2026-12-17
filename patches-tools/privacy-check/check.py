@@ -5,13 +5,15 @@
 # The terms are kept out of the repo, in patches-tools/local-test/data/ (gitignored):
 #   privacy-terms.txt       written by hand: one term a line, "re:<regex>" for a pattern, "#" comments;
 #                           a term with "@<path prefix>" after it is allowed under that prefix
+#                           (several: "term @docs/ @README.md")
 #   privacy-terms.auto.txt  made here: the players on the local map (all of them, with the owners of
 #                           beds and tombstones), the names players gave things there (bases, portals,
 #                           map pins, signs) and the values in local-test/settings.psd1, the last two
 #                           less any word upstream's code already uses (game names). Refreshed when
 #                           the local map answers, adding to the names seen before: the local map
 #                           may be running another world for a while (the fully generated one has
-#                           no portals or bases), and a name once seen stays private.
+#                           no portals or bases), and a name once seen stays private. A name that is
+#                           also a word in code (a player called Mono) gets its " @<path>" here by hand.
 #
 #   python check.py staged | msg <file> | push      (push: the hook's stdin)
 #   python check.py terms                           (list the terms in force)
@@ -72,8 +74,9 @@ def refresh_auto():
     tag = git('describe', '--tags', '--abbrev=0', 'upstream/main').strip() or 'HEAD'
     keep = {n.strip() for n in names if len(n.strip()) >= 3 and not upstream_has(n.strip(), tag)}
     keep |= {n.strip() for n in people if len(n.strip()) >= 3}
-    if os.path.isfile(AUTO):   # names seen before stay
-        keep |= {l.strip() for l in open(AUTO, encoding='utf-8') if l.strip() and not l.lstrip().startswith('#')}
+    if os.path.isfile(AUTO):   # names seen before stay, with any " @<path>" added to them by hand
+        old = {l.split(' @')[0].strip(): l.strip() for l in open(AUTO, encoding='utf-8') if l.strip() and not l.lstrip().startswith('#')}
+        keep = {n for n in keep if n not in old} | set(old.values())
     keep = sorted(keep)
     os.makedirs(DATA, exist_ok=True)
     with open(AUTO, 'w', encoding='utf-8') as f:
@@ -82,14 +85,14 @@ def refresh_auto():
 
 
 def load():
-    terms = []   # (label, regex, allowed path prefix or None)
+    terms = []   # (label, regex, allowed path prefixes or None)
     for path, flags in ((MANUAL, re.I), (AUTO, 0)):   # (names made up by players: matched as written)
         if not os.path.isfile(path): continue
         for line in open(path, encoding='utf-8'):
             line = line.rstrip('\n')
             if not line.strip() or line.lstrip().startswith('#'): continue
             allow = None
-            if ' @' in line: line, allow = line.rsplit(' @', 1)
+            if ' @' in line: line, *allow = line.split(' @'); allow = tuple(a.strip() for a in allow)
             if line.startswith('re:'):
                 rx = re.compile(line[3:], flags)
             else:
@@ -138,7 +141,7 @@ def main():
     refresh_auto()
     terms = load()
     if mode == 'terms':
-        for label, _, allow in terms: print(label + (f'  (allowed under {allow})' if allow else ''))
+        for label, _, allow in terms: print(label + (f'  (allowed under {", ".join(allow)})' if allow else ''))
         return 0
     if not terms: return 0
     if mode == 'staged':
