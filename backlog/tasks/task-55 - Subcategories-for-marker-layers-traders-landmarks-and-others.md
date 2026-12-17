@@ -1,11 +1,11 @@
 ---
 id: TASK-55
 title: Subcategories for marker layers (traders, landmarks and others)
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-19T10:18:00Z'
-updated_date: '2026-12-17T06:00:04Z'
+updated_date: '2026-12-17T07:47:18Z'
 labels:
   - web
 dependencies: []
@@ -35,7 +35,7 @@ Write it per decision-2.
 - [x] #3 Each agreed layer shows its subcategories in the left bar with a count each, and each one can be shown or hidden on its own, as the vegetation kinds can
 - [x] #4 "Go to the next one" can cycle within a single subcategory, so for example one trader's sites come one after another
 - [x] #5 Turning a whole layer on or off, and the choices people already have saved for it, keep working as before
-- [ ] #6 With the spoiler view (TASK-1), subcategory counts and cycling follow what is currently shown, as for whole layers
+- [x] #6 With the spoiler view (TASK-1), subcategory counts and cycling follow what is currently shown, as for whole layers
 - [x] #7 Written per decision-2
 - [x] #8 `PATCHES.md` has an entry for this change: what changes for players and admins, and how it differs from upstream
 <!-- AC:END -->
@@ -57,4 +57,12 @@ To consider before starting: the Markers panel already has individual entries fo
 Every marker layer row keeps the arrow's room, so the switches line up whether a row has an arrow or not (user, 2026-12-17: the column looked uneven). All 19 switches measured at the same x.
 
 Widened to the whole side panel (user, 2026-12-17): every row with a switch and no arrow keeps the arrow's room, in The world, the Patches group and the rest too. All 48 switches measured at the same x; selects and the marker-size slider unchanged. PATCHES.md entry has a bullet for it.
+
+AC6 checked on a fresh copy of live (2026-12-17): with Spoilers off every layer's kinds add up to its own count and follow explored ground (Dungeons 107: Burial chamber 62, Sunken crypt 21, Troll cave 16, Frost cave 5, Bear cave 3; Boss altars 6, Vegvisirs 40); with Spoilers on 1519 etc. Layers with fewer than two kinds shown (Mini-boss lairs and Landmarks at 0 with Spoilers off) get no list. Cycling uses the same list as the counts.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Marker layers that hold several kinds of place get an arrow in the left bar opening their kinds, each with a count, a checkbox to show or hide it on its own (kept in the browser), and its name to go to the next one of that kind. Nine layers: Boss altars, Mini-boss lairs, Dungeons, Landmarks, Camps & resources, Traders, Runestones, Vegvisirs, Boats & carts. In web/js/patches/marker-kinds.js, from one marked line each in layers/markers.js (drawList) and ui.js (marker rows). Also, at the user's request, every switch in the side panel now lines up whether its row has an arrow or not. Verified headless on the fully generated world (counts, hiding, kept after reload, cycling, no errors) and on a fresh copy of live with Spoilers off and on (counts follow explored ground). PATCHES.md entry and release-notes line added.
+<!-- SECTION:FINAL_SUMMARY:END -->
