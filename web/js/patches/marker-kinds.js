@@ -39,8 +39,9 @@ function style() {
   if (styled) return;
   styled = true;
   const s = document.createElement('style');
-  // rows with no arrow keep its room, so every marker layer's switch lines up
-  s.textContent = `.lsets .lrow:not(:has(.lmore))::after { content: ''; flex: none; width: 20px; }
+  // a row with a switch and no arrow keeps the arrow's room, so the switches line up down the
+  // whole side panel (rows with an arrow pushed theirs left; user, 2026-12-17)
+  s.textContent = `#panel-layers .lrow:has(.switch):not(:has(.lmore))::after { content: ''; flex: none; width: 20px; }
 .vkinds.fork-kinds { grid-template-columns: 1fr; }
 .fork-kinds .vkind .kname { cursor: pointer; flex: 1; min-width: 0; }
 .fork-kinds .vkind .kname:hover { text-decoration: underline; }
@@ -55,7 +56,6 @@ const open = new Set();
 
 // the rows to put after a marker layer's row r: an arrow on r, and under it the layer's kinds
 export function kindRows(app, r, set) {
-  style();
   if (!SETS.has(set.id)) return [];
   const ms = set.markers || [];
   const counts = new Map();
@@ -99,3 +99,5 @@ export function kindRows(app, r, set) {
   }
   return [list];
 }
+
+style();
