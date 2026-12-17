@@ -9,7 +9,9 @@
 #                           beds and tombstones), the names players gave things there (bases, portals,
 #                           map pins, signs) and the values in local-test/settings.psd1, the last two
 #                           less any word upstream's code already uses (game names). Refreshed when
-#                           the local map answers.
+#                           the local map answers, adding to the names seen before: the local map
+#                           may be running another world for a while (the fully generated one has
+#                           no portals or bases), and a name once seen stays private.
 #
 #   python check.py staged | msg <file> | push      (push: the hook's stdin)
 #   python check.py terms                           (list the terms in force)
@@ -69,7 +71,10 @@ def refresh_auto():
         return
     tag = git('describe', '--tags', '--abbrev=0', 'upstream/main').strip() or 'HEAD'
     keep = {n.strip() for n in names if len(n.strip()) >= 3 and not upstream_has(n.strip(), tag)}
-    keep = sorted(keep | {n.strip() for n in people if len(n.strip()) >= 3})
+    keep |= {n.strip() for n in people if len(n.strip()) >= 3}
+    if os.path.isfile(AUTO):   # names seen before stay
+        keep |= {l.strip() for l in open(AUTO, encoding='utf-8') if l.strip() and not l.lstrip().startswith('#')}
+    keep = sorted(keep)
     os.makedirs(DATA, exist_ok=True)
     with open(AUTO, 'w', encoding='utf-8') as f:
         f.write('# made by patches-tools/privacy-check/check.py from the local map and settings; do not edit\n')
