@@ -480,3 +480,22 @@ How it differs from upstream: upstream always groups below zoom 6 and has no swi
 `web/js/patches/tooltip-mode.js`.
 
 Task: [TASK-54](backlog/tasks/task-54%20-%20Count-badges-can-be-switched-off.md)
+
+## Subcategories for marker layers
+
+For everyone: marker layers that hold several kinds of place get an arrow in the left bar, as the
+tree, rock and ore groups have. It opens a list of the layer's kinds, each with its count:
+
+- **Show or hide each kind on its own**, for example only Frost caves among the Dungeons, or only
+  Haldor among the Traders. The choice is kept in the browser.
+- **Click a kind's name to go to the next one of that kind**, round and round, where the layer's own
+  name goes through all of them mixed.
+- The layers: Boss altars, Mini-boss lairs, Dungeons, Landmarks, Camps & resources, Traders,
+  Runestones, Vegvisirs, and Boats & carts. A layer with a single kind gets no list.
+- Counts follow what is shown: with Spoilers off, only places on explored ground.
+
+How it differs from upstream: upstream has one switch per marker layer, and its name goes through
+all of the layer's markers. In `web/js/patches/marker-kinds.js`, from one marked line each in
+`web/js/layers/markers.js` (drawList) and `web/js/ui.js` (the marker layer rows).
+
+Task: [TASK-55](backlog/tasks/task-55%20-%20Subcategories-for-marker-layers-traders-landmarks-and-others.md)
