@@ -12,6 +12,7 @@ import { spoilerPopup } from '../patches/spoilers.js';   // patches: TASK-1
 import { claimPinForm, claimBaseForm, renamedBy } from '../patches/claims.js';   // patches: TASK-20
 import { builtBy } from '../patches/builtby.js';   // patches: TASK-17
 import { extraMarkers } from '../patches/extra-markers.js';   // patches: TASK-45
+import { kindShown } from '../patches/marker-kinds.js';   // patches: TASK-55
 
 export const LOCATION_CATS = ['spawn', 'boss', 'trader', 'dungeon', 'camp', 'village', 'ruin', 'runestone', 'poi'];
 
@@ -119,6 +120,7 @@ export class MarkerLayers {
     for (const set of this.sets) {
       if (this.visible.get(set.id) === false || set.mapless) continue;
       for (const m of set.markers || []) {
+        if (!kindShown(set.id, m)) continue;   // patches: TASK-55 (a kind hidden on its own)
         const cat = m.cat || 'custom';
         if (set.id === 'locations' && this.catVisible.get(cat) === false) continue;
         const editable = m.cat === 'base' && window.app?.config?.web_edit_bases !== false;

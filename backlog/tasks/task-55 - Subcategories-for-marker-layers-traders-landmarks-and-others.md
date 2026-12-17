@@ -1,10 +1,11 @@
 ---
-id: DRAFT-5
+id: TASK-55
 title: Subcategories for marker layers (traders, landmarks and others)
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-11-19T10:18:00Z'
-updated_date: '2026-11-19T11:18:00Z'
+updated_date: '2026-12-17T05:44:37Z'
 labels:
   - web
 dependencies: []
@@ -29,15 +30,24 @@ Write it per decision-2.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Before implementing, every current marker layer is reviewed, and the layers that get subcategories are listed in the task notes with the subcategories of each; the list is agreed with the user
-- [ ] #2 Traders and Landmarks get subcategories, one per kind (for example Haldor, Hildir and the Bog Witch), unless the review agrees otherwise
-- [ ] #3 Each agreed layer shows its subcategories in the left bar with a count each, and each one can be shown or hidden on its own, as the vegetation kinds can
-- [ ] #4 "Go to the next one" can cycle within a single subcategory, so for example one trader's sites come one after another
-- [ ] #5 Turning a whole layer on or off, and the choices people already have saved for it, keep working as before
+- [x] #1 Before implementing, every current marker layer is reviewed, and the layers that get subcategories are listed in the task notes with the subcategories of each; the list is agreed with the user
+- [x] #2 Traders and Landmarks get subcategories, one per kind (for example Haldor, Hildir and the Bog Witch), unless the review agrees otherwise
+- [x] #3 Each agreed layer shows its subcategories in the left bar with a count each, and each one can be shown or hidden on its own, as the vegetation kinds can
+- [x] #4 "Go to the next one" can cycle within a single subcategory, so for example one trader's sites come one after another
+- [x] #5 Turning a whole layer on or off, and the choices people already have saved for it, keep working as before
 - [ ] #6 With the spoiler view (TASK-1), subcategory counts and cycling follow what is currently shown, as for whole layers
-- [ ] #7 Written per decision-2
-- [ ] #8 `PATCHES.md` has an entry for this change: what changes for players and admins, and how it differs from upstream
+- [x] #7 Written per decision-2
+- [x] #8 `PATCHES.md` has an entry for this change: what changes for players and admins, and how it differs from upstream
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. A file of ours, web/js/patches/marker-kinds.js: the layers with subcategories, a marker's kind (its name as the server gives it), the hidden kinds per layer kept in this browser (munin-fork-marker-kinds), and the rows under a layer's arrow: a checkbox, the kind's name and count; a click on the name goes to the next of that kind.
+2. Two marked lines in upstream files: layers/markers.js drawList skips hidden kinds; ui.js appends the kinds' list after each marker layer row.
+3. Counts and cycling read the set's markers as the page has them, so with the spoiler view off they follow what is shown, as the whole layer's count does.
+4. Check headless on the test map: lists, counts, hiding a kind, cycling within a kind, a layer off and on, kept after a reload; then PATCHES.md and the release notes.
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 

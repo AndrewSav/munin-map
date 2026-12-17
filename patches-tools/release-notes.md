@@ -26,3 +26,4 @@ lines first, as above); a release on a new upstream version fails without it. On
 - TASK-20: What waits for a claimed player (the base name field, Rename, Hide; the pin's kind and label, Add pin, Ping) is greyed out until you claim
 - TASK-53: Popups pan clear of the top bar and the side panel; a tall one scrolls inside
 - TASK-54: Count badges can be switched off: every marker is then drawn as its own icon at every zoom
+- TASK-55: Subcategories for marker layers: show or hide each kind (Frost caves, Haldor...) on its own, and go through one kind at a time
