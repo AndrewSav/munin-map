@@ -39,7 +39,9 @@ function style() {
   if (styled) return;
   styled = true;
   const s = document.createElement('style');
-  s.textContent = `.vkinds.fork-kinds { grid-template-columns: 1fr; }
+  // rows with no arrow keep its room, so every marker layer's switch lines up
+  s.textContent = `.lsets .lrow:not(:has(.lmore))::after { content: ''; flex: none; width: 20px; }
+.vkinds.fork-kinds { grid-template-columns: 1fr; }
 .fork-kinds .vkind .kname { cursor: pointer; flex: 1; min-width: 0; }
 .fork-kinds .vkind .kname:hover { text-decoration: underline; }
 .fork-kinds .vkind .lcount { margin-left: 0; flex: none; }`;
@@ -53,12 +55,12 @@ const open = new Set();
 
 // the rows to put after a marker layer's row r: an arrow on r, and under it the layer's kinds
 export function kindRows(app, r, set) {
+  style();
   if (!SETS.has(set.id)) return [];
   const ms = set.markers || [];
   const counts = new Map();
   for (const m of ms) { const k = kindOf(m); counts.set(k, (counts.get(k) || 0) + 1); }
   if (counts.size < 2) return [];   // one kind: nothing to choose
-  style();
   const sw = r.querySelector('input');
   const list = document.createElement('div');
   list.className = 'vkinds fork-kinds' + (sw && !sw.checked ? ' off' : '');
