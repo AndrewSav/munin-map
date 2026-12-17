@@ -16,6 +16,7 @@ import { forkVegKey } from './patches/veg-kinds.js';   // patches: TASK-49.2
 import { forkActivityCard } from './patches/activity-tip.js';   // patches: TASK-49.3
 import { forkPlaceHint } from './patches/place-window.js';   // patches: TASK-49.4
 import { oreRows, predictedOreLine } from './patches/ore-layer.js';   // patches: TASK-4
+import { kindRows } from './patches/marker-kinds.js';   // patches: TASK-55
 
 const $ = (s, r = document) => r.querySelector(s);
 const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
@@ -317,7 +318,7 @@ export class Sidebar {
             this.app.goTo(ms[i].x, ms[i].z, Math.max(this.app.map.getZoom(), 6));
           });
         }
-        this.markerSetRows.append(r);
+        this.markerSetRows.append(r, ...kindRows(this.app, r, s));   // patches: TASK-55 (the layer's kinds under an arrow)
       }
       this.later('markers', () => this.renderMarkers(sets));
     });
