@@ -493,6 +493,8 @@ tree, rock and ore groups have. It opens a list of the layer's kinds, each with 
 - The layers: Boss altars, Mini-boss lairs, Dungeons, Landmarks, Camps & resources, Traders,
   Runestones, Vegvisirs, and Boats & carts. A layer with a single kind gets no list.
 - Counts follow what is shown: with Spoilers off, only places on explored ground.
+- Every switch in the side panel lines up in one column, on rows with an arrow or without (upstream's
+  rows with an arrow had their switch further left).
 
 How it differs from upstream: upstream has one switch per marker layer, and its name goes through
 all of the layer's markers. In `web/js/patches/marker-kinds.js`, from one marked line each in
