@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-11-19T10:18:00Z'
-updated_date: '2026-12-17T05:44:37Z'
+updated_date: '2026-12-17T05:52:55Z'
 labels:
   - web
 dependencies: []
@@ -53,4 +53,6 @@ Write it per decision-2.
 
 <!-- SECTION:NOTES:BEGIN -->
 To consider before starting: the Markers panel already has individual entries for each kind within a layer (Landmarks and Traders, for example), so you can find one kind there even without subcategories. That makes the missing subcategories less of a problem, and may make this task unnecessary. Decide whether it is still worth doing.
+
+Every marker layer row keeps the arrow's room, so the switches line up whether a row has an arrow or not (user, 2026-12-17: the column looked uneven). All 19 switches measured at the same x.
 <!-- SECTION:NOTES:END -->
