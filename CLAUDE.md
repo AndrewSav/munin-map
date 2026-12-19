@@ -7,9 +7,11 @@ rebased onto each upstream release (decision-1 in `backlog/decisions/`).
 change fits the codebase:
 - Put new behaviour in new files we own. Keep edits to upstream files small and surgical: a
   call, a hook, a registration line.
-- Mark edits in upstream files with a comment such as `// patches: TASK-1` where the format
+- Mark edits in upstream files with a comment such as `// patches: MUN-1` where the format
   allows a harmless one (not JSON, not Markdown table rows).
-- Start every commit subject with the task ID (`TASK-1: ...`), one commit per feature.
+- Start every commit subject with the task ID (`MUN-1: ...`), one commit per feature.
+- Task IDs were `TASK-n` until 2026-12-19: in older commits and code comments `TASK-n` is `MUN-n`, same
+  number. Leave those comments as they are (changing them makes rebases harder); new ones use `MUN-n`.
 - Never reformat, reorder or tidy upstream lines you don't need to change. Leave
   `CHANGELOG.md` and version numbers alone.
 - Git is the record of what the fork touches. Upstream files changed, and the tasks behind one:
@@ -25,7 +27,7 @@ change fits the codebase:
 - When a task or subtask goes Done, decide whether it is user-facing (changes what a server admin or
   a map visitor sees or can do). If it is, add its line to `patches-tools/release-notes.md`: first
   remove the lines already released (those in the file at the latest `patches-*` tag, after
-  `git fetch --tags`), then add `- TASK-n: <line>`, its PATCHES.md heading where that fits. After a
+  `git fetch --tags`), then add `- MUN-n: <line>`, its PATCHES.md heading where that fits. After a
   rebase onto a new upstream version, add `- Updated to Munin Map X.Y.Z` the same way. Internal and
   tooling tasks get no line.
 - Before archiving a backlog task or draft, append its reason to its notes

@@ -74,7 +74,7 @@ blob = lambda p: f"{repo}/blob/{urllib.parse.quote(tag)}/{urllib.parse.quote(p)}
 pm = blob("PATCHES.md")
 print(f"Munin Map {v} with this fork'"'"'s changes (see [PATCHES.md]({pm})).\n")
 for line in sys.stdin.read().splitlines():
-    m = re.match(r"- (TASK-[0-9.]+): (.*)", line)
+    m = re.match(r"- ((?:MUN|TASK)-[0-9.]+): (.*)", line)
     if not m:
         # a line without a task; "Updated to Munin Map X.Y.Z" also links upstream'"'"'s release notes (TASK-41)
         u = re.match(r"- Updated to Munin Map ([0-9]+\.[0-9]+\.[0-9]+)\s*$", line)

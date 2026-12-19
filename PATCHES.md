@@ -36,7 +36,7 @@ How it differs from upstream:
   Munin's data folder, and start it again. Munin rebuilds the record from the zones players have
   visited, cartography tables and traces, with 64 m-square edges instead of exact trails.
 
-Task: [TASK-1](backlog/tasks/task-1%20-%20Show-planned-locations-on-the-map-when-reveal_all-is-on.md)
+Task: [MUN-1](backlog/tasks/mun-1%20-%20Show-planned-locations-on-the-map-when-reveal_all-is-on.md)
 
 ## In-game day and time on the map
 
@@ -55,7 +55,7 @@ How it differs from upstream:
 - The players update gains a `clock` field (world time, day length, day, time of day, night).
   Nothing existing changes. No new server settings.
 
-Task: [TASK-2](backlog/tasks/task-2%20-%20Show-in-game-day-and-time-in-the-map-HUD.md)
+Task: [MUN-2](backlog/tasks/mun-2%20-%20Show-in-game-day-and-time-in-the-map-HUD.md)
 
 ## Steam IDs left out of the public stats
 
@@ -68,7 +68,7 @@ How it differs from upstream:
 - The stats Munin saves to disk keep the full key, so characters stay apart and existing stats
   files load as before. No new settings.
 
-Task: [TASK-19](backlog/tasks/task-19%20-%20Privacy-stop-publishing-Steam-IDs-in-the-public-stats.md)
+Task: [MUN-19](backlog/tasks/mun-19%20-%20Privacy-stop-publishing-Steam-IDs-in-the-public-stats.md)
 
 ## Player access: optionally, only claimed players can change things from the page
 
@@ -114,7 +114,7 @@ How it differs from upstream:
   player.
 - The README and docs describe the admin token as a long random string rather than a word.
 
-Task: [TASK-20](backlog/tasks/task-20%20-%20Player-access-control-require_auth-with-claimed-players-enable_sweep_api-strong-token-docs.md)
+Task: [MUN-20](backlog/tasks/mun-20%20-%20Player-access-control-require_auth-with-claimed-players-enable_sweep_api-strong-token-docs.md)
 
 ## Web ping limit per player
 
@@ -128,7 +128,7 @@ telling visitors apart by the connection's network address.
 
 How it differs from upstream: upstream always keys the limit by network address. No new settings.
 
-Task: [TASK-22](backlog/tasks/task-22%20-%20Per-player-web-ping-limit-with-require_auth.md)
+Task: [MUN-22](backlog/tasks/mun-22%20-%20Per-player-web-ping-limit-with-require_auth.md)
 
 ## World seed in Server details
 
@@ -141,7 +141,7 @@ game's own `printseeds` console command prints it (F5, with the `-console` launc
 
 How it differs from upstream: upstream never shows or sends the seed.
 
-Task: [TASK-15](backlog/tasks/task-15%20-%20Optional-world-seed-in-Server-details.md)
+Task: [MUN-15](backlog/tasks/mun-15%20-%20Optional-world-seed-in-Server-details.md)
 
 ## Player trails kept across restarts
 
@@ -161,7 +161,7 @@ stays on the server and is not sent to the page.
 How it differs from upstream: upstream keeps trails in memory only, so every restart empties
 them. No new settings.
 
-Task: [TASK-3](backlog/tasks/task-3%20-%20Keep-player-trails-across-server-restarts.md)
+Task: [MUN-3](backlog/tasks/mun-3%20-%20Keep-player-trails-across-server-restarts.md)
 
 ## Who built a portal or base, in its popup
 
@@ -174,7 +174,7 @@ otherwise the popup has no builder line.
 How it differs from upstream: upstream sends the builder too, but shows it only on the player
 card's list of what a player built, not in the popups. No server change, no new settings.
 
-Task: [TASK-17](backlog/tasks/task-17%20-%20Show-who-built-a-portal-or-base-in-its-popup.md)
+Task: [MUN-17](backlog/tasks/mun-17%20-%20Show-who-built-a-portal-or-base-in-its-popup.md)
 
 ## Telegram group posts
 
@@ -215,7 +215,7 @@ How it differs from upstream:
   the port shown is read from the game's `-port` (the Discord post shows `:1`), hidden players
   are never named, and chat can be relayed (Discord gets no chat).
 
-Tasks: [TASK-18](backlog/tasks/task-18%20-%20Post-Munins-server-notices-and-optionally-chat-to-a-Telegram-group.md), [TASK-34](backlog/tasks/task-34%20-%20Telegram-choose-which-kinds-of-post-are-sent-as-finely-as-which-are-silent.md), [TASK-40](backlog/tasks/task-40%20-%20Telegram-post-when-the-game-server-or-Munin-was-updated-server_update-munin_update.md)
+Tasks: [MUN-18](backlog/tasks/mun-18%20-%20Post-Munins-server-notices-and-optionally-chat-to-a-Telegram-group.md), [MUN-34](backlog/tasks/mun-34%20-%20Telegram-choose-which-kinds-of-post-are-sent-as-finely-as-which-are-silent.md), [MUN-40](backlog/tasks/mun-40%20-%20Telegram-post-when-the-game-server-or-Munin-was-updated-server_update-munin_update.md)
 
 ## Predicted ore deposits
 
@@ -255,7 +255,7 @@ How it differs from upstream:
 - A fork-owned `src/Directory.Build.targets` adds a reference to Unity's physics module; upstream's
   project files are unchanged.
 
-Tasks: [TASK-4](backlog/tasks/task-4%20-%20Predict-ore-deposits-in-unvisited-zones.md), [TASK-4.4](backlog/tasks/task-4.4%20-%20Show-predicted-ore-from-an-extract-file-predict_ore-file.md), [TASK-4.6](backlog/tasks/task-4.6%20-%20In-place-ore-prediction-predict_ore-in-place.md), [TASK-4.7](backlog/tasks/task-4.7%20-%20Keep-only-in-place-remove-file-and-server-modes-ore-extract-back-to-tooling.md), [TASK-35](backlog/tasks/task-35%20-%20Ore-stays-behind-when-the-map-glides-to-a-marker.md), [TASK-46](backlog/tasks/task-46%20-%20Ore-is-drawn-over-map-markers-and-their-labels.md)
+Tasks: [MUN-4](backlog/tasks/mun-4%20-%20Predict-ore-deposits-in-unvisited-zones.md), [MUN-4.4](backlog/tasks/mun-4.4%20-%20Show-predicted-ore-from-an-extract-file-predict_ore-file.md), [MUN-4.6](backlog/tasks/mun-4.6%20-%20In-place-ore-prediction-predict_ore-in-place.md), [MUN-4.7](backlog/tasks/mun-4.7%20-%20Keep-only-in-place-remove-file-and-server-modes-ore-extract-back-to-tooling.md), [MUN-35](backlog/tasks/mun-35%20-%20Ore-stays-behind-when-the-map-glides-to-a-marker.md), [MUN-46](backlog/tasks/mun-46%20-%20Ore-is-drawn-over-map-markers-and-their-labels.md)
 
 ## Bosses and big enemies on the map, with their current health
 
@@ -288,7 +288,7 @@ each in three upstream files. On the page they are items in upstream's marker li
 `layers/markercanvas.js` let an item bring its own icon and label pictures, and a label taller than
 one line.
 
-Tasks: [TASK-43](backlog/tasks/task-43%20-%20Show-bosses-and-big-enemies-on-the-map-with-their-current-health.md), [TASK-47](backlog/tasks/task-47%20-%20Boss-and-big-enemy-icons-stay-behind-while-the-map-glides.md), [TASK-45](backlog/tasks/task-45%20-%20Draw-bosses-and-big-enemies-on-the-marker-canvas-like-the-other-markers.md), [TASK-48](backlog/tasks/task-48%20-%20Show-a-creatures-health-on-the-map-only-when-it-is-hurt.md)
+Tasks: [MUN-43](backlog/tasks/mun-43%20-%20Show-bosses-and-big-enemies-on-the-map-with-their-current-health.md), [MUN-47](backlog/tasks/mun-47%20-%20Boss-and-big-enemy-icons-stay-behind-while-the-map-glides.md), [MUN-45](backlog/tasks/mun-45%20-%20Draw-bosses-and-big-enemies-on-the-marker-canvas-like-the-other-markers.md), [MUN-48](backlog/tasks/mun-48%20-%20Show-a-creatures-health-on-the-map-only-when-it-is-hurt.md)
 
 ## The fork's name, version and releases on the page
 
@@ -305,7 +305,7 @@ How it differs from upstream: upstream links to, shows and checks its own reposi
 and has no Patches group. Upstream files get marked one-line edits; the rest is in
 `src/Patches/ForkVersion.cs` and `web/js/patches/patches-settings.js`.
 
-Tasks: [TASK-32](backlog/tasks/task-32%20-%20Show-the-forks-version-and-link-to-the-fork-on-the-page.md), [TASK-50](backlog/tasks/task-50%20-%20Name-the-forks-section-Patches-and-link-to-PATCHES.md-from-the-page-and-the-README.md)
+Tasks: [MUN-32](backlog/tasks/mun-32%20-%20Show-the-forks-version-and-link-to-the-fork-on-the-page.md), [MUN-50](backlog/tasks/mun-50%20-%20Name-the-forks-section-Patches-and-link-to-PATCHES.md-from-the-page-and-the-README.md)
 
 ## Tooltip mode: hover says what a thing is, a click is for doing something
 
@@ -379,7 +379,7 @@ How it differs from upstream:
 - No new server settings. The mode is in `web/js/patches/tooltip-mode.js`, fetched only when the
   switch is on; upstream files get marked one-line hooks.
 
-Tasks: [TASK-49](backlog/tasks/task-49%20-%20Redesign-the-maps-tooltips-and-popups-hover-and-click.md), [TASK-49.1](backlog/tasks/task-49.1%20-%20Tooltip-mode-the-opt-in-switch-marker-tooltips-and-no-building-tooltip.md), [TASK-49.2](backlog/tasks/task-49.2%20-%20Tooltip-mode-vegetation-and-predicted-ore-tooltips-with-tree-kinds-split-by-wood.md), [TASK-49.3](backlog/tasks/task-49.3%20-%20Tooltip-mode-the-squares-activity-as-a-Ctrl-tooltip.md), [TASK-49.4](backlog/tasks/task-49.4%20-%20Tooltip-mode-the-place-window-Ctrl-click-on-empty-ground-biome-alt-biome-weather.md), [TASK-49.5](backlog/tasks/task-49.5%20-%20Tooltip-mode-the-base-window-with-a-summary-of-the-bases-pieces.md)
+Tasks: [MUN-49](backlog/tasks/mun-49%20-%20Redesign-the-maps-tooltips-and-popups-hover-and-click.md), [MUN-49.1](backlog/tasks/mun-49.1%20-%20Tooltip-mode-the-opt-in-switch-marker-tooltips-and-no-building-tooltip.md), [MUN-49.2](backlog/tasks/mun-49.2%20-%20Tooltip-mode-vegetation-and-predicted-ore-tooltips-with-tree-kinds-split-by-wood.md), [MUN-49.3](backlog/tasks/mun-49.3%20-%20Tooltip-mode-the-squares-activity-as-a-Ctrl-tooltip.md), [MUN-49.4](backlog/tasks/mun-49.4%20-%20Tooltip-mode-the-place-window-Ctrl-click-on-empty-ground-biome-alt-biome-weather.md), [MUN-49.5](backlog/tasks/mun-49.5%20-%20Tooltip-mode-the-base-window-with-a-summary-of-the-bases-pieces.md)
 
 ## Tree kinds that each give one wood, under the game's names
 
@@ -400,7 +400,7 @@ the renamed kinds. A page from before the update would not draw the two new kind
 settings. The kinds are in `src/Patches/VegKinds.cs` and `web/js/patches/veg-kinds.js`; upstream
 files get marked one-line hooks.
 
-Task: [TASK-49.2](backlog/tasks/task-49.2%20-%20Tooltip-mode-vegetation-and-predicted-ore-tooltips-with-tree-kinds-split-by-wood.md)
+Task: [MUN-49.2](backlog/tasks/mun-49.2%20-%20Tooltip-mode-vegetation-and-predicted-ore-tooltips-with-tree-kinds-split-by-wood.md)
 
 ## Marker labels near other markers: other spots, short stacks, hover for the rest
 
@@ -436,7 +436,7 @@ overlap another. No new settings. The plain 2D canvas (no WebGL) keeps upstream'
 `?labels=upstream` in the page address shows them for comparing. The labels are in
 `web/js/patches/labels.js`, from one marked line in `web/js/layers/markercanvas.js` (MarkerGL.draw).
 
-Task: [TASK-44](backlog/tasks/task-44%20-%20Labels-are-hidden-near-other-markers.md)
+Task: [MUN-44](backlog/tasks/mun-44%20-%20Labels-are-hidden-near-other-markers.md)
 
 ## Alt biome stripes are drawn after a page reload
 
@@ -448,7 +448,7 @@ How it differs from upstream: one line in `web/js/layers/ground.js`, the same ch
 request for issue #35 (branch `fix-alt-biomes-reload`), unmarked so that it stays identical to it:
 when upstream takes the change, the rebase drops ours, and this entry goes with it.
 
-Task: [TASK-52](backlog/tasks/task-52%20-%20Alt-biomes-stripes-missing-after-page-reload.md)
+Task: [MUN-52](backlog/tasks/mun-52%20-%20Alt-biomes-stripes-missing-after-page-reload.md)
 
 ## Popups pan clear of the top bar and the side panel
 
@@ -464,7 +464,7 @@ How it differs from upstream: Leaflet fits a popup inside the whole map, which r
 and pans only when the popup opens. No new settings. In `web/js/patches/popup-fit.js`, from one
 marked import in `web/js/app.js`.
 
-Task: [TASK-53](backlog/tasks/task-53%20-%20Popups-that-pan-into-view-stay-clear-of-the-top-bar-and-the-side-panel.md)
+Task: [MUN-53](backlog/tasks/mun-53%20-%20Popups-that-pan-into-view-stay-clear-of-the-top-bar-and-the-side-panel.md)
 
 ## Count badges can be switched off
 
@@ -479,7 +479,7 @@ How it differs from upstream: upstream always groups below zoom 6 and has no swi
 `web/js/patches/badges.js`, read from one marked line each in `web/js/layers/markercanvas.js` and
 `web/js/patches/tooltip-mode.js`.
 
-Task: [TASK-54](backlog/tasks/task-54%20-%20Count-badges-can-be-switched-off.md)
+Task: [MUN-54](backlog/tasks/mun-54%20-%20Count-badges-can-be-switched-off.md)
 
 ## Subcategories for marker layers
 
@@ -500,4 +500,4 @@ How it differs from upstream: upstream has one switch per marker layer, and its 
 all of the layer's markers. In `web/js/patches/marker-kinds.js`, from one marked line each in
 `web/js/layers/markers.js` (drawList) and `web/js/ui.js` (the marker layer rows).
 
-Task: [TASK-55](backlog/tasks/task-55%20-%20Subcategories-for-marker-layers-traders-landmarks-and-others.md)
+Task: [MUN-55](backlog/tasks/mun-55%20-%20Subcategories-for-marker-layers-traders-landmarks-and-others.md)
