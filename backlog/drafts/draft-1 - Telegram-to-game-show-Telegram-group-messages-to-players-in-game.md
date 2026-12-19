@@ -4,7 +4,7 @@ title: 'Telegram to game: show Telegram group messages to players in game'
 status: Draft
 assignee: []
 created_date: '2026-11-22T09:32:37Z'
-updated_date: '2026-11-22T10:11:46Z'
+updated_date: '2026-12-17T08:33:21Z'
 labels:
   - plugin
 dependencies: []
@@ -39,3 +39,20 @@ To confirm before this becomes a task:
 <!-- DOD:BEGIN -->
 - [ ] #1 Written to decision-2 (rebases easily): new behaviour in files we own, upstream edits small and marked, PATCHES.md entry current for a product change
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Opting out without a client mod (2026-12-17, from the 1.0.32 decompiled code; nothing tested in game):
+
+- Per player: the ShowMessage notice can go to one player's connection instead of everyone, so the server can skip players who opted out. A chat line such as `!tg off` / `!tg on` would switch it, kept by player ID across restarts, answered with a notice only that player sees.
+- The command can stay private: on a dedicated server every chat line goes to the server, which forwards it to the other players (ZRoutedRpc.RPC_RoutedRPC -> RouteRPC, skipping the sender; normal chat and shouts both). A server-side patch there can act on `!tg ...` and not forward it. The sender's own client shows their line at once (InvokeRoutedRPC handles it locally first), so only they see it.
+- To check: whether a line starting with `/` reaches the server at all, or the client takes it as a console command; `!` is the fallback.
+- Alternative: a switch on the web map for players who claimed their character (TASK-20); only on servers that use claiming.
+
+As a sender players can mute (idea, 2026-12-17): send the Telegram lines as real chat from a made-up player, "Telegram" or "Munin", that players mute from the in-game player list like anyone else. From the code:
+- The Esc-menu player list (Valheim.UI.SessionPlayerList) is built from ZNet.GetPlayerList(), which the server sends, so the server can add an entry for it; each entry has a mute button, and MuteList keeps the choice on the player's machine.
+- A chat line from it would pass Chat.OnNewChatMessage -> RelationsManager.CheckPermissionAsync if its PlatformUserID is valid and not muted, and either the platform has no relations provider (then granted) or the provider's profile lookup accepts it. src/Server/Announce.cs says server-made chat is dropped because the server has no user ID; a made-up but valid-looking ID was not tried. Which platforms have a relations provider is outside the decompiled assembly (Splatform), and crossplay (Xbox / Game Pass) clients are the likelier to drop it.
+- Side effects to check: the extra player in the list (and wherever else the player list shows: in game, Munin's own pages), a chat line needs a position (sent from the server, it may land as a shout or at the world origin).
+- If it works, it replaces both the corner notices and `!tg off`: the lines land in the chat log, and muting is the game's own.
+<!-- SECTION:NOTES:END -->
