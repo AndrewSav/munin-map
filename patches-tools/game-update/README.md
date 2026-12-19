@@ -3,7 +3,7 @@
 What to do after every Valheim patch, before the fork's next release (TASK-37). Upstream has no such
 routine, and the fork copies game behaviour (in-place ore) and reads game data by hand, which a patch
 can change without any error. Run the steps in order; each says how to tell it passed. Record the
-results in a backlog task for the patch, and add `- TASK-n: Verified for Valheim X.Y.Z` to
+results in a backlog task for the patch, and add `- MUN-n: Verified for Valheim X.Y.Z` to
 `patches-tools/release-notes.md` when step 5 raises the verified version.
 
 Fork-only tooling: it lives on the `patches` branch, in this folder.

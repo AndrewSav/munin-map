@@ -34,7 +34,7 @@ What each one is (from the 1.0.21 game data and English text, not checked in gam
   - the helmets and swords give Copper and Iron Scrap.
 - **Black metal:** on other maps it marks a Fuling village. Munin already marks Fuling camps (`src/World/Markers.cs:447`), so nothing is missing there.
 
-The local server has a fully generated copy of the world (TASK-27, `patches-tools/local-test/README.md`, "A fully generated world"), so every biome can be checked there. Only objects in generated zones are drawn; predicting ungenerated ones is TASK-4.
+The local server has a fully generated copy of the world (MUN-27, `patches-tools/local-test/README.md`, "A fully generated world"), so every biome can be checked there. Only objects in generated zones are drawn; predicting ungenerated ones is MUN-4.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

@@ -15,18 +15,18 @@ While the server restarts, the statistics panel empties: the sidebar's content s
 
 The web ping limit (one per visitor every 10 s) is keyed by the connection's address
 (`MapDataServer.cs`, `WebPing.Try(req.RemoteEndPoint...)`), so behind a reverse proxy all visitors
-share one limit. See TASK-16. With the fork's `require_auth` on, the limit is per claimed player
-instead (TASK-22); without it, this is still the case.
+share one limit. See MUN-16. With the fork's `require_auth` on, the limit is per claimed player
+instead (MUN-22); without it, this is still the case.
 
 ## The Discord online post shows port :1
 
 The address in the Discord online post uses `ZNet.instance.GetHostPort()` (`MuninMap.cs`), which
-gives 1 on a dedicated server. See TASK-18.
+gives 1 on a dedicated server. See MUN-18.
 
 ## discord_invite_url is never shown
 
 Documented as "Discord invite shown on the page" and sent to the page in `/config` (`Config.cs`), but
-no page code has ever read it, as far back as the repository's first commit. See TASK-18.
+no page code has ever read it, as far back as the repository's first commit. See MUN-18.
 
 ## The biome map of unexplored land is never rebuilt
 
@@ -38,4 +38,4 @@ generation leaves it stale.
 
 The raid popup (`layers/raid.js`) says "A raid lasts a few minutes, or until its attackers are
 beaten." The game ends a raid only when its time runs out, and the clock stops while no player is in
-the raid's area (`RandomEvent.Update`, Valheim 1.0.32). See TASK-49.
+the raid's area (`RandomEvent.Update`, Valheim 1.0.32). See MUN-49.

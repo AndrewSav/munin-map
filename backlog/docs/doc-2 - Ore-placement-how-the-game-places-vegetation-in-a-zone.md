@@ -5,7 +5,7 @@ type: specification
 created_date: '2026-11-21T08:53:00Z'
 updated_date: '2026-11-24T03:17:51Z'
 ---
-How Valheim places vegetation, ore deposits included, when it generates a zone, and how far that could be reproduced for zones nobody has visited (TASK-4). Source: the decompiled game code (`assembly_valheim`, Valheim 1.0.21) and the game's asset data (`_ZoneSystem`, `_LocationList_*`), read on 2026-11-21. Each point says whether it was read in the code or data, or inferred. Points tested since by TASK-4.6's in-place prediction say so.
+How Valheim places vegetation, ore deposits included, when it generates a zone, and how far that could be reproduced for zones nobody has visited (MUN-4). Source: the decompiled game code (`assembly_valheim`, Valheim 1.0.21) and the game's asset data (`_ZoneSystem`, `_LocationList_*`), read on 2026-11-21. Each point says whether it was read in the code or data, or inferred. Points tested since by MUN-4.6's in-place prediction say so.
 
 ## Order inside a zone (read in the code)
 
@@ -30,7 +30,7 @@ How Valheim places vegetation, ore deposits included, when it generates a zone, 
 - A rejected candidate uses the same draws as an accepted one, with three exceptions. Each one shifts every later candidate of that entry in that zone when the accept or reject is predicted wrongly:
   1. `GetTerrainDelta` (`:2699`): 10 `Random.insideUnitCircle` samples, taken only if the candidate gets that far and the entry has a terrain-delta radius. Only `silvervein` has one.
   2. One `Random.value` for `m_chanceToUseGroundTilt > 0` (`:1530`), taken only for an accepted candidate. `MineRock_Tin` and `MineRock_Obsidian` have one.
-  3. **The draws the placed object's own components make when it is instantiated** (tested, TASK-4.6). An accepted object is instantiated inside the loop (`:1545`, `:1566`), and `Instantiate` runs `Awake` on its active objects (enabled components or not). Some `Awake`s draw from the shared random state:
+  3. **The draws the placed object's own components make when it is instantiated** (tested, MUN-4.6). An accepted object is instantiated inside the loop (`:1545`, `:1566`), and `Instantiate` runs `Awake` on its active objects (enabled components or not). Some `Awake`s draw from the shared random state:
      - `LodFadeInOut` (`LodFadeInOut.cs`, `Awake`): one `Random.Range` when a main camera exists more than 20 m away and the same object has a `LODGroup`. A dedicated server has a main camera, so the draw happens. `MineRock_Tin`, `rock4_copper` and `silvervein` each have one, as do many rocks and trees placed before them.
      - Also one draw each, read in the code: `MineRock5`, `Pickable` (when it has a respawn time), `ResourceRoot`, `ZSFX`, `Floating`. `Start` draws (`MineRock`) run a frame later and don't count.
      Missing this draw put every tin deposit after the first in a zone at the wrong spot (in-place prediction: tin 46% matched without it, 97% with it).
@@ -189,7 +189,7 @@ valheim.tools predicts ore in the browser, and players find it the most accurate
 
 ## Generating a copy faster (ideas, 2026-11-22, nothing decided)
 
-The generated-copy approach (method 2/3 in TASK-4) was done once with Upgrade World: about 3 hours for a whole world on one dedicated server, started by an admin client typing `zones_generate` in the F5 console, plus a cleanup run (TASK-27). As it stands, every admin who wanted predicted ore would have to do that per world, and again after a game update that changes generation, which few would. These are ideas for making it a practical option. None are measured yet.
+The generated-copy approach (method 2/3 in MUN-4) was done once with Upgrade World: about 3 hours for a whole world on one dedicated server, started by an admin client typing `zones_generate` in the F5 console, plus a cleanup run (MUN-27). As it stands, every admin who wanted predicted ore would have to do that per world, and again after a game update that changes generation, which few would. These are ideas for making it a practical option. None are measured yet.
 
 **No client needed.** Upgrade World's generation is a simple loop (`actions/Generate.cs`, `actions/base/ZoneOperation.cs`): for each ungenerated zone, call `ZoneSystem.SpawnZone(zone, Ghost)`; if it returns false (not ready), retry next frame; give up after 10 s without a success. The client and console only start that loop. A small server plugin can run the same loop on its own: a dedicated server started on a copy of the world, without networking, generates, exports and exits. From the outside that is a CLI pointed at a world. (Upgrade World's "Root users" setting already accepts the dedicated server itself.)
 
@@ -211,11 +211,11 @@ Rough arithmetic, to be measured: about 2x per process from the above, times 8 p
 
 **Slow and in the background.** The same generator can run as a second process next to the server, at low priority, on its own copy, and finish after a few hours of normal play with the same export. It must never run on the server's world itself: generating there marks zones generated, decides unique sites (deleting the other candidates) and sends location icons to players, and can't be fully undone.
 
-So the copy approach could have two workable forms: fast and parallel on a big machine, or slow next to the server. Either way it is per world, redone after a game update that changes generation, and wrong only where the seed doesn't decide things (randomly rotated locations, unique sites; see TASK-4).
+So the copy approach could have two workable forms: fast and parallel on a big machine, or slow next to the server. Either way it is per world, redone after a game update that changes generation, and wrong only where the seed doesn't decide things (randomly rotated locations, unique sites; see MUN-4).
 
 **What decides it:** how much of Upgrade World's speed is waiting versus real work. A spike would measure one headless process in a tight loop on land zones only, without dungeon interiors: zones per minute and memory.
 
-## Measured (TASK-4.1, 2026-11-22)
+## Measured (MUN-4.1, 2026-11-22)
 
 A client-free generator (`patches-tools/zonegen`) was built and measured on a copy of the server's world, with the local server's image and installed server. It is a small BepInEx plugin, switched on by environment variables, that waits until the world's objects have loaded, generates the ungenerated zones with `SpawnZone(zone, Ghost)`, writes the ore deposits it created to a CSV, and quits. `run.ps1` starts it in its own container with its own copy of the world.
 
@@ -235,7 +235,7 @@ Keeping a small window of zones in progress matters: a first version that tried 
 
 **Whole world:** 4 processes with every speed-up generated every ungenerated zone of the live copy in about 7.4 minutes (9.2 with start-up), no failures, each process's rate varying by about 2x over the run (heavy regions slower), about 3 GB per process at the peak. Upgrade World took 3 hours plus a 17-minute cleanup on the same machine: about 24x faster, and no client.
 
-**Accuracy against the TASK-27 snapshot** (the whole world generated by Upgrade World; its deposits match Munin's own counts exactly). In the zones the run generated, 99.3% of the deposits matched (same ore within 0.5 m): copper 100.0%, tin 99.9%, buried scrap 99.7%, silver 98.7%, obsidian 98.2%. Generating one zone at a time matched 99.9% on the 2,000-zone set; with 8 zones in progress, about 1% of obsidian differs, because the order zones finish in changes which neighbouring objects exist to block near zone edges. Live generates in players' travel order, so live differs from any copy in the same way, plus near randomly rotated locations.
+**Accuracy against the MUN-27 snapshot** (the whole world generated by Upgrade World; its deposits match Munin's own counts exactly). In the zones the run generated, 99.3% of the deposits matched (same ore within 0.5 m): copper 100.0%, tin 99.9%, buried scrap 99.7%, silver 98.7%, obsidian 98.2%. Generating one zone at a time matched 99.9% on the 2,000-zone set; with 8 zones in progress, about 1% of obsidian differs, because the order zones finish in changes which neighbouring objects exist to block near zone edges. Live generates in players' travel order, so live differs from any copy in the same way, plus near randomly rotated locations.
 
 **Next to a running server, at low priority:** the local server (generated world, Munin sweeping) and a low-priority generator (`--cpu-shares 2`) sharing the same CPUs. The server's fps was the same with and without it and its longest sweep frames were in the same range (the window without it came straight after a restart, so its sweeps were slower anyway), and the generator kept nearly its full speed, because the server's main thread needs only part of one core.
 
