@@ -37,9 +37,9 @@ This is an investigation first; it may or may not end in a change. Find out how 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-From TASK-4 (2026-11-21): ore deposits are among these colour-coded dots (vegetation kinds Copper, Tin, Silver, Obsidian, MuddyScrap in Tiles/Vegetation.cs). If TASK-4's predicted deposits land first, they are drawn differently and named only in the legend or layer panel; the tooltips here should cover them too, saying the deposit is predicted (for example 'Copper deposit (predicted)').
+From MUN-4 (2026-11-21): ore deposits are among these colour-coded dots (vegetation kinds Copper, Tin, Silver, Obsidian, MuddyScrap in Tiles/Vegetation.cs). If MUN-4's predicted deposits land first, they are drawn differently and named only in the legend or layer panel; the tooltips here should cover them too, saying the deposit is predicted (for example 'Copper deposit (predicted)').
 
-Folded into TASK-49 (tooltip redesign, 2026-12-06): the user wants hover and click redesigned as a whole; this draft's need is one of its inputs.
+Folded into MUN-49 (tooltip redesign, 2026-12-06): the user wants hover and click redesigned as a whole; this draft's need is one of its inputs.
 
 ## What gives no tooltip today (2026-12-06, from the web code)
 
@@ -51,11 +51,11 @@ World layers:
 - **Fog of war** and the **world edge**: no tooltip, nothing to say.
 - **World structures** (ruins, villages, wrecks; `layers/ruins.js`, drawn on the WebGL canvas): no tooltip. Data: each shape's site kind (the `RUIN_SITES` list the left bar filters on).
 - **Trees, bushes, berries, rocks, ore, mushrooms, plants** (`TreesGL` in `layers/shapes.js`, and `layers/veg.js` without WebGL): no tooltip. Data: every point's position, size and kind (below).
-- **Predicted ore** (the fork's ore layer, TASK-4): no tooltip. Data: each deposit's kind.
+- **Predicted ore** (the fork's ore layer, MUN-4): no tooltip. Data: each deposit's kind.
 
 Map guides and activity:
 - **Grid, distance rings, contour lines**: no tooltip (the coordinate chip covers the grid).
-- **Trails, time spent, deaths, new building, lag hotspots**: no hover; a click opens the activity popup (TASK-49 inventory).
+- **Trails, time spent, deaths, new building, lag hotspots**: no hover; a click opens the activity popup (MUN-49 inventory).
 - **Raid areas**: no hover; click only.
 
 Marker extras:
@@ -66,7 +66,7 @@ Marker extras:
 
 3D view: nothing has hover there.
 
-Have a hover tooltip today, for contrast: building pieces and players only (TASK-49 inventory).
+Have a hover tooltip today, for contrast: building pieces and players only (MUN-49 inventory).
 
 ## Trees and bushes: how feasible a hover is
 
@@ -79,20 +79,20 @@ The user wants to find a particular kind of tree for its wood: filter by tree ki
 - **What it could say:** the kind's name ("Birch"), and the wood it gives, which is what the user actually looks for ("Birch: fine wood"; to be checked against the game's data, not from memory). Several crowns overlap in a forest, so the same rule as for markers applies: list what is under the pointer, grouped by kind with counts.
 - **Kinds to check:** the classifier lumps some trees together (the "Swamp tree", "Ash tree", "Dead tree" kinds); whether each kind maps to one wood needs checking before a tooltip promises it.
 
-So for TASK-49: vegetation needs no new data, only a hover over the packed points the page already has, and it fits the proposed hover card (a row per kind under the pointer, at the zooms where they are drawn).
+So for MUN-49: vegetation needs no new data, only a hover over the packed points the page already has, and it fits the proposed hover card (a row per kind under the pointer, at the zooms where they are drawn).
 
 ## Scope and decisions (user, 2026-12-06)
 
 This draft is about hover tooltips only (the user will say if that changes). Item by item, from the list above:
 
-- **Ground, biomes, height style; alt biomes overlay; Mistlands mist:** no tooltip. They are areas with no single place to attach one; biomes are partly covered by DRAFT-11 and TASK-49.
+- **Ground, biomes, height style; alt biomes overlay; Mistlands mist:** no tooltip. They are areas with no single place to attach one; biomes are partly covered by DRAFT-11 and MUN-49.
 - **Fog, world edge:** no tooltip, nothing to say.
 - **World structures:** no tooltip, nothing useful to say unless someone finds something (building pieces don't count).
-- **Trees:** the tree's name. **Berries, ore, mushrooms, plants:** their name. **Predicted ore (TASK-4):** its name.
+- **Trees:** the tree's name. **Berries, ore, mushrooms, plants:** their name. **Predicted ore (MUN-4):** its name.
 - **Bushes and rocks:** their kind's name too (decided after the lists below). Every kind under the map's vegetation switches (Trees, Bushes, Berries, Rocks, Ore, Mushrooms, Plants) gets a hover with its name, Stump included.
 - **Grid, distance rings, contour lines:** nothing that isn't covered already.
-- **Trails, time spent, deaths, new building, lag hotspots:** areas; they stay click popups (TASK-49's inventory has them under the activity popup).
-- **Raid areas:** undecided: move the raid's click popup to hover on the raid icon, or treat the area like the activity areas. The user wants to see a raid on the map first (noted in TASK-49).
+- **Trails, time spent, deaths, new building, lag hotspots:** areas; they stay click popups (MUN-49's inventory has them under the activity popup).
+- **Raid areas:** undecided: move the raid's click popup to hover on the raid icon, or treat the area like the activity areas. The user wants to see a raid on the map first (noted in MUN-49).
 - **Ward rings:** covered by the ward icons. **Portal link lines:** nothing for now (a tag could help when the other end isn't on the map; left for later). **Markers:** covered already. **Pings, measure lines:** nothing to add.
 
 ### Bush and rock kinds, for the user's decision
@@ -132,7 +132,7 @@ So a wood type in the tooltip, and filtering by wood, needs the classifier to sp
 
 Decided (user, 2026-12-06): split the kinds so each gives one wood (a Timber tree kind for the snow firs and pines and their dead ones; Ancient tree apart from the uncuttable swamp trees), and the tree tooltip names the wood. The new kinds appear in the Trees list, so the filter gets them too. Proposed with it, not objected to: the game's names for three kinds (Ancient tree, Scorched tree, Yggdrasil shoot). The kind number sits in 6 bits of the packed point (kind << 2), so up to 63 kinds fit; there are 38 now.
 
-Built as TASK-49.2 (tooltip mode subtask).
+Built as MUN-49.2 (tooltip mode subtask).
 
-Archived 2026-12-07: built as TASK-49.2, which now holds this draft's findings and decisions; the decisions about what gets no tooltip are in TASK-49's notes.
+Archived 2026-12-07: built as MUN-49.2, which now holds this draft's findings and decisions; the decisions about what gets no tooltip are in MUN-49's notes.
 <!-- SECTION:NOTES:END -->

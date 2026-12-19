@@ -36,9 +36,9 @@ This is an investigation first; it may or may not end in a change. Find out how 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Folded into TASK-49 (2026-12-06): the user doesn't find the building tooltip useful and would start by removing it; what remains of this need is finding the things in a base that matter (workbench, chest, portal), not the pieces under a roof.
+Folded into MUN-49 (2026-12-06): the user doesn't find the building tooltip useful and would start by removing it; what remains of this need is finding the things in a base that matter (workbench, chest, portal), not the pieces under a roof.
 
-To be closed once TASK-49's rework is done: its remaining need (things worth finding in a base) is covered by TASK-49's base summary; showing their positions was decided against (user, 2026-12-06).
+To be closed once MUN-49's rework is done: its remaining need (things worth finding in a base) is covered by MUN-49's base summary; showing their positions was decided against (user, 2026-12-06).
 
-Archived 2026-12-07: made unnecessary by TASK-49 (the building tooltip goes, TASK-49.1); its remaining need is TASK-49.5's base summary, and showing positions was decided against.
+Archived 2026-12-07: made unnecessary by MUN-49 (the building tooltip goes, MUN-49.1); its remaining need is MUN-49.5's base summary, and showing positions was decided against.
 <!-- SECTION:NOTES:END -->

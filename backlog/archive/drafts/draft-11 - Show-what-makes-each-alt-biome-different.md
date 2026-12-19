@@ -47,7 +47,7 @@ Files: web/js/layers/ground.js (AltBiomeGL), web/js/biomehover.js, src/World/Bio
 - Readable on the server at runtime, all public fields: definitions in `AltBiomeList.m_altBiomes`; per position `WorldGenerator.instance.GetBiomeSector(pos).AltBiomes`; all sectors in `ZNet.World.m_biomeData.Sectors`. So the server can send each variant's differences (a field in data/biomes.json, or a new endpoint).
 - Spawns apply when any of a zone's four corners is in the sector, so spawn effects reach about one zone (64 m) past the sector's edge.
 
-Built as part of TASK-49.4: the place window on empty ground shows what makes an alt biome different.
+Built as part of MUN-49.4: the place window on empty ground shows what makes an alt biome different.
 
-Archived 2026-12-07: built as part of TASK-49.4 (the place window), which now holds this draft's findings.
+Archived 2026-12-07: built as part of MUN-49.4 (the place window), which now holds this draft's findings.
 <!-- SECTION:NOTES:END -->
