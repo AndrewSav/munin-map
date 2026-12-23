@@ -32,9 +32,18 @@ rebase taught. Add an entry after every rebase that taught something new.
    - Vegetation kinds (`src/Patches/VegKinds.cs`, `web/js/patches/veg-kinds.js`): kinds 39 and 40
      are the fork's by number, not in upstream's enum. If upstream added a kind, move ours.
 5. `patches-tools/release-notes.md`: add `- Updated to Munin Map X.Y.Z` (trimming released lines first).
-6. Update `main` to the release (it mirrors upstream), then force-push `patches` (with the user's OK).
+6. Point `main` at the release with `git branch -f main vX.Y.Z` (it mirrors upstream; don't `git pull`
+   into it), then force-push `patches` (with the user's OK).
 
 ## Lessons
+
+### 3.4.2 → 3.4.3 (2026-12-24)
+
+- No conflicts. The release's only code change was our own alt biome fix (MUN-52, upstream PR #36).
+  Its commit on `patches` also held the PATCHES.md entry and backlog notes, so the rebase didn't drop
+  the commit, only its `ground.js` edit; the PATCHES.md entry had to be removed by hand afterwards.
+- `main` had a rewritten copy of upstream's 3.4.2 commit (a `git pull` had rebased it), so it could not
+  be fast-forwarded. The content was the same as the tag; `main` was reset to the new tag.
 
 ### 3.4.1 → 3.4.2 (2026-12-07)
 

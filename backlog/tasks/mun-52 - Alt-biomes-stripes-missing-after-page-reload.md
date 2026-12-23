@@ -5,7 +5,9 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-10T03:15:22Z'
-updated_date: '2026-12-10T03:21:52Z'
+updated_date: '2026-12-23T21:09:54Z'
+field_updated_at:
+  content: '2026-12-23T21:09:54.742Z'
 labels:
   - web
 dependencies: []
@@ -44,6 +46,8 @@ Not on `patches`: the user asked for the fix off main. If upstream takes it, the
 Pushed to origin as fix-alt-biomes-reload (2026-12-10) for the user to open the pull request for upstream issue #35.
 
 Ported to patches 2026-12-10 at the user's request: the branch's commit cherry-picked as is (no patches marker, so the diff is identical to the pull request's and a rebase drops it once upstream has it), with a PATCHES.md entry and a release-notes line to remove then too.
+
+2026-12-24: upstream took the fix in 3.4.3 (PR #36). patches is rebased onto it, so the fork's own copy and its PATCHES.md entry are gone.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
