@@ -438,18 +438,6 @@ overlap another. No new settings. The plain 2D canvas (no WebGL) keeps upstream'
 
 Task: [MUN-44](backlog/tasks/mun-44%20-%20Labels-are-hidden-near-other-markers.md)
 
-## Alt biome stripes are drawn after a page reload
-
-With Alt biomes switched on, upstream's page draws no stripes after a reload until the switch is
-flipped off and on (upstream issue #35). The stripe layer now loads when it is added to the map if
-it is already switched on.
-
-How it differs from upstream: one line in `web/js/layers/ground.js`, the same change as the pull
-request for issue #35 (branch `fix-alt-biomes-reload`), unmarked so that it stays identical to it:
-when upstream takes the change, the rebase drops ours, and this entry goes with it.
-
-Task: [MUN-52](backlog/tasks/mun-52%20-%20Alt-biomes-stripes-missing-after-page-reload.md)
-
 ## Popups pan clear of the top bar and the side panel
 
 For everyone: a popup that moves the map to fit, such as a base window, the new pin form or a marker's
