@@ -14,3 +14,4 @@ check_active_branches: true
 active_branch_days: 30
 task_prefix: "mun"
 definition_of_done: ["Written to decision-2 (rebases easily): new behaviour in files we own, upstream edits small and marked, PATCHES.md entry current for a product change"]
+backlog_data_version: "v2.0.2"
