@@ -31,11 +31,24 @@ rebase taught. Add an entry after every rebase that taught something new.
      If upstream changes how bases are found, change it to match, or the window says "Not known".
    - Vegetation kinds (`src/Patches/VegKinds.cs`, `web/js/patches/veg-kinds.js`): kinds 39 and 40
      are the fork's by number, not in upstream's enum. If upstream added a kind, move ours.
+   - Caches on disk (since 3.4.4): `structures-cache.txt`, `ruins-cache.txt` and `location-ground.txt`
+     are trusted when `ChunkCache.Stamp` matches, which is upstream's version and the game's, not the
+     fork's build. If a fork change alters what upstream writes to them (chunk JSON, what goes into a
+     fingerprint, a location's ground), put something of ours in the stamp, or a new fork build on the
+     same upstream version keeps serving the old data.
 5. `patches-tools/release-notes.md`: add `- Updated to Munin Map X.Y.Z` (trimming released lines first).
 6. Point `main` at the release with `git branch -f main vX.Y.Z` (it mirrors upstream; don't `git pull`
    into it), then force-push `patches` (with the user's OK).
 
 ## Lessons
+
+### 3.4.3 → 3.4.4 (2026-12-25)
+
+- No conflicts; server code only (the first sweep after a restart skips what didn't change).
+- One deploy doesn't test a cache change: the first start after an update rebuilds everything, and only
+  the second (`deploy.ps1 -NoBuild`) reads the new caches. Checked by comparing what the map served
+  after each: the same chunks and revs (the index lists them in another order), the same regions, and the
+  same base windows (`Structures.AllPieces` needs the pieces the first sweep fills in for skipped chunks).
 
 ### 3.4.2 → 3.4.3 (2026-12-24)
 
